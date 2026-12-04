@@ -38,7 +38,7 @@ MonoBehaviour:
     Kind: 0
     BaseRate: 4
     MaxRate: 20
-    Damage: 5
+    Damage: 4
     Hp: 40
     Speed: 8
     Interval: 1
@@ -315,12 +315,12 @@ MonoBehaviour:
       AuraRange: 0
       AuraDamageBonus: 0
   Waves:
-    BaseCount: 240
-    CountPerWave: 40
+    BaseCount: 170
+    CountPerWave: 80
     BaseRate: 8
     RatePerWave: 0.6
     MaxRate: 30
-    HpGrowth: 0.15
+    HpGrowth: 0.14
     DamageGrowth: 0.08
     BossEvery: 5
   Meta:

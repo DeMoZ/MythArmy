@@ -21,7 +21,10 @@ namespace MythArmy.Tests
             Assert.AreEqual(200f, config.Battle.BaseHp);
             Assert.AreEqual(1500, config.Battle.MaxUnits);
             Assert.AreEqual(100, config.Meta.RunLevelCap);
-            Assert.AreEqual(240, config.Waves.BaseCount);
+            Assert.AreEqual(170, config.Waves.BaseCount);
+            Assert.AreEqual(80, config.Waves.CountPerWave);
+            Assert.AreEqual(0.14f, config.Waves.HpGrowth);
+            Assert.AreEqual(4f, config.Units[0].Damage);
             Assert.AreEqual("Guard", config.Units[0].Name);
             Assert.AreEqual("Rocketeer", config.Units[7].Name);
             Assert.IsTrue(config.Enemies[4].IsBoss);

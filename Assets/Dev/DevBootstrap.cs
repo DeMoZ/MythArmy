@@ -53,6 +53,11 @@ namespace MythArmy.Dev
             get { return exited; }
         }
 
+        public string LocalizationCsv
+        {
+            get { return localizationCsv != null ? localizationCsv.text : string.Empty; }
+        }
+
         void Awake()
         {
             var table = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
@@ -100,6 +105,22 @@ namespace MythArmy.Dev
 
             DestroyInstance();
             PersistSave();
+            Launch();
+        }
+
+        public void Restart(LocalizationTable table, string language)
+        {
+            if (host.LaunchedGame != null)
+            {
+                host.End();
+            }
+
+            DestroyInstance();
+            PersistSave();
+            host.ExitRequested -= OnExitRequested;
+            host = new FakeGameHost(table, language);
+            RestoreSave();
+            host.ExitRequested += OnExitRequested;
             Launch();
         }
 

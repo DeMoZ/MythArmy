@@ -59,6 +59,11 @@ namespace MythArmy
             get { return toast; }
         }
 
+        public BattleRenderer Renderer
+        {
+            get { return battleRenderer; }
+        }
+
         public void Launch(IGameHost host, RectTransform root)
         {
             this.host = host;

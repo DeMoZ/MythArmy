@@ -102,7 +102,7 @@ Defaults (`MythArmyConfig`): Battle `LaneLength 100`, `BaseHp 200`, `WrongAnswer
 
 | Tier | Unit | Thai | Kind | Base rate /s | Max rate /s | Damage | HP | Speed | Interval s | Range | Special |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Guard | ทหารดาบโล่ | melee | 4 | 20 | 5 | 40 | 8 | 1.0 | 2 | sword and shield: the tank |
+| 1 | Guard | ทหารดาบโล่ | melee | 4 | 20 | 4 | 40 | 8 | 1.0 | 2 | sword and shield: the tank |
 | 2 | Archer | นักธนู | ranged | 4 | 20 | 7 | 16 | 8 | 1.0 | 18 | — |
 | 3 | Twin Blades | ดาบสองมือ | melee | 4 | 20 | 6 | 40 | 10 | 0.5 | 2 | berserker: fast hits |
 | 4 | Spear Thrower | ทหารพุ่งหอก | ranged | 4 | 15 | 18 | 24 | 8 | 1.2 | 14 | `Pierce 2` |
@@ -119,7 +119,7 @@ Defaults (`MythArmyConfig`): Battle `LaneLength 100`, `BaseHp 200`, `WrongAnswer
 | Pret | เปรต | 8 | 0.25 | 120 | 6 | 3.5 | 1.0 | 2 | 3 | slow, tough |
 | Yak | ยักษ์ | boss | — | 4000 | 20 | 3 | 1.2 | 2.5 | 50 | `Armor 4`, `SplashRadius 2.5`, `MaxTargets 10` |
 
-Waves: `BaseCount 240`, `CountPerWave 40`, `BaseRate 8`, `RatePerWave 0.6`, `MaxRate 30`, `HpGrowth 0.15`, `DamageGrowth 0.08`, `BossEvery 5`. Maps A, B, C of the previous plan (normalized polylines, gate at the top, school at the bottom center), wave n uses `Maps[(n − 1) % 3]`.
+Waves: `BaseCount 170`, `CountPerWave 80`, `BaseRate 8`, `RatePerWave 0.6`, `MaxRate 30`, `HpGrowth 0.14`, `DamageGrowth 0.08`, `BossEvery 5`. Maps A, B, C of the previous plan (normalized polylines, gate at the top, school at the bottom center), wave n uses `Maps[(n − 1) % 3]`.
 
 - A: (0.75, 1.00) (0.75, 0.72) (0.25, 0.72) (0.25, 0.42) (0.50, 0.42) (0.50, 0.08)
 - B: (0.20, 1.00) (0.20, 0.62) (0.80, 0.62) (0.80, 0.30) (0.50, 0.30) (0.50, 0.08)
@@ -129,13 +129,13 @@ These are the previous per-body numbers with counts and rates ×10 for the crowd
 
 **Balance check** (`myth_sim.js`, a JS port of these rules incl. target spread, caps, run and meta; a simulated player answers continuously, 5–16 s per question by tier, 1 s less after a correct answer because the next question comes at once; every 5th answer wrong unless said otherwise):
 
-- Wave 1 is cleared by the Guard alone in ~30 s with no answer; ~280 bodies at peak.
-- **First free run, "spread" player (easiest free row first), 80 % right:** the 100-level cap is reached after ~22 min, 123 answers (99 correct), at wave ~34; the run ends at wave 33–34; **239 points**. At 60 % right: cap after ~26 min and 148 answers, same waves.
-- **Later runs** (spending all points on the cheapest ranks): run 2 → wave 36 (265 points), run 3 → 38, run 4 → 40, run 5 → 43, run 6 → 45; about +2–3 waves per restart; ranks 7 on every unit after ~2.4 h of play.
-- **Words only (no sentences played):** cap after ~12 min at wave ~22, run ends at wave 26 (182 points); later runs 31, 35, 39 — slower, never stuck.
-- **"Climb" player (only the hardest free row):** never reaches the cap; hits the strength wall at wave 36 after ~32 min and 84 correct answers.
-- **Paid player (no cap), spread:** wave 49 after ~98 min and 502 correct answers; all caps hit (~3,000 bodies at peak).
-- Free runs peak at ~1,800–2,200 bodies on screen.
+- Wave 1 is cleared by the Guard alone in ~40 s with no answer (about 40 % of the base HP left); ~210 bodies at peak. Waves 2 and up fall to the Guard alone: wave 2 needs the Guard at level 3 (3 correct answers), and the army that clears waves 2–15 needs 3, 3, 3, 3, 3, 4, 6, 6, 9, 9, 9, 9, 9, 12 correct answers in total (`Docs/balance.md`).
+- **First free run, "spread" player (easiest free row first), 80 % right:** the 100-level cap is reached after ~21 min, 123 answers (99 correct), at wave ~31; the run ends at wave 34 after ~26 min; **247 points**. At 60 % right: cap after ~27 min and 148 answers, run ends at wave 34 (247 points).
+- **Later runs** (spending all points on the cheapest ranks): run 2 → wave 37 (274 points), run 3 → 39, run 4 → 42, run 5 → 44, run 6 → 46; about +2–3 waves per restart; ranks 7 on every unit after ~2.5 h of play.
+- **Words only (no sentences played):** cap after ~11 min at wave ~19, run ends at wave 25 (174 points); later runs 29, 33, 36 — slower, never stuck.
+- **"Climb" player (only the hardest free row):** reaches the cap only late: wave 40 after ~34 min and 99 correct answers (run ends at wave 39, 293 points); later runs 42, 45, 47.
+- **Paid player (no cap), spread:** wave 44 after ~87 min and 447 correct answers; all caps hit (~3,000 bodies at peak).
+- Free runs peak at ~2,200–2,450 bodies on screen.
 - Guessing does not pay: 10 wrong answers in a row cost the whole base (−20 each from 200).
 
 ### C6. Run, permanent progress, achievements

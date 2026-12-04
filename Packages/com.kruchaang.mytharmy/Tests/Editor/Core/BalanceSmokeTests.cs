@@ -29,7 +29,7 @@ namespace MythArmy.Core.Tests
             var w = Make(1, new[] { 1, 0, 0, 0, 0, 0, 0, 0 });
             Run(w, 120f);
             Assert.AreEqual(BattleResult.Cleared, w.Result);
-            Assert.That(w.Time, Is.InRange(25f, 40f));
+            Assert.That(w.Time, Is.InRange(25f, 60f));
         }
 
         [Test]

@@ -44,7 +44,7 @@ namespace MythArmy
         {
             return new[]
             {
-                Unit("Guard", "ทหารดาบโล่", UnitKind.Melee, 20f, 5f, 40f, 8f, 1.0f, 2f, default),
+                Unit("Guard", "ทหารดาบโล่", UnitKind.Melee, 20f, 4f, 40f, 8f, 1.0f, 2f, default),
                 Unit("Archer", "นักธนู", UnitKind.Ranged, 20f, 7f, 16f, 8f, 1.0f, 18f, default),
                 Unit("Twin Blades", "ดาบสองมือ", UnitKind.Melee, 20f, 6f, 40f, 10f, 0.5f, 2f, default),
                 Unit("Spear Thrower", "ทหารพุ่งหอก", UnitKind.Ranged, 15f, 18f, 24f, 8f, 1.2f, 14f,
@@ -77,12 +77,12 @@ namespace MythArmy
         {
             return new WaveSettings
             {
-                BaseCount = 240,
-                CountPerWave = 40,
+                BaseCount = 170,
+                CountPerWave = 80,
                 BaseRate = 8f,
                 RatePerWave = 0.6f,
                 MaxRate = 30f,
-                HpGrowth = 0.15f,
+                HpGrowth = 0.14f,
                 DamageGrowth = 0.08f,
                 BossEvery = 5
             };

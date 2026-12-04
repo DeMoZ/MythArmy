@@ -16,7 +16,9 @@ namespace MythArmy.Tests
             battle = MythArmyConfig.DefaultBattle();
             meta = MythArmyConfig.DefaultMeta();
             waves = MythArmyConfig.DefaultWaves();
+            waves.HpGrowth = 0.15f;
             guard = MythArmyConfig.DefaultUnits()[0];
+            guard.Damage = 5f;
             wisp = MythArmyConfig.DefaultEnemies()[0];
         }
 
