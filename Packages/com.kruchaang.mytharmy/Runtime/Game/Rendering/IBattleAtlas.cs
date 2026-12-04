@@ -7,8 +7,12 @@ namespace MythArmy
         Texture Texture { get; }
         Rect Unit(int kind);
         Rect Enemy(int kind);
-        Rect Projectile { get; }
+        Rect Projectile(int unitKind);
         Rect Puff { get; }
         Rect Road { get; }
+        Rect Hut { get; }
+        Rect Gate { get; }
+        int PropCount { get; }
+        Rect Prop(int index);
     }
 }

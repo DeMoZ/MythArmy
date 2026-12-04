@@ -12,10 +12,11 @@ namespace MythArmy.Benchmarks
         const int DefaultFrames = 600;
 
         [SerializeField] Material material;
+        [SerializeField] MythArmyAtlasRects atlasRects;
         [SerializeField] int wave = 30;
         [SerializeField] int unitLevel = 20;
 
-        PlaceholderAtlas atlas;
+        PackedAtlas atlas;
         BattleRenderer renderer;
         BattleWorld world;
         BattleSettings battle;
@@ -44,7 +45,7 @@ namespace MythArmy.Benchmarks
 
             world = new BattleWorld(battle, MythArmyConfig.DefaultUnits(), MythArmyConfig.DefaultEnemies(),
                 MythArmyConfig.DefaultWaves(), MythArmyConfig.DefaultMeta(), wave, levels, new int[8]);
-            atlas = new PlaceholderAtlas();
+            atlas = new PackedAtlas(atlasRects);
             renderer = new BattleRenderer(battle, atlas, material);
             renderer.Resize(Screen.width, Screen.height);
             renderer.SetMap(MythArmyConfig.DefaultMaps()[0]);
@@ -118,11 +119,6 @@ namespace MythArmy.Benchmarks
             if (renderer != null)
             {
                 renderer.Dispose();
-            }
-
-            if (atlas != null)
-            {
-                atlas.Dispose();
             }
         }
 

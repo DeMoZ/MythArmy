@@ -77,5 +77,27 @@ namespace MythArmy.Game.Tests
             Assert.IsFalse(batch.Add(Vector2.zero, Vector2.one, Uv, Tint));
             Assert.AreEqual(2, batch.Count);
         }
+
+        [Test]
+        public void AddRotatedTurnsTheSpriteUpToTheDirection()
+        {
+            var batch = new QuadBatch(1, new Bounds(Vector3.zero, Vector3.one * 100f));
+            var mesh = new Mesh();
+            try
+            {
+                batch.Begin();
+                Assert.IsTrue(batch.AddRotated(Vector2.zero, new Vector2(2f, 4f), Vector2.right, Uv, Tint));
+                batch.Upload(mesh);
+                var vertices = mesh.vertices;
+                var uvs = mesh.uv;
+                int top = System.Array.FindIndex(uvs, uv => Mathf.Approximately(uv.y, Uv.yMax) && Mathf.Approximately(uv.x, Uv.xMin));
+                Assert.AreEqual(2f, vertices[top].x, 1e-4f);
+                Assert.AreEqual(1f, vertices[top].y, 1e-4f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(mesh);
+            }
+        }
     }
 }

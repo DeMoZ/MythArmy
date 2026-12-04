@@ -7,6 +7,7 @@ namespace MythArmy
     {
         [SerializeField] MythArmyConfig config;
         [SerializeField] Material batchMaterial;
+        [SerializeField] MythArmyAtlasRects atlasRects;
         [SerializeField] RunScreenView runScreen;
         [SerializeField] FellPanelView fellPanel;
         [SerializeField] PaywallPanelView paywallPanel;
@@ -17,7 +18,7 @@ namespace MythArmy
         IGameHost host;
         GameUi ui;
         RunController controller;
-        PlaceholderAtlas atlas;
+        PackedAtlas atlas;
         BattleRenderer battleRenderer;
         bool paused;
         int fieldWidth;
@@ -74,7 +75,7 @@ namespace MythArmy
             ui = new GameUi(host.Localization, host.Theme);
             controller = new RunController(host, config);
             controller.SetArmyArea(runScreen.ArmyArea);
-            atlas = new PlaceholderAtlas();
+            atlas = new PackedAtlas(atlasRects);
             battleRenderer = new BattleRenderer(config.Battle, atlas, batchMaterial);
             battleRenderer.SetMap(controller.CurrentMap);
             runScreen.Bind(controller, ui, OnBack, OpenStartOver, OpenCamp, controller.OpenQuestion);
@@ -115,7 +116,6 @@ namespace MythArmy
             controller = null;
             battleRenderer.Dispose();
             battleRenderer = null;
-            atlas.Dispose();
             atlas = null;
         }
 

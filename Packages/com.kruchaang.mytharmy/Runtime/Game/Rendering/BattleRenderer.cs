@@ -20,7 +20,7 @@ namespace MythArmy
         static readonly Color32 SlowTint = new Color32(130, 170, 255, 255);
         static readonly Color32 PoisonTint = new Color32(130, 255, 130, 255);
         static readonly Color32 BothTint = new Color32(110, 220, 220, 255);
-        static readonly Color32 UnitShot = new Color32(255, 240, 160, 255);
+        static readonly float[] PropScale = { 1.3f, 0.9f, 0.8f, 0.7f, 1.0f, 1.0f, 0.7f };
         static readonly Color32 EnemyShot = new Color32(230, 120, 255, 255);
 
         readonly BattleSettings battle;
@@ -43,6 +43,7 @@ namespace MythArmy
         readonly float[] shotBx;
         readonly float[] shotBy;
         readonly float[] shotAge;
+        readonly int[] shotKind;
         readonly bool[] shotEnemy;
         readonly float[] puffX;
         readonly float[] puffY;
@@ -91,6 +92,7 @@ namespace MythArmy
             shotBx = new float[battle.MaxProjectiles];
             shotBy = new float[battle.MaxProjectiles];
             shotAge = new float[battle.MaxProjectiles];
+            shotKind = new int[battle.MaxProjectiles];
             shotEnemy = new bool[battle.MaxProjectiles];
             puffX = new float[battle.MaxPuffs];
             puffY = new float[battle.MaxPuffs];
@@ -215,7 +217,7 @@ namespace MythArmy
         {
             int n = mapPoints.Length;
             float width = fieldW * RoadWidthFactor;
-            roadBatch = new QuadBatch(Math.Max(1, n * 2), new Bounds(Vector3.zero, new Vector3(1e5f, 1e5f, 10f)));
+            roadBatch = new QuadBatch(Math.Max(1, n * 5 + 4), new Bounds(Vector3.zero, new Vector3(1e5f, 1e5f, 10f)));
             roadBatch.Begin();
             Rect uv = atlas.Road;
             for (int i = 0; i < n - 1; i++)
@@ -229,7 +231,64 @@ namespace MythArmy
             }
 
             RoadQuads = roadBatch.Count;
+            AddDecor(width);
             roadBatch.Upload(roadMesh);
+        }
+
+        void AddDecor(float roadWidth)
+        {
+            int n = mapPoints.Length;
+            Vector2 gate = ToField(mapPoints[0]);
+            float gateW = roadWidth * 2.6f;
+            roadBatch.Add(new Vector2(gate.x, gate.y - gateW * 0.2f), new Vector2(gateW, gateW * 0.5f), atlas.Gate, White);
+            Vector2 hut = ToField(mapPoints[n - 1]);
+            float hutSize = roadWidth * 2.2f;
+            roadBatch.Add(hut, new Vector2(hutSize, hutSize), atlas.Hut, White);
+            int props = atlas.PropCount;
+            if (props == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < n - 1; i++)
+            {
+                Vector2 a = ToField(mapPoints[i]);
+                Vector2 b = ToField(mapPoints[i + 1]);
+                Vector2 d = (b - a).normalized;
+                Vector2 normal = new Vector2(-d.y, d.x);
+                for (int k = 0; k < 2; k++)
+                {
+                    int slot = i * 2 + k;
+                    float along = 0.25f + 0.5f * k + (Hash01(slot + 101) - 0.5f) * 0.2f;
+                    float side = (slot % 2 == 0 ? 1f : -1f) * roadWidth * (1.1f + Hash01(slot + 7) * 0.6f);
+                    Vector2 p = Vector2.Lerp(a, b, along) + normal * side;
+                    int index = (slot * 3 + i) % props;
+                    float s = roadWidth * PropScale[Math.Min(index, PropScale.Length - 1)];
+                    if (p.x < s * 0.5f || p.x > fieldW - s * 0.5f || p.y < s * 0.5f || p.y > fieldH - s * 0.5f || NearRoad(p, roadWidth * 0.5f + s * 0.5f))
+                    {
+                        continue;
+                    }
+
+                    roadBatch.Add(p, new Vector2(s, s), atlas.Prop(index), White);
+                }
+            }
+        }
+
+        bool NearRoad(Vector2 p, float distance)
+        {
+            for (int i = 0; i < mapPoints.Length - 1; i++)
+            {
+                Vector2 a = ToField(mapPoints[i]);
+                Vector2 b = ToField(mapPoints[i + 1]);
+                Vector2 ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
+                if ((a + ab * t - p).sqrMagnitude < distance * distance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         Vector2 ToField(Vector2 p)
@@ -273,6 +332,7 @@ namespace MythArmy
                     shotBy[shots] = b.y;
                     shotAge[shots] = 0f;
                     shotEnemy[shots] = e.Side == Side.Enemy;
+                    shotKind[shots] = e.Side == Side.Enemy ? -1 : e.Kind;
                     shots++;
                 }
                 else if (e.Type == BattleEventType.Death)
@@ -304,6 +364,7 @@ namespace MythArmy
                     shotBx[i] = shotBx[last];
                     shotBy[i] = shotBy[last];
                     shotAge[i] = shotAge[last];
+                    shotKind[i] = shotKind[last];
                     shotEnemy[i] = shotEnemy[last];
                 }
                 else
@@ -421,13 +482,17 @@ namespace MythArmy
         {
             float bodySize = fieldW * RoadWidthFactor * BodyFactor;
             effectBatch.Begin();
-            Rect shotUv = atlas.Projectile;
-            float shotSize = bodySize * 0.35f;
+            float shotSize = bodySize * 0.6f;
             for (int i = 0; i < shots; i++)
             {
                 float k = shotAge[i] / ProjectileSeconds;
-                var p = new Vector2(Mathf.Lerp(shotAx[i], shotBx[i], k), Mathf.Lerp(shotAy[i], shotBy[i], k));
-                effectBatch.Add(p, new Vector2(shotSize, shotSize), shotUv, shotEnemy[i] ? EnemyShot : UnitShot);
+                var from = new Vector2(shotAx[i], shotAy[i]);
+                var to = new Vector2(shotBx[i], shotBy[i]);
+                Vector2 dir = to - from;
+                float len = dir.magnitude;
+                dir = len > 0.001f ? dir / len : Vector2.up;
+                effectBatch.AddRotated(Vector2.Lerp(from, to, k), new Vector2(shotSize, shotSize), dir,
+                    atlas.Projectile(shotKind[i]), shotEnemy[i] ? EnemyShot : White);
             }
 
             ProjectileQuads = shots;

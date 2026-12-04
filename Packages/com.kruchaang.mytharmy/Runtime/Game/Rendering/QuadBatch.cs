@@ -81,6 +81,25 @@ namespace MythArmy
             return true;
         }
 
+        public bool AddRotated(Vector2 position, Vector2 size, Vector2 direction, Rect uv, Color32 color)
+        {
+            if (Count >= Capacity)
+            {
+                return false;
+            }
+
+            float hx = size.x * 0.5f;
+            float hy = size.y * 0.5f;
+            Vector2 right = new Vector2(direction.y, -direction.x);
+            int v = Count * 4;
+            Set(v, position.x - right.x * hx - direction.x * hy, position.y - right.y * hx - direction.y * hy, uv.xMin, uv.yMin, color);
+            Set(v + 1, position.x - right.x * hx + direction.x * hy, position.y - right.y * hx + direction.y * hy, uv.xMin, uv.yMax, color);
+            Set(v + 2, position.x + right.x * hx + direction.x * hy, position.y + right.y * hx + direction.y * hy, uv.xMax, uv.yMax, color);
+            Set(v + 3, position.x + right.x * hx - direction.x * hy, position.y + right.y * hx - direction.y * hy, uv.xMax, uv.yMin, color);
+            Count++;
+            return true;
+        }
+
         public bool AddSegment(Vector2 from, Vector2 to, float width, Rect uv, Color32 color)
         {
             if (Count >= Capacity)

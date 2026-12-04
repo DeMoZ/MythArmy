@@ -232,6 +232,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MythArmy.Benchmarks::MythArmy.Benchmarks.StressBench
   material: {fileID: 2100000, guid: ba540f8a00860416d8108d93f4fff6ab, type: 2}
+  atlasRects: {fileID: 11400000, guid: 9fc06ad57ee414a54887ed34c96f0bb1, type: 2}
   wave: 30
   unitLevel: 20
 --- !u!4 &1152335045

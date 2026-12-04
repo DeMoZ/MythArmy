@@ -9,9 +9,10 @@ namespace MythArmy.Game.Tests
     public class BattleRendererTests
     {
         const string MaterialPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyBatch.mat";
+        const string RectsPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyAtlasRects.asset";
         const string ShaderPath = "Packages/com.kruchaang.mytharmy/Runtime/Shaders/MythArmyBatch.shader";
 
-        PlaceholderAtlas atlas;
+        PackedAtlas atlas;
         BattleRenderer renderer;
         BattleWorld world;
         BattleSettings battle;
@@ -21,7 +22,9 @@ namespace MythArmy.Game.Tests
         {
             battle = MythArmyConfig.DefaultBattle();
             battle.BaseHp = 1e9f;
-            atlas = new PlaceholderAtlas();
+            var rects = AssetDatabase.LoadAssetAtPath<MythArmyAtlasRects>(RectsPath);
+            Assert.NotNull(rects);
+            atlas = new PackedAtlas(rects);
             var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             Assert.NotNull(material);
             renderer = new BattleRenderer(battle, atlas, material);
@@ -36,7 +39,6 @@ namespace MythArmy.Game.Tests
         public void TearDown()
         {
             renderer.Dispose();
-            atlas.Dispose();
         }
 
         [Test]
@@ -74,8 +76,8 @@ namespace MythArmy.Game.Tests
                 tex.ReadPixels(new Rect(0, 0, renderer.Target.width, renderer.Target.height), 0, 0);
                 Color onRoad = tex.GetPixel((int)(0.75f * tex.width), (int)(0.86f * tex.height));
                 Color offRoad = tex.GetPixel((int)(0.1f * tex.width), (int)(0.9f * tex.height));
-                Assert.AreEqual(150f / 255f, onRoad.r, 0.02f);
-                Assert.AreEqual(120f / 255f, onRoad.g, 0.02f);
+                Assert.Greater(onRoad.r, 0.5f);
+                Assert.Greater(onRoad.r, onRoad.b + 0.2f);
                 Assert.AreEqual(0.16f, offRoad.r, 0.02f);
             }
             finally
