@@ -1,7 +1,7 @@
 {
   "name": "MythArmy.Core.Tests",
   "rootNamespace": "MythArmy.Core.Tests",
-  "references": ["MythArmy.Core", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "references": ["MythArmy.Core", "MythArmy.Game", "KruChaang.Games.Sdk", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
   "includePlatforms": [
     "Editor"
   ],

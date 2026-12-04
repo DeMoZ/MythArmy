@@ -1,0 +1,418 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd609783428ce44e1a47651dbd759d21, type: 3}
+  m_Name: MythArmyConfig
+  m_EditorClassIdentifier: MythArmy.Game::MythArmy.MythArmyConfig
+  Battle:
+    LaneLength: 100
+    BaseHp: 200
+    WrongAnswerDamage: 20
+    CorrectAnswerHeal: 10
+    MinHit: 1
+    TargetSpread: 16
+    MaxUnits: 1500
+    MaxUnitsPerKind: 400
+    MaxEnemies: 1500
+    MaxProjectiles: 600
+    MaxPuffs: 300
+    FixedStep: 0.03125
+    MaxStepsPerFrame: 8
+    StarEvery: 10
+    StarDamageGrowth: 0.5
+    StarHpGrowth: 0.5
+    RateGrowth: 0.1
+    UnlockLevel: 3
+    WaveBannerSeconds: 1.5
+  Units:
+  - Name: Guard
+    Thai: "\u0E17\u0E2B\u0E32\u0E23\u0E14\u0E32\u0E1A\u0E42\u0E25\u0E48"
+    Kind: 0
+    BaseRate: 4
+    MaxRate: 20
+    Damage: 5
+    Hp: 40
+    Speed: 8
+    Interval: 1
+    Range: 2
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Archer
+    Thai: "\u0E19\u0E31\u0E01\u0E18\u0E19\u0E39"
+    Kind: 1
+    BaseRate: 4
+    MaxRate: 20
+    Damage: 7
+    Hp: 16
+    Speed: 8
+    Interval: 1
+    Range: 18
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Twin Blades
+    Thai: "\u0E14\u0E32\u0E1A\u0E2A\u0E2D\u0E07\u0E21\u0E37\u0E2D"
+    Kind: 0
+    BaseRate: 4
+    MaxRate: 20
+    Damage: 6
+    Hp: 40
+    Speed: 10
+    Interval: 0.5
+    Range: 2
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Spear Thrower
+    Thai: "\u0E17\u0E2B\u0E32\u0E23\u0E1E\u0E38\u0E48\u0E07\u0E2B\u0E2D\u0E01"
+    Kind: 1
+    BaseRate: 4
+    MaxRate: 15
+    Damage: 18
+    Hp: 24
+    Speed: 8
+    Interval: 1.2
+    Range: 14
+    Attack:
+      Pierce: 2
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Net Caster
+    Thai: "\u0E04\u0E19\u0E17\u0E2D\u0E14\u0E41\u0E2B"
+    Kind: 1
+    BaseRate: 4
+    MaxRate: 15
+    Damage: 10
+    Hp: 26
+    Speed: 8
+    Interval: 1.5
+    Range: 12
+    Attack:
+      Pierce: 0
+      SplashRadius: 1.5
+      MaxTargets: 6
+      SlowFactor: 0.5
+      SlowSeconds: 2
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Blowgun Hunter
+    Thai: "\u0E19\u0E31\u0E01\u0E40\u0E1B\u0E48\u0E32\u0E25\u0E39\u0E01\u0E14\u0E2D\u0E01"
+    Kind: 1
+    BaseRate: 4
+    MaxRate: 15
+    Damage: 5
+    Hp: 24
+    Speed: 8
+    Interval: 1.2
+    Range: 16
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 12
+      PoisonSeconds: 4
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: War Drummer
+    Thai: "\u0E21\u0E37\u0E2D\u0E01\u0E25\u0E2D\u0E07\u0E28\u0E36\u0E01"
+    Kind: 2
+    BaseRate: 4
+    MaxRate: 10
+    Damage: 0
+    Hp: 80
+    Speed: 8
+    Interval: 1
+    Range: 15
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 15
+      AuraDamageBonus: 0.4
+  - Name: Rocketeer
+    Thai: "\u0E0A\u0E48\u0E32\u0E07\u0E1A\u0E31\u0E49\u0E07\u0E44\u0E1F"
+    Kind: 1
+    BaseRate: 4
+    MaxRate: 10
+    Damage: 32
+    Hp: 26
+    Speed: 8
+    Interval: 2.5
+    Range: 22
+    Attack:
+      Pierce: 0
+      SplashRadius: 2
+      MaxTargets: 8
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  Enemies:
+  - Name: Will-o'-wisp
+    Thai: "\u0E1C\u0E35\u0E42\u0E02\u0E21\u0E14"
+    FromWave: 1
+    Weight: 1
+    Hp: 12
+    Damage: 2
+    Speed: 6
+    Interval: 1
+    Range: 2
+    BaseDamage: 1
+    GroupSize: 3
+    Regen: 0
+    Armor: 0
+    IsBoss: 0
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Krasue
+    Thai: "\u0E01\u0E23\u0E30\u0E2A\u0E37\u0E2D"
+    FromWave: 3
+    Weight: 0.6
+    Hp: 20
+    Damage: 3
+    Speed: 11
+    Interval: 1
+    Range: 2
+    BaseDamage: 1
+    GroupSize: 1
+    Regen: 0
+    Armor: 0
+    IsBoss: 0
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Phi Pop
+    Thai: "\u0E1C\u0E35\u0E1B\u0E2D\u0E1A"
+    FromWave: 5
+    Weight: 0.4
+    Hp: 45
+    Damage: 4
+    Speed: 5
+    Interval: 1
+    Range: 2
+    BaseDamage: 1
+    GroupSize: 1
+    Regen: 4
+    Armor: 0
+    IsBoss: 0
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Pret
+    Thai: "\u0E40\u0E1B\u0E23\u0E15"
+    FromWave: 8
+    Weight: 0.25
+    Hp: 120
+    Damage: 6
+    Speed: 3.5
+    Interval: 1
+    Range: 2
+    BaseDamage: 3
+    GroupSize: 1
+    Regen: 0
+    Armor: 0
+    IsBoss: 0
+    Attack:
+      Pierce: 0
+      SplashRadius: 0
+      MaxTargets: 0
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  - Name: Yak
+    Thai: "\u0E22\u0E31\u0E01\u0E29\u0E4C"
+    FromWave: 0
+    Weight: 0
+    Hp: 4000
+    Damage: 20
+    Speed: 3
+    Interval: 1.2
+    Range: 2.5
+    BaseDamage: 50
+    GroupSize: 1
+    Regen: 0
+    Armor: 4
+    IsBoss: 1
+    Attack:
+      Pierce: 0
+      SplashRadius: 2.5
+      MaxTargets: 10
+      SlowFactor: 0
+      SlowSeconds: 0
+      PoisonDps: 0
+      PoisonSeconds: 0
+      AuraRange: 0
+      AuraDamageBonus: 0
+  Waves:
+    BaseCount: 240
+    CountPerWave: 40
+    BaseRate: 8
+    RatePerWave: 0.6
+    MaxRate: 30
+    HpGrowth: 0.15
+    DamageGrowth: 0.08
+    BossEvery: 5
+  Meta:
+    RunLevelCap: 100
+    PointsWaveFactor: 1
+    PointsWaveExponent: 1.5
+    PointsPerLevel: 0.5
+    RankBaseCost: 10
+    RankCostStep: 5
+    MaxRank: 20
+    RankMultiplier: 1.25
+  Maps:
+  - Name: A
+    Points:
+    - {x: 0.15, y: 1}
+    - {x: 0.15, y: 0.7}
+    - {x: 0.85, y: 0.7}
+    - {x: 0.85, y: 0.4}
+    - {x: 0.5, y: 0.4}
+    - {x: 0.5, y: 0.08}
+  - Name: B
+    Points:
+    - {x: 0.85, y: 1}
+    - {x: 0.85, y: 0.75}
+    - {x: 0.2, y: 0.75}
+    - {x: 0.2, y: 0.45}
+    - {x: 0.8, y: 0.45}
+    - {x: 0.8, y: 0.25}
+    - {x: 0.5, y: 0.25}
+    - {x: 0.5, y: 0.08}
+  - Name: C
+    Points:
+    - {x: 0.5, y: 1}
+    - {x: 0.5, y: 0.8}
+    - {x: 0.15, y: 0.65}
+    - {x: 0.85, y: 0.45}
+    - {x: 0.5, y: 0.28}
+    - {x: 0.5, y: 0.08}
+  Presets:
+  - Kind: 0
+    Prompt: 0
+    Options: 4
+    WordsToPlace: 0
+    ExtraWords: 0
+    ShowTransliteration: 1
+    ShowTranslation: 1
+  - Kind: 0
+    Prompt: 1
+    Options: 6
+    WordsToPlace: 0
+    ExtraWords: 0
+    ShowTransliteration: 1
+    ShowTranslation: 1
+  - Kind: 0
+    Prompt: 2
+    Options: 6
+    WordsToPlace: 0
+    ExtraWords: 0
+    ShowTransliteration: 1
+    ShowTranslation: 1
+  - Kind: 1
+    Prompt: 0
+    Options: 0
+    WordsToPlace: 2
+    ExtraWords: 0
+    ShowTransliteration: 1
+    ShowTranslation: 1
+  - Kind: 1
+    Prompt: 0
+    Options: 0
+    WordsToPlace: 3
+    ExtraWords: 2
+    ShowTransliteration: 1
+    ShowTranslation: 1
+  - Kind: 1
+    Prompt: 0
+    Options: 0
+    WordsToPlace: 3
+    ExtraWords: 3
+    ShowTransliteration: 0
+    ShowTranslation: 1
+  - Kind: 1
+    Prompt: 0
+    Options: 0
+    WordsToPlace: 4
+    ExtraWords: 3
+    ShowTransliteration: 0
+    ShowTranslation: 1
+  - Kind: 1
+    Prompt: 2
+    Options: 0
+    WordsToPlace: 4
+    ExtraWords: 4
+    ShowTransliteration: 1
+    ShowTranslation: 0
