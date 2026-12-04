@@ -1,8 +1,8 @@
 const O = JSON.parse(process.env.O || '{}');
 const B = {L:100, baseHp:200, maxUnits:1500, perKind:400, maxEnemies:1500, h:1/32, wrongDmg:20, correctHeal:10, unlock:3,
   starEvery:10, starDmg:0.5, starHp:0.5, minHit:0.1, spread:16,
-  baseCount:240, countPerWave:40, eRate:8, eRatePer:0.6, eRateMax:30, hpG:0.11, dmgG:0.07, bossEvery:5,
-  cap:100, rankMult:1.2, rankCost:10, rankCostStep:5, maxRank:20, pW:0.5, pExp:1.5, pL:0.2, ...O};
+  baseCount:240, countPerWave:40, eRate:8, eRatePer:0.6, eRateMax:30, hpG:0.15, dmgG:0.08, bossEvery:5,
+  cap:100, rankMult:1.25, rankCost:10, rankCostStep:5, maxRank:20, pW:1, pExp:1.5, pL:0.5, ...O};
 const R = 4, G = 0.1;
 const U = [
   {n:'Guard',   rate:R, max:20, dmg:0.5, hp:4.0, sp:8,  rg:2,  iv:1.0},

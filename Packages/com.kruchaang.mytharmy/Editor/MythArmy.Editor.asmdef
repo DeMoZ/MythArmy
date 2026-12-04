@@ -1,6 +1,6 @@
 {
   "name": "MythArmy.Editor",
-  "rootNamespace": "MythArmy.Editor",
+  "rootNamespace": "MythArmy",
   "references": [
     "MythArmy.Core",
     "MythArmy.Game",

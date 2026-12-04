@@ -20,7 +20,8 @@ MythArmy/                         Unity 6000.3.12f1, Built-in RP, portrait 1080�
                                   MythArmyConfig.asset, Localization/MythArmy.csv (downloaded, never edited)
     Editor/                       MythArmy.Editor.asmdef — atlas packing, config validation,
                                   localization sheet download (MythArmyLocalizationSettings.asset)
-    Tests/Editor/                 MythArmy.Core.Tests, MythArmy.Game.Tests (with SDK Testing)
+    Tests/Editor/Core/            MythArmy.Core.Tests
+    Tests/Editor/Game/            MythArmy.Game.Tests (with SDK Testing)
   Assets/Dev/                     DevScene.unity + DevBootstrap (FakeGameHost), dev fonts
   Assets/Benchmarks/              StressScene.unity (caps at full, frame-time readout)
   Tools/Balance/myth_sim.js       the balance script (C5)
@@ -119,6 +120,10 @@ Defaults (`MythArmyConfig`): Battle `LaneLength 100`, `BaseHp 200`, `WrongAnswer
 | Yak | ยักษ์ | boss | — | 4000 | 20 | 3 | 1.2 | 2.5 | 50 | `Armor 4`, `SplashRadius 2.5`, `MaxTargets 10` |
 
 Waves: `BaseCount 240`, `CountPerWave 40`, `BaseRate 8`, `RatePerWave 0.6`, `MaxRate 30`, `HpGrowth 0.15`, `DamageGrowth 0.08`, `BossEvery 5`. Maps A, B, C of the previous plan (normalized polylines, gate at the top, school at the bottom center), wave n uses `Maps[(n − 1) % 3]`.
+
+- A: (0.75, 1.00) (0.75, 0.72) (0.25, 0.72) (0.25, 0.42) (0.50, 0.42) (0.50, 0.08)
+- B: (0.20, 1.00) (0.20, 0.62) (0.80, 0.62) (0.80, 0.30) (0.50, 0.30) (0.50, 0.08)
+- C: (0.50, 1.00) (0.50, 0.82) (0.15, 0.82) (0.15, 0.55) (0.85, 0.55) (0.85, 0.28) (0.50, 0.28) (0.50, 0.08)
 
 These are the previous per-body numbers with counts and rates ×10 for the crowd (HP and damage unchanged, base HP and answer effects ×10 to match), area attacks adapted to dense crowds, the boss given an area hit, and enemy growth raised so the run meets a wall that permanent progress moves.
 

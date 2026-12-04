@@ -52,7 +52,20 @@ namespace MythArmy.Tests
             Assert.IsFalse(presets[5].ShowTransliteration);
             Assert.IsFalse(presets[6].ShowTransliteration);
             Assert.AreEqual(PromptMode.SoundOnly, presets[7].Prompt);
+            Assert.IsFalse(presets[7].ShowTransliteration);
             Assert.IsFalse(presets[7].ShowTranslation);
+        }
+
+        [Test]
+        public void MapsFollowThePlanPolylines()
+        {
+            var maps = AssetDatabase.LoadAssetAtPath<MythArmyConfig>(Path).Maps;
+            Assert.AreEqual(6, maps[0].Points.Length);
+            Assert.AreEqual(6, maps[1].Points.Length);
+            Assert.AreEqual(8, maps[2].Points.Length);
+            Assert.AreEqual(new UnityEngine.Vector2(0.25f, 0.72f), maps[0].Points[2]);
+            Assert.AreEqual(new UnityEngine.Vector2(0.8f, 0.62f), maps[1].Points[2]);
+            Assert.AreEqual(new UnityEngine.Vector2(0.15f, 0.55f), maps[2].Points[3]);
         }
     }
 }

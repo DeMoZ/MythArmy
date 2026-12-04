@@ -112,8 +112,12 @@ namespace MythArmy
                     Name = "A",
                     Points = new[]
                     {
-                        new Vector2(0.15f, 1f), new Vector2(0.15f, 0.7f), new Vector2(0.85f, 0.7f),
-                        new Vector2(0.85f, 0.4f), new Vector2(0.5f, 0.4f), new Vector2(0.5f, 0.08f)
+                        new Vector2(0.75f, 1f),
+                        new Vector2(0.75f, 0.72f),
+                        new Vector2(0.25f, 0.72f),
+                        new Vector2(0.25f, 0.42f),
+                        new Vector2(0.5f, 0.42f),
+                        new Vector2(0.5f, 0.08f)
                     }
                 },
                 new MapSettings
@@ -121,9 +125,12 @@ namespace MythArmy
                     Name = "B",
                     Points = new[]
                     {
-                        new Vector2(0.85f, 1f), new Vector2(0.85f, 0.75f), new Vector2(0.2f, 0.75f),
-                        new Vector2(0.2f, 0.45f), new Vector2(0.8f, 0.45f), new Vector2(0.8f, 0.25f),
-                        new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.08f)
+                        new Vector2(0.2f, 1f),
+                        new Vector2(0.2f, 0.62f),
+                        new Vector2(0.8f, 0.62f),
+                        new Vector2(0.8f, 0.3f),
+                        new Vector2(0.5f, 0.3f),
+                        new Vector2(0.5f, 0.08f)
                     }
                 },
                 new MapSettings
@@ -131,8 +138,14 @@ namespace MythArmy
                     Name = "C",
                     Points = new[]
                     {
-                        new Vector2(0.5f, 1f), new Vector2(0.5f, 0.8f), new Vector2(0.15f, 0.65f),
-                        new Vector2(0.85f, 0.45f), new Vector2(0.5f, 0.28f), new Vector2(0.5f, 0.08f)
+                        new Vector2(0.5f, 1f),
+                        new Vector2(0.5f, 0.82f),
+                        new Vector2(0.15f, 0.82f),
+                        new Vector2(0.15f, 0.55f),
+                        new Vector2(0.85f, 0.55f),
+                        new Vector2(0.85f, 0.28f),
+                        new Vector2(0.5f, 0.28f),
+                        new Vector2(0.5f, 0.08f)
                     }
                 }
             };
@@ -149,7 +162,7 @@ namespace MythArmy
                 Sentence(PromptMode.LearnWord, 3, 2, true, true),
                 Sentence(PromptMode.LearnWord, 3, 3, false, true),
                 Sentence(PromptMode.LearnWord, 4, 3, false, true),
-                Sentence(PromptMode.SoundOnly, 4, 4, true, false)
+                Sentence(PromptMode.SoundOnly, 4, 4, false, false)
             };
         }
 

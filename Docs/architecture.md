@@ -7,7 +7,7 @@
 | `MythArmy.Core` | `Runtime/Core` | none (plain C#) | battle world, systems, stats, horde, map, run and meta rules, achievements, save model |
 | `MythArmy.Game` | `Runtime/Game` | Core, `KruChaang.Games.Sdk`, uGUI, TextMeshPro | `MythArmyGame : IMinigame`, `RunController`, views, renderer, paywall, camp |
 | `MythArmy.Editor` | `Editor` | Core, Game, SDK | atlas packing, config validation, localization sheet download |
-| `MythArmy.Core.Tests` | `Tests/Editor/Core` | Core, NUnit | rules and systems |
+| `MythArmy.Core.Tests` | `Tests/Editor/Core` | Core, Game (defaults), SDK, NUnit | rules and systems |
 | `MythArmy.Game.Tests` | `Tests/Editor/Game` | Core, Game, SDK, SDK Testing, NUnit | run controller against `FakeGameHost` |
 
 Core never depends on Unity rendering or the SDK, so its tests run without a scene.

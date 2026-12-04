@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MythArmy
 {
     public struct HordeEntry
@@ -40,7 +42,7 @@ namespace MythArmy
                 }
             }
 
-            var entries = new System.Collections.Generic.List<HordeEntry>();
+            var entries = new List<HordeEntry>();
             var acc = new float[typeCount];
             int bodies = 0;
             while (typeCount > 0 && bodies < total)
