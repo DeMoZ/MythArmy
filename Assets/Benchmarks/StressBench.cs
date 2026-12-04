@@ -31,6 +31,13 @@ namespace MythArmy.Benchmarks
         double lastFill;
         float lastFrame;
         bool done;
+        BattleWorld probe;
+        long probeStamp;
+        float probeMaxAdvance;
+        float probeTimeBefore;
+        int longFrames;
+        float longestFrame;
+        float nextLog;
 
         void Start()
         {
@@ -52,6 +59,8 @@ namespace MythArmy.Benchmarks
             simMs = new double[sampleFrames];
             fillMs = new double[sampleFrames];
             gcBytes = new long[sampleFrames];
+            CreateProbe();
+            probeStamp = Stopwatch.GetTimestamp();
             TopUp();
         }
 
@@ -72,6 +81,24 @@ namespace MythArmy.Benchmarks
             lastSim = (t1 - t0) * 1000.0 / Stopwatch.Frequency;
             lastFill = renderer.LastFillMilliseconds;
             lastFrame = Time.unscaledDeltaTime * 1000f;
+            long now = Stopwatch.GetTimestamp();
+            float realDelta = (float)((now - probeStamp) / (double)Stopwatch.Frequency);
+            probeStamp = now;
+            probeTimeBefore = probe.Time;
+            probe.Step(realDelta);
+            probeMaxAdvance = Math.Max(probeMaxAdvance, probe.Time - probeTimeBefore);
+            if (probe.Result != BattleResult.None)
+            {
+                CreateProbe();
+            }
+            if (frame >= WarmupFrames)
+            {
+                longestFrame = Math.Max(longestFrame, lastFrame);
+                if (lastFrame > 50f)
+                {
+                    longFrames++;
+                }
+            }
             peakBodies = Math.Max(peakBodies, world.Units.Count + world.Enemies.Count);
             int sample = frame - WarmupFrames;
             if (sample >= 0 && sample < sampleFrames)
@@ -82,6 +109,12 @@ namespace MythArmy.Benchmarks
             }
 
             frame++;
+            if (Time.unscaledTime >= nextLog)
+            {
+                nextLog = Time.unscaledTime + 3f;
+                LogReadout();
+            }
+
             if (outPath != null && sample >= sampleFrames - 1)
             {
                 done = true;
@@ -92,6 +125,17 @@ namespace MythArmy.Benchmarks
                 Application.Quit();
 #endif
             }
+        }
+
+        void LogReadout()
+        {
+            int n = Math.Min(Math.Max(frame - WarmupFrames, 0), sampleFrames);
+            if (n < 1)
+            {
+                return;
+            }
+
+            UnityEngine.Debug.Log($"STRESS frames {frame} bodies {world.Units.Count + world.Enemies.Count} peak {peakBodies} frameMs {lastFrame:F1} longestMs {longestFrame:F1} longFrames {longFrames} probeTime {probe.Time:F2} probeSteps {probe.StepCount} probeMaxAdvance {probeMaxAdvance:F3}\nsim {Stat(simMs, n)}\nfill {Stat(fillMs, n)}");
         }
 
         void OnGUI()
@@ -110,7 +154,7 @@ namespace MythArmy.Benchmarks
             var style = new GUIStyle(GUI.skin.label) { fontSize = 28 };
             style.normal.textColor = Color.white;
             GUI.Label(new Rect(10, 10, Screen.width - 20, 200),
-                $"sim {lastSim:F2} ms   mesh fill {lastFill:F2} ms   frame {lastFrame:F1} ms\nunits {world.Units.Count}  enemies {world.Enemies.Count}  peak {peakBodies}",
+                $"sim {lastSim:F2} ms   mesh fill {lastFill:F2} ms   frame {lastFrame:F1} ms   long {longFrames}\nunits {world.Units.Count}  enemies {world.Enemies.Count}  peak {peakBodies}",
                 style);
         }
 
@@ -120,6 +164,12 @@ namespace MythArmy.Benchmarks
             {
                 renderer.Dispose();
             }
+        }
+
+        void CreateProbe()
+        {
+            probe = new BattleWorld(battle, MythArmyConfig.DefaultUnits(), MythArmyConfig.DefaultEnemies(),
+                MythArmyConfig.DefaultWaves(), MythArmyConfig.DefaultMeta(), 1, new int[8], new int[8]);
         }
 
         void TopUp()
@@ -165,13 +215,19 @@ namespace MythArmy.Benchmarks
                 sum += gcBytes[i];
             }
 
+            sb.AppendLine($"long_frames_over_50ms {longFrames} longest_frame_ms {longestFrame:F1} probe_max_advance_s {probeMaxAdvance:F3}");
             sb.AppendLine($"gc_bytes_per_frame total {sum} max {max}");
             File.WriteAllText(outPath, sb.ToString());
         }
 
-        static string Stat(double[] values)
+        static string Stat(double[] values, int count = -1)
         {
-            var copy = (double[])values.Clone();
+            var copy = count < 0 ? (double[])values.Clone() : new double[count];
+            if (count >= 0)
+            {
+                Array.Copy(values, copy, count);
+            }
+
             Array.Sort(copy);
             double sum = 0;
             for (int i = 0; i < copy.Length; i++)

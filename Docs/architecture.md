@@ -42,3 +42,15 @@ Editor numbers come from `Assets/Benchmarks/StressScene.unity` (task 14.4); on-d
 | Mesh fill per frame at full caps | 2 ms | Editor, batch, this Mac: avg 1.44 ms, p95 1.47 ms, max 1.61 ms (about 3,000 body quads, effects, upload). Device: pending |
 | GC allocations per frame | 0 | Editor, batch, this Mac: 0 bytes over 600 frames (simulation and render). Device: pending |
 | Peak bodies on screen | about 3000 | Editor, batch, this Mac: 2,999 |
+
+WebGL, desktop Chrome, this Mac (task 18.2): local IL2CPP builds from the menu `MythArmy/Build WebGL Stress` and `MythArmy/Build WebGL Dev` (or `-executeMethod MythArmy.Benchmarks.WebGLBuildTools.BuildAll`) go to the git-ignored `Builds/WebGL-Stress` and `Builds/WebGL-Dev`. The build script switches compression to Disabled for the local build only (so any static server works) and restores the committed Brotli settings afterwards. `StressBench` logs a `STRESS ...` readout to the browser console every 3 s.
+
+| Measurement (headless Chrome, StressScene, 1,500 units + 1,500 enemies, wave 30, about 60 fps) | Budget | Result |
+|---|---|---|
+| Simulation per fixed step | 3 ms | avg 0.17 ms, p95 0.30 ms, max 0.40 ms (600 frames) |
+| Mesh fill per frame | 2 ms | avg 0.55 ms, p95 0.80 ms, max 0.90 ms |
+| Frames over 50 ms | 0 | 0 in 1,400+ frames after warmup (the 60 s stall below aside) |
+| Main thread stalled 60 s (hidden tab stand-in) | no fast-forward | one 60,023 ms frame; a probe world stepped with the real elapsed time advanced at most 0.25 s (the accumulator cap) in that frame, then 1/32 s per step again |
+
+The tab-hide check used a 60 s main-thread pause through the debugger, because headless Chrome does not throttle hidden tabs; the in-browser check with a really hidden tab and the mid-range phone numbers are for the owner. Caps were not changed: the budget is met on desktop with a wide margin.
+
