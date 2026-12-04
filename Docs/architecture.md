@@ -1,0 +1,44 @@
+# Architecture
+
+## Assemblies
+
+| Assembly | Folder | References | Content |
+|---|---|---|---|
+| `MythArmy.Core` | `Runtime/Core` | none (plain C#) | battle world, systems, stats, horde, map, run and meta rules, achievements, save model |
+| `MythArmy.Game` | `Runtime/Game` | Core, `KruChaang.Games.Sdk`, uGUI, TextMeshPro | `MythArmyGame : IMinigame`, `RunController`, views, renderer, paywall, camp |
+| `MythArmy.Editor` | `Editor` | Core, Game, SDK | atlas packing, config validation, localization sheet download |
+| `MythArmy.Core.Tests` | `Tests/Editor/Core` | Core, NUnit | rules and systems |
+| `MythArmy.Game.Tests` | `Tests/Editor/Game` | Core, Game, SDK, SDK Testing, NUnit | run controller against `FakeGameHost` |
+
+Core never depends on Unity rendering or the SDK, so its tests run without a scene.
+
+## Battle world (ECS)
+
+A custom data-oriented ECS: no Entities package. `BattleWorld` owns two struct-of-arrays stores, Units and Enemies, sized to their caps at creation (no allocations afterwards). A body is a distance along a 1D lane (0 the gate, 100 the school); per-kind constants live in a `KindTable`. There is no randomness: offsets and target spread come from an id hash, so a battle is deterministic.
+
+Systems run every fixed step (1/32 s, at most 8 steps per frame) in this order: Spawn, Order (position-sorted index arrays), Engage, Attack (target spread, pierce, area, slow, poison, drummer aura), Effect, Damage (simultaneous, swap-remove, death events), Move, Result (Fell or Cleared). Events (projectile, death, boss killed) go to a ring buffer read by the renderer and run logic.
+
+Why not Unity Entities: no Web support for Entities Graphics, it needs a scriptable render pipeline, and Burst gives no worker threads on a single-threaded WebGL build. See `openspec/changes/myth-army-mvp/design.md` C2.
+
+## Renderer
+
+`BattleRenderer` (behind `IBattleRenderer`) fills one dynamic quad mesh per frame from preallocated arrays and draws road, bodies and effects with one atlas material into a `RenderTexture` through a `CommandBuffer`, shown by a `RawImage` in the game's uGUI. No camera or layers. Bodies are bucketed by screen y so lower bodies draw on top.
+
+## Run and meta
+
+`RunState` (wave, best wave in the run, eight unit levels, correct count, streak) and `MetaState` (points, ranks, achievements, lifetime counters) form `MythArmySave` (version 1, JSON in the host slot). A correct answer raises a unit level and heals the base; a wrong one damages it. Start over converts the run into points, which buy permanent unit ranks in the Camp. The free version caps the sum of run levels at 100; the product `mytharmy.full` removes it.
+
+## SDK use
+
+The game talks to Chang only through `KruChaang.Games.Sdk`: `IMinigame` and the definition asset, `IQuestionService` for the question panel, `IGameSave` for the save slot, `IEntitlements` and purchase calls for the paywall, `IGameLocalization`, `IGameAudio`, `IGameTheme`, and sign-in requests for guests. The SDK testing assembly provides `FakeGameHost` for the dev scene and the game tests.
+
+## Measurements
+
+To be filled in from the on-device and stress-scene runs (tasks 14.4 and 18.2).
+
+| Measurement | Budget | Result |
+|---|---|---|
+| Simulation per frame at full caps (WebGL, mid phone) | 3 ms | |
+| Mesh fill per frame at full caps | 2 ms | |
+| GC allocations per frame | 0 | |
+| Peak bodies on screen | about 3000 | |
