@@ -34,11 +34,11 @@ The game talks to Chang only through `KruChaang.Games.Sdk`: `IMinigame` and the 
 
 ## Measurements
 
-To be filled in from the on-device and stress-scene runs (tasks 14.4 and 18.2).
+Editor numbers come from `Assets/Benchmarks/StressScene.unity` (task 14.4); on-device numbers are filled in by task 18.2. Batch run: `Unity -batchmode -projectPath <project> -executeMethod MythArmy.Benchmarks.StressSceneTools.RunBatch -stressOut <file> -stressFrames 600` (no `-quit`, no `-nographics`); the scene exits the Editor when done.
 
 | Measurement | Budget | Result |
 |---|---|---|
-| Simulation per frame at full caps (WebGL, mid phone) | 3 ms | |
-| Mesh fill per frame at full caps | 2 ms | |
-| GC allocations per frame | 0 | |
-| Peak bodies on screen | about 3000 | |
+| Simulation per frame at full caps (WebGL, mid phone) | 3 ms | Editor, batch, this Mac: avg 0.21 ms, p95 0.28 ms, max 0.40 ms per fixed step (600 frames, 1,500 units + 1,500 enemies, wave 30). Device: pending |
+| Mesh fill per frame at full caps | 2 ms | Editor, batch, this Mac: avg 1.44 ms, p95 1.47 ms, max 1.61 ms (about 3,000 body quads, effects, upload). Device: pending |
+| GC allocations per frame | 0 | Editor, batch, this Mac: 0 bytes over 600 frames (simulation and render). Device: pending |
+| Peak bodies on screen | about 3000 | Editor, batch, this Mac: 2,999 |

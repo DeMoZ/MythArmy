@@ -1,0 +1,14 @@
+{
+  "name": "MythArmy.Benchmarks",
+  "rootNamespace": "MythArmy.Benchmarks",
+  "references": ["MythArmy.Core", "MythArmy.Game"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

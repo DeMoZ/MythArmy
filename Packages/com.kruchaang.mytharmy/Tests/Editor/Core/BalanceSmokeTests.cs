@@ -1,6 +1,6 @@
-using System;
 using NUnit.Framework;
-using UnityEngine.Profiling;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace MythArmy.Core.Tests
 {
@@ -67,20 +67,14 @@ namespace MythArmy.Core.Tests
             }
 
             w.Step(battle.FixedStep);
-            long probe = Profiler.GetMonoUsedSizeLong();
-            var garbage = new byte[4096];
-            Assert.Greater(Profiler.GetMonoUsedSizeLong() - probe, 4000L + garbage.Length * 0);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            long usedBefore = Profiler.GetMonoUsedSizeLong();
-            for (int i = 0; i < 320; i++)
+            Assert.That(() =>
             {
-                w.Step(battle.FixedStep);
-            }
-
-            long after = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 320; i++)
+                {
+                    w.Step(battle.FixedStep);
+                }
+            }, Is.Not.AllocatingGCMemory());
             Assert.AreEqual(BattleResult.None, w.Result);
-            Assert.AreEqual(0L, after - before);
-            Assert.AreEqual(0L, Profiler.GetMonoUsedSizeLong() - usedBefore);
             Assert.Greater(w.Units.Count, 0);
         }
     }

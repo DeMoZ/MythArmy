@@ -45,9 +45,9 @@ Battle tests use small settings built in the test (one unit kind, one enemy kind
 ## 14. MythArmy — renderer
 
 - [ ] 14.1 Add `Runtime/Shaders/MythArmyBatch.shader` (Built-in RP, unlit, one atlas texture, vertex color, alpha blend) and its material in `Content/`; verify it compiles for WebGL, Android and iOS in the shader inspector
-- [ ] 14.2 Add `Runtime/Game/Rendering/QuadBatch.cs` (preallocated vertex and index arrays for N quads, `Begin`, `Add(position, size, uvRect, color)`, `Upload(Mesh)` via `SetVertexBufferData` with no bounds recalculation); write an EditMode test that 3,600 quads fill and upload without GC allocation after the first frame; verify it passes
+- [x] 14.2 Add `Runtime/Game/Rendering/QuadBatch.cs` (preallocated vertex and index arrays for N quads, `Begin`, `Add(position, size, uvRect, color)`, `Upload(Mesh)` via `SetVertexBufferData` with no bounds recalculation); write an EditMode test that 3,600 quads fill and upload without GC allocation after the first frame; verify it passes
 - [ ] 14.3 Add `Runtime/Game/Rendering/BattleRenderer.cs` (`IBattleRenderer`: render texture sized to the field rect, `CommandBuffer` with clear + 3 `DrawMesh`; road mesh rebuilt on map change; bodies with map position, sideways offset from the id hash, slow/poison tint, walk bob; y-bucket order; projectiles from `Attack` events (cap 600) and puffs from `Death` events (cap 300)); verify in `DevScene` with a scripted battle that bodies follow the road, ranged units shoot visible projectiles, deaths puff, and the Profiler shows 3 draw calls for the field and no per-frame GC
-- [ ] 14.4 Add `Assets/Benchmarks/StressScene.unity` with a world forced to full caps and an on-screen frame-time readout (simulation ms, mesh fill ms); verify it runs in the Editor and record the numbers in `Docs/architecture.md`
+- [x] 14.4 Add `Assets/Benchmarks/StressScene.unity` with a world forced to full caps and an on-screen frame-time readout (simulation ms, mesh fill ms); verify it runs in the Editor and record the numbers in `Docs/architecture.md`
 
 ## 15. MythArmy — game layer
 
