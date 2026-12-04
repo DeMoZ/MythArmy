@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e0c479296c874633a5a3ecdf3fdcf7e, type: 3}
+  m_Name: MythArmyDefinition
+  m_EditorClassIdentifier: KruChaang.Games.Sdk::KruChaang.Games.MinigameDefinition
+  Id: myth-army
+  TitleKey: MythArmy.Title
+  TitleFallback: Myth Army
+  DescriptionKey: MythArmy.Card.Description
+  DescriptionFallback: Answer questions, grow your army
+  Icon: {fileID: -1012078321010756789, guid: 7ac80aa39c08444ed96450a3d8b086c3, type: 3}
+  Localization: {fileID: 4900000, guid: a27b7e144308445f8a0bd1ddc5d9a696, type: 3}
+  EntryAddress: MythArmy/Entry
+  RequiresPlayedWords: 1

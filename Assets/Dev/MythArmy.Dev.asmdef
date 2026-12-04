@@ -1,0 +1,23 @@
+{
+  "name": "MythArmy.Dev",
+  "rootNamespace": "MythArmy.Dev",
+  "references": [
+    "MythArmy.Core",
+    "MythArmy.Game",
+    "KruChaang.Games.Sdk",
+    "KruChaang.Games.Sdk.Testing",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "UNITY_EDITOR || KRUCHAANG_GAMES_FAKE_HOST"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

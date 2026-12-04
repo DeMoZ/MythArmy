@@ -1,0 +1,253 @@
+using KruChaang.Games;
+using UnityEngine;
+
+namespace MythArmy
+{
+    public class MythArmyGame : MonoBehaviour, IMinigame
+    {
+        [SerializeField] MythArmyConfig config;
+        [SerializeField] Material batchMaterial;
+        [SerializeField] RunScreenView runScreen;
+        [SerializeField] FellPanelView fellPanel;
+        [SerializeField] PaywallPanelView paywallPanel;
+        [SerializeField] StartOverConfirmView startOverConfirm;
+        [SerializeField] CampView camp;
+        [SerializeField] ToastView toast;
+
+        IGameHost host;
+        GameUi ui;
+        RunController controller;
+        PlaceholderAtlas atlas;
+        BattleRenderer battleRenderer;
+        bool paused;
+        int fieldWidth;
+        int fieldHeight;
+
+        public RunController Controller
+        {
+            get { return controller; }
+        }
+
+        public RunScreenView RunScreen
+        {
+            get { return runScreen; }
+        }
+
+        public PaywallPanelView PaywallPanel
+        {
+            get { return paywallPanel; }
+        }
+
+        public FellPanelView FellPanel
+        {
+            get { return fellPanel; }
+        }
+
+        public StartOverConfirmView StartOverConfirm
+        {
+            get { return startOverConfirm; }
+        }
+
+        public CampView Camp
+        {
+            get { return camp; }
+        }
+
+        public ToastView Toast
+        {
+            get { return toast; }
+        }
+
+        public void Launch(IGameHost host, RectTransform root)
+        {
+            this.host = host;
+            var rect = (RectTransform)transform;
+            if (rect.parent != root)
+            {
+                rect.SetParent(root, false);
+            }
+
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            ui = new GameUi(host.Localization, host.Theme);
+            controller = new RunController(host, config);
+            controller.SetArmyArea(runScreen.ArmyArea);
+            atlas = new PlaceholderAtlas();
+            battleRenderer = new BattleRenderer(config.Battle, atlas, batchMaterial);
+            battleRenderer.SetMap(controller.CurrentMap);
+            runScreen.Bind(controller, ui, OnBack, OpenStartOver, OpenCamp, controller.OpenQuestion);
+            fellPanel.Bind(controller, ui, OnRetry, OpenStartOver, controller.RequestUnlock);
+            paywallPanel.Bind(controller, ui, controller.RequestUnlock, OpenStartOver, paywallPanel.Hide);
+            startOverConfirm.Bind(controller, ui, OnConfirmStartOver, startOverConfirm.Hide);
+            camp.Bind(controller, ui, camp.Hide);
+            toast.Bind(ui);
+            controller.Changed += OnChanged;
+            controller.WaveStarted += OnWaveStarted;
+            controller.Fell += OnFell;
+            controller.PaywallRequested += OnPaywallRequested;
+            controller.AchievementGranted += OnAchievement;
+            controller.Unlocked += OnUnlocked;
+            controller.PurchaseFinished += OnPurchaseFinished;
+            controller.CampRequested += OpenCamp;
+            host.Localization.Changed += OnLanguageChanged;
+            paused = false;
+            ResizeField();
+        }
+
+        public void SetPaused(bool value)
+        {
+            paused = value;
+        }
+
+        public void End()
+        {
+            if (controller == null)
+            {
+                return;
+            }
+
+            host.Localization.Changed -= OnLanguageChanged;
+            controller.Store();
+            host.Save.Flush();
+            controller.Dispose();
+            controller = null;
+            battleRenderer.Dispose();
+            battleRenderer = null;
+            atlas.Dispose();
+            atlas = null;
+        }
+
+        void Update()
+        {
+            if (controller == null || paused)
+            {
+                return;
+            }
+
+            var dt = Time.unscaledDeltaTime;
+            controller.Tick(dt);
+            ResizeField();
+            battleRenderer.Render(controller.World, dt);
+            runScreen.SetField(battleRenderer.Target);
+            runScreen.RefreshLive();
+            toast.Tick(dt);
+        }
+
+        void OnDestroy()
+        {
+            if (controller != null)
+            {
+                End();
+            }
+        }
+
+        void ResizeField()
+        {
+            var rect = runScreen.FieldRect.rect;
+            var canvas = runScreen.GetComponentInParent<Canvas>();
+            var scale = canvas != null ? canvas.scaleFactor : 1f;
+            var width = Mathf.Max(1, Mathf.RoundToInt(rect.width * scale));
+            var height = Mathf.Max(1, Mathf.RoundToInt(rect.height * scale));
+            if (width != fieldWidth || height != fieldHeight)
+            {
+                fieldWidth = width;
+                fieldHeight = height;
+                battleRenderer.Resize(width, height);
+            }
+        }
+
+        void OnBack()
+        {
+            host.RequestExit();
+        }
+
+        void OpenStartOver()
+        {
+            startOverConfirm.Show();
+        }
+
+        void OpenCamp()
+        {
+            camp.Show();
+        }
+
+        void OnConfirmStartOver()
+        {
+            startOverConfirm.Hide();
+            fellPanel.Hide();
+            paywallPanel.Hide();
+            controller.StartOver();
+        }
+
+        void OnRetry()
+        {
+            fellPanel.Hide();
+            controller.Retry();
+        }
+
+        void OnChanged()
+        {
+            runScreen.RefreshRows();
+            RefreshPanel(fellPanel);
+            RefreshPanel(paywallPanel);
+            RefreshPanel(startOverConfirm);
+            RefreshPanel(camp);
+        }
+
+        static void RefreshPanel(PanelView panel)
+        {
+            if (panel.IsShown)
+            {
+                panel.Refresh();
+            }
+        }
+
+        void OnWaveStarted(int wave)
+        {
+            if (battleRenderer != null)
+            {
+                battleRenderer.SetMap(controller.CurrentMap);
+            }
+        }
+
+        void OnFell()
+        {
+            fellPanel.Show();
+        }
+
+        void OnPaywallRequested()
+        {
+            paywallPanel.Show();
+        }
+
+        void OnAchievement(string id, int points)
+        {
+            toast.Show(ui.Text(MythArmyTexts.AchievementToast, ui.Text(MythArmyTexts.AchievementKey(id)), points));
+        }
+
+        void OnUnlocked()
+        {
+            toast.Show(ui.Text(MythArmyTexts.Unlocked));
+            paywallPanel.Hide();
+        }
+
+        void OnPurchaseFinished(PurchaseResult result)
+        {
+            if (result != PurchaseResult.Success && paywallPanel.IsShown)
+            {
+                paywallPanel.ShowResult(result);
+            }
+        }
+
+        void OnLanguageChanged()
+        {
+            runScreen.RefreshAll();
+            RefreshPanel(fellPanel);
+            RefreshPanel(paywallPanel);
+            RefreshPanel(startOverConfirm);
+            RefreshPanel(camp);
+        }
+    }
+}
