@@ -23,9 +23,24 @@ namespace MythArmy
             get { return rects.Puff; }
         }
 
-        public Rect Road
+        public Rect Wisp
         {
-            get { return rects.Road; }
+            get { return rects.Wisp; }
+        }
+
+        public Rect RoadJoint
+        {
+            get { return rects.RoadJoint; }
+        }
+
+        public Texture GrassTile
+        {
+            get { return rects.GrassTile; }
+        }
+
+        public Texture RoadTile
+        {
+            get { return rects.RoadTile; }
         }
 
         public Rect Hut

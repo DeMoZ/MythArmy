@@ -54,7 +54,7 @@ Rendering options:
 |---|---|
 | uGUI `Image` per body (previous plan) | Rejected: canvas rebuild of thousands of images per frame. |
 | `Graphics.RenderMeshInstanced` | Works on WebGL 2 with the Built-in RP and an instancing shader, but per-instance atlas rect and tint need property arrays and the batch size per draw is limited by the uniform buffer size on GLES/WebGL (many draws for 3,000). Kept behind the renderer interface as a later option. |
-| **One dynamic quad mesh per frame (sprite batcher)** | **Chosen**: one atlas, one material, one draw call for all bodies (one more for the road, one for effects), back-to-front order is just vertex order, works on every graphics API. Cost: filling ~3,600 quads (~14k vertices) per frame with `Mesh.SetVertexBufferData` from a preallocated array. |
+| **One dynamic quad mesh per frame (sprite batcher)** | **Chosen**: one atlas, one material, one draw call for all bodies (plus the grass and road tiles, which repeat and so have their own materials, and one for effects), back-to-front order is just vertex order, works on every graphics API. Cost: filling ~3,600 quads (~14k vertices) per frame with `Mesh.SetVertexBufferData` from a preallocated array. |
 
 ### C3. Battle core (MythArmy.Core)
 
@@ -83,7 +83,7 @@ Rendering options:
 
 ### C4. Rendering (MythArmy.Game)
 
-- `BattleRenderer` draws into a `RenderTexture` the size of the battle field rect (device pixels, capped at 1024 px high) through a `CommandBuffer` executed each frame (`SetRenderTarget`, clear, view-projection for the field, `DrawMesh` ×3), shown by a `RawImage` in the game's uGUI. No camera, no layers: nothing to configure in Chang's project settings, and the host's blur snapshot sees the field like any other UI.
+- `BattleRenderer` draws into a `RenderTexture` the size of the battle field rect (device pixels, capped at 1024 px high) through a `CommandBuffer` executed each frame (`SetRenderTarget`, clear, view-projection for the field, `DrawMesh` ×4: grass, road, atlas, effects), shown by a `RawImage` in the game's uGUI. No camera, no layers: nothing to configure in Chang's project settings, and the host's blur snapshot sees the field like any other UI.
 - Meshes: the road (rebuilt only when the map changes: quads per segment + joints), bodies (one quad per body: atlas rect by kind, position = `map.PointAt(pos / LaneLength)` + sideways offset `hash(id)` → ±40 % of the road width, tint while slowed or poisoned, a small procedural walk bob from time + id), effects (projectiles flying 0.2 s from the `Attack` events; death puffs 0.3 s). Order: bodies bucketed by screen y into 64 buckets (counting sort, O(n)) so lower bodies draw on top; projectiles and puffs on top.
 - Preallocated vertex arrays for the caps; `Mesh.SetVertexBufferData` with `MeshUpdateFlags.DontRecalculateBounds | DontValidateIndices`; fixed bounds. No GC allocations per frame (checked in the Profiler).
 - `IBattleRenderer` so an instanced renderer can replace it later.

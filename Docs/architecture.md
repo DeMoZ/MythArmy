@@ -22,7 +22,7 @@ Why not Unity Entities: no Web support for Entities Graphics, it needs a scripta
 
 ## Renderer
 
-`BattleRenderer` (behind `IBattleRenderer`) fills one dynamic quad mesh per frame from preallocated arrays and draws road, bodies and effects with one atlas material into a `RenderTexture` through a `CommandBuffer`, shown by a `RawImage` in the game's uGUI. No camera or layers. Bodies are bucketed by screen y so lower bodies draw on top.
+`BattleRenderer` (behind `IBattleRenderer`) fills one dynamic quad mesh per frame from preallocated arrays and draws the field in four `DrawMesh` calls into a `RenderTexture` through a `CommandBuffer`: the grass quad (`grass_tile`, repeat wrap, own material), the road quads (`road_tile`, repeat wrap, UVs in world units along each segment, own material), then road joints, props, gate, hut and bodies in one mesh with the atlas material (static decor first, then bodies), then projectiles and puffs. The two tiles stay outside the atlas because they repeat, so the field needs one more call than a single-material atlas would, shown by a `RawImage` in the game's uGUI. No camera or layers. Bodies are bucketed by screen y so lower bodies draw on top.
 
 ## Run and meta
 

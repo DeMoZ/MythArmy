@@ -46,7 +46,7 @@ Battle tests use small settings built in the test (one unit kind, one enemy kind
 
 - [ ] 14.1 Add `Runtime/Shaders/MythArmyBatch.shader` (Built-in RP, unlit, one atlas texture, vertex color, alpha blend) and its material in `Content/`; verify it compiles for WebGL, Android and iOS in the shader inspector
 - [x] 14.2 Add `Runtime/Game/Rendering/QuadBatch.cs` (preallocated vertex and index arrays for N quads, `Begin`, `Add(position, size, uvRect, color)`, `Upload(Mesh)` via `SetVertexBufferData` with no bounds recalculation); write an EditMode test that 3,600 quads fill and upload without GC allocation after the first frame; verify it passes
-- [ ] 14.3 Add `Runtime/Game/Rendering/BattleRenderer.cs` (`IBattleRenderer`: render texture sized to the field rect, `CommandBuffer` with clear + 3 `DrawMesh`; road mesh rebuilt on map change; bodies with map position, sideways offset from the id hash, slow/poison tint, walk bob; y-bucket order; projectiles from `Attack` events (cap 600) and puffs from `Death` events (cap 300)); verify in `DevScene` with a scripted battle that bodies follow the road, ranged units shoot visible projectiles, deaths puff, and the Profiler shows 3 draw calls for the field and no per-frame GC
+- [ ] 14.3 Add `Runtime/Game/Rendering/BattleRenderer.cs` (`IBattleRenderer`: render texture sized to the field rect, `CommandBuffer` with clear + 4 `DrawMesh` (grass tile, road tile, atlas decor and bodies, effects); road mesh rebuilt on map change; bodies with map position, sideways offset from the id hash, slow/poison tint, walk bob; y-bucket order; projectiles from `Attack` events (cap 600) and puffs from `Death` events (cap 300)); verify in `DevScene` with a scripted battle that bodies follow the road, ranged units shoot visible projectiles, deaths puff, and the Profiler shows 4 draw calls for the field and no per-frame GC
 - [x] 14.4 Add `Assets/Benchmarks/StressScene.unity` with a world forced to full caps and an on-screen frame-time readout (simulation ms, mesh fill ms); verify it runs in the Editor and record the numbers in `Docs/architecture.md`
 
 ## 15. MythArmy — game layer
@@ -61,9 +61,9 @@ Battle tests use small settings built in the test (one unit kind, one enemy kind
 ## 16. MythArmy — art
 
 - [x] 16.1 Write `Docs/art-style.md` (top-down, cartoony, bold outlines, team rims, readable at 16–24 px, no guts, no blood, no splatter, no corpses, death = puff or fading wisp, no religious objects, Thai old-soldier clothes without insignia); verify the page reads correctly
-- [ ] 16.2 Draw the 8 unit sprites top-down (design C8) as SVG into `Content/Art/Units/` and import at 64 px; verify each reads at 16–24 px in a phone-size Game view and melee and ranged units are told apart by silhouette
+- [x] 16.2 Draw the 8 unit sprites top-down (design C8) as SVG into `Content/Art/Units/` and import at 64 px; verify each reads at 16–24 px in a phone-size Game view and melee and ranged units are told apart by silhouette
 - [x] 16.3 Draw the 5 enemies, the school hut, the bamboo-grove gate, the road tiles and props, 5 projectiles (32 px), the puff, a star, rank pips and the game icon into `Content/Art/`; verify each reads at its size and nothing looks bloody
-- [ ] 16.4 Pack everything into one atlas (`Editor` atlas packer writing `Content/MythArmyAtlas.png` + a rect table asset) used by the renderer; verify the renderer shows every kind with the right sprite
+- [x] 16.4 Pack everything into one atlas (`Editor` atlas packer writing `Content/MythArmyAtlas.png` + a rect table asset) used by the renderer; verify the renderer shows every kind with the right sprite
 
 ## 17. MythArmy — Penpot screens and prefabs
 

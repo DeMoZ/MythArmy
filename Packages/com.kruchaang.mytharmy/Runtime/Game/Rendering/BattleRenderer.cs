@@ -15,17 +15,24 @@ namespace MythArmy
         const float BodyFactor = 0.5f;
         const float BossScale = 2.2f;
         const float SidewaysFactor = 0.4f;
+        const float TileFactor = 1.4f;
+        const float RoadUMin = 0.14f;
+        const float RoadUMax = 0.86f;
+        const int MaxDecor = 256;
 
         static readonly Color32 White = new Color32(255, 255, 255, 255);
         static readonly Color32 SlowTint = new Color32(130, 170, 255, 255);
         static readonly Color32 PoisonTint = new Color32(130, 255, 130, 255);
         static readonly Color32 BothTint = new Color32(110, 220, 220, 255);
-        static readonly float[] PropScale = { 1.3f, 0.9f, 0.8f, 0.7f, 1.0f, 1.0f, 0.7f };
+        static readonly float[] PropScale = { 1.3f, 0.9f, 0.8f, 1.0f, 1.0f };
         static readonly Color32 EnemyShot = new Color32(230, 120, 255, 255);
 
         readonly BattleSettings battle;
         readonly IBattleAtlas atlas;
         readonly Material material;
+        readonly Material grassMaterial;
+        readonly Material roadMaterial;
+        readonly Mesh grassMesh;
         readonly Mesh roadMesh;
         readonly Mesh bodyMesh;
         readonly Mesh effectMesh;
@@ -48,6 +55,11 @@ namespace MythArmy
         readonly float[] puffX;
         readonly float[] puffY;
         readonly float[] puffAge;
+        readonly bool[] puffWisp;
+        readonly Vector2[] decorPosition = new Vector2[MaxDecor];
+        readonly Vector2[] decorSize = new Vector2[MaxDecor];
+        readonly Rect[] decorUv = new Rect[MaxDecor];
+        readonly QuadBatch grassBatch;
         readonly QuadBatch bodyBatch;
         readonly QuadBatch effectBatch;
         QuadBatch roadBatch;
@@ -56,6 +68,7 @@ namespace MythArmy
         Vector2[] mapPoints;
         int shots;
         int puffs;
+        int decorCount;
         float fieldW = 1f;
         float fieldH = 1f;
         float clock;
@@ -79,6 +92,8 @@ namespace MythArmy
             this.atlas = atlas;
             this.material = material;
             material.mainTexture = atlas.Texture;
+            grassMaterial = new Material(material) { name = "MythArmyGrass", mainTexture = atlas.GrassTile, hideFlags = HideFlags.HideAndDontSave };
+            roadMaterial = new Material(material) { name = "MythArmyRoadTile", mainTexture = atlas.RoadTile, hideFlags = HideFlags.HideAndDontSave };
             unitCap = battle.MaxUnits;
             int bodies = battle.MaxUnits + battle.MaxEnemies;
             px = new float[bodies];
@@ -97,9 +112,12 @@ namespace MythArmy
             puffX = new float[battle.MaxPuffs];
             puffY = new float[battle.MaxPuffs];
             puffAge = new float[battle.MaxPuffs];
+            puffWisp = new bool[battle.MaxPuffs];
             var bounds = new Bounds(Vector3.zero, new Vector3(1e5f, 1e5f, 10f));
-            bodyBatch = new QuadBatch(Math.Max(1, bodies), bounds);
+            bodyBatch = new QuadBatch(Math.Max(1, bodies) + MaxDecor, bounds);
+            grassBatch = new QuadBatch(1, bounds);
             effectBatch = new QuadBatch(Math.Max(1, battle.MaxProjectiles + battle.MaxPuffs), bounds);
+            grassMesh = NewMesh("MythArmyGrass");
             roadMesh = NewMesh("MythArmyRoad");
             bodyMesh = NewMesh("MythArmyBodies");
             effectMesh = NewMesh("MythArmyEffects");
@@ -170,7 +188,10 @@ namespace MythArmy
         {
             ReleaseTarget();
             cmd.Release();
+            DestroyMesh(grassMesh);
             DestroyMesh(roadMesh);
+            UnityEngine.Object.DestroyImmediate(grassMaterial);
+            UnityEngine.Object.DestroyImmediate(roadMaterial);
             DestroyMesh(bodyMesh);
             DestroyMesh(effectMesh);
         }
@@ -204,46 +225,68 @@ namespace MythArmy
         {
             cmd.Clear();
             cmd.SetRenderTarget(target);
-            cmd.ClearRenderTarget(false, true, new Color(0.16f, 0.22f, 0.14f, 1f));
+            cmd.ClearRenderTarget(false, true, new Color(0.43f, 0.73f, 0.29f, 1f));
             Matrix4x4 proj = GL.GetGPUProjectionMatrix(Matrix4x4.Ortho(0f, fieldW, 0f, fieldH, -1f, 1f), false);
             cmd.SetViewProjectionMatrices(Matrix4x4.identity, proj);
-            cmd.DrawMesh(roadMesh, Matrix4x4.identity, material, 0, 0);
+            cmd.DrawMesh(grassMesh, Matrix4x4.identity, grassMaterial, 0, 0);
+            cmd.DrawMesh(roadMesh, Matrix4x4.identity, roadMaterial, 0, 0);
             cmd.DrawMesh(bodyMesh, Matrix4x4.identity, material, 0, 0);
             cmd.DrawMesh(effectMesh, Matrix4x4.identity, material, 0, 0);
-            DrawCalls = 3;
+            DrawCalls = 4;
         }
 
         void BuildRoad()
         {
             int n = mapPoints.Length;
             float width = fieldW * RoadWidthFactor;
-            roadBatch = new QuadBatch(Math.Max(1, n * 5 + 4), new Bounds(Vector3.zero, new Vector3(1e5f, 1e5f, 10f)));
+            float tile = width * TileFactor;
+            var bounds = new Bounds(Vector3.zero, new Vector3(1e5f, 1e5f, 10f));
+            grassBatch.Begin();
+            grassBatch.Add(new Vector2(fieldW * 0.5f, fieldH * 0.5f), new Vector2(fieldW, fieldH), new Rect(0f, 0f, fieldW / tile, fieldH / tile), White);
+            grassBatch.Upload(grassMesh);
+            roadBatch = new QuadBatch(Math.Max(1, n), bounds);
             roadBatch.Begin();
-            Rect uv = atlas.Road;
+            float segmentWidth = (RoadUMax - RoadUMin) * tile;
             for (int i = 0; i < n - 1; i++)
             {
-                roadBatch.AddSegment(ToField(mapPoints[i]), ToField(mapPoints[i + 1]), width, uv, White);
+                Vector2 a = ToField(mapPoints[i]);
+                Vector2 b = ToField(mapPoints[i + 1]);
+                roadBatch.AddRoadSegment(a, b, segmentWidth, RoadUMin, RoadUMax, (b - a).magnitude / tile, White);
             }
 
+            roadBatch.Upload(roadMesh);
+            decorCount = 0;
             for (int i = 0; i < n; i++)
             {
-                roadBatch.Add(ToField(mapPoints[i]), new Vector2(width, width), uv, White);
+                AddDecorQuad(ToField(mapPoints[i]), new Vector2(segmentWidth, segmentWidth), atlas.RoadJoint);
             }
 
-            RoadQuads = roadBatch.Count;
+            RoadQuads = roadBatch.Count + n;
             AddDecor(width);
-            roadBatch.Upload(roadMesh);
+        }
+
+        void AddDecorQuad(Vector2 position, Vector2 quadSize, Rect uv)
+        {
+            if (decorCount >= MaxDecor)
+            {
+                return;
+            }
+
+            decorPosition[decorCount] = position;
+            decorSize[decorCount] = quadSize;
+            decorUv[decorCount] = uv;
+            decorCount++;
         }
 
         void AddDecor(float roadWidth)
         {
             int n = mapPoints.Length;
             Vector2 gate = ToField(mapPoints[0]);
-            float gateW = roadWidth * 2.6f;
-            roadBatch.Add(new Vector2(gate.x, gate.y - gateW * 0.2f), new Vector2(gateW, gateW * 0.5f), atlas.Gate, White);
+            float gateW = roadWidth * 1.8f;
+            AddDecorQuad(new Vector2(gate.x, gate.y - gateW * 0.2f), new Vector2(gateW, gateW), atlas.Gate);
             Vector2 hut = ToField(mapPoints[n - 1]);
             float hutSize = roadWidth * 2.2f;
-            roadBatch.Add(hut, new Vector2(hutSize, hutSize), atlas.Hut, White);
+            AddDecorQuad(hut, new Vector2(hutSize, hutSize), atlas.Hut);
             int props = atlas.PropCount;
             if (props == 0)
             {
@@ -269,7 +312,7 @@ namespace MythArmy
                         continue;
                     }
 
-                    roadBatch.Add(p, new Vector2(s, s), atlas.Prop(index), White);
+                    AddDecorQuad(p, new Vector2(s, s), atlas.Prop(index));
                 }
             }
         }
@@ -346,6 +389,7 @@ namespace MythArmy
                     puffX[puffs] = p.x;
                     puffY[puffs] = p.y;
                     puffAge[puffs] = 0f;
+                    puffWisp[puffs] = e.Side == Side.Enemy;
                     puffs++;
                 }
             }
@@ -382,6 +426,7 @@ namespace MythArmy
                     puffX[i] = puffX[last];
                     puffY[i] = puffY[last];
                     puffAge[i] = puffAge[last];
+                    puffWisp[i] = puffWisp[last];
                 }
                 else
                 {
@@ -428,6 +473,11 @@ namespace MythArmy
             }
 
             bodyBatch.Begin();
+            for (int k = 0; k < decorCount; k++)
+            {
+                bodyBatch.Add(decorPosition[k], decorSize[k], decorUv[k], White);
+            }
+
             for (int k = 0; k < total; k++)
             {
                 int idx = sorted[k];
@@ -445,7 +495,7 @@ namespace MythArmy
                 bodyBatch.Add(new Vector2(px[idx], py[idx]), new Vector2(s, s), uv, tint[idx]);
             }
 
-            BodyQuads = bodyBatch.Count;
+            BodyQuads = bodyBatch.Count - decorCount;
         }
 
         void Place(BodyStore store, int count, int offset, float roadWidth, float baseSize, KindTable kinds)
@@ -497,12 +547,13 @@ namespace MythArmy
 
             ProjectileQuads = shots;
             Rect puffUv = atlas.Puff;
+            Rect wispUv = atlas.Wisp;
             for (int i = 0; i < puffs; i++)
             {
                 float k = puffAge[i] / PuffSeconds;
                 float s = bodySize * (0.8f + 0.8f * k);
                 byte a = (byte)(200f * (1f - k));
-                effectBatch.Add(new Vector2(puffX[i], puffY[i]), new Vector2(s, s), puffUv, new Color32(255, 255, 255, a));
+                effectBatch.Add(new Vector2(puffX[i], puffY[i]), new Vector2(s, s), puffWisp[i] ? wispUv : puffUv, new Color32(255, 255, 255, a));
             }
 
             PuffQuads = puffs;

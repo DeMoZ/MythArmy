@@ -63,10 +63,10 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
-        public void TheRoadIsDrawnAlongTheMapAndTheFieldUsesThreeDrawCalls()
+        public void TheRoadIsDrawnAlongTheMapAndTheFieldUsesFourDrawCalls()
         {
             renderer.Render(world, 0.016f);
-            Assert.AreEqual(3, renderer.DrawCalls);
+            Assert.AreEqual(4, renderer.DrawCalls);
             Assert.AreEqual(5 + 6, renderer.RoadQuads);
             var tex = new Texture2D(renderer.Target.width, renderer.Target.height, TextureFormat.RGBA32, false);
             var previous = RenderTexture.active;
@@ -78,7 +78,11 @@ namespace MythArmy.Game.Tests
                 Color offRoad = tex.GetPixel((int)(0.1f * tex.width), (int)(0.9f * tex.height));
                 Assert.Greater(onRoad.r, 0.5f);
                 Assert.Greater(onRoad.r, onRoad.b + 0.2f);
-                Assert.AreEqual(0.16f, offRoad.r, 0.02f);
+                Assert.AreEqual(207f / 255f, onRoad.r, 0.12f);
+                Assert.AreEqual(169f / 255f, onRoad.g, 0.12f);
+                Assert.AreEqual(113f / 255f, onRoad.b, 0.12f);
+                Assert.Greater(offRoad.g, offRoad.r + 0.15f);
+                Assert.Greater(offRoad.g, offRoad.b + 0.3f);
             }
             finally
             {

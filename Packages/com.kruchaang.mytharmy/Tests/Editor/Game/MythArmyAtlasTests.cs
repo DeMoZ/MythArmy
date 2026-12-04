@@ -53,10 +53,11 @@ namespace MythArmy.Game.Tests
             all.Add(rects.Star);
             all.Add(rects.Pip);
             all.Add(atlas.Puff);
-            all.Add(atlas.Road);
+            all.Add(atlas.Wisp);
+            all.Add(atlas.RoadJoint);
             all.Add(atlas.Hut);
             all.Add(atlas.Gate);
-            Assert.AreEqual(7, atlas.PropCount);
+            Assert.AreEqual(5, atlas.PropCount);
             for (int i = 0; i < atlas.PropCount; i++)
             {
                 all.Add(atlas.Prop(i));
@@ -99,6 +100,14 @@ namespace MythArmy.Game.Tests
                 AssertVisible(t, rects.Star, "star");
                 AssertVisible(t, rects.Pip, "pip");
                 AssertVisible(t, atlas.Puff, "puff");
+                AssertVisible(t, atlas.Wisp, "wisp");
+                AssertVisible(t, atlas.RoadJoint, "road joint");
+                AssertVisible(t, atlas.Hut, "hut");
+                AssertVisible(t, atlas.Gate, "gate");
+                for (int i = 0; i < atlas.PropCount; i++)
+                {
+                    AssertVisible(t, atlas.Prop(i), $"prop {i}");
+                }
             }
             finally
             {
@@ -112,6 +121,125 @@ namespace MythArmy.Game.Tests
             Assert.AreEqual(rects.Projectiles[4], atlas.Projectile(7));
             Assert.AreEqual(rects.Star, atlas.Projectile(0));
             Assert.AreEqual(rects.Star, atlas.Projectile(-1));
+        }
+
+        [Test]
+        public void TheTilesStayOutsideTheAtlasAndRepeat()
+        {
+            Assert.NotNull(rects.GrassTile);
+            Assert.NotNull(rects.RoadTile);
+            Assert.AreNotSame(rects.Atlas, rects.GrassTile);
+            Assert.AreNotSame(rects.Atlas, rects.RoadTile);
+            Assert.AreNotEqual(rects.GrassTile, rects.RoadTile);
+            Assert.AreEqual(TextureWrapMode.Repeat, rects.GrassTile.wrapMode);
+            Assert.AreEqual(TextureWrapMode.Repeat, rects.RoadTile.wrapMode);
+            Assert.AreSame(rects.GrassTile, atlas.GrassTile);
+            Assert.AreSame(rects.RoadTile, atlas.RoadTile);
+            Assert.AreEqual(64, rects.GrassTile.width);
+            Assert.AreEqual(64, rects.RoadTile.width);
+        }
+
+        [Test]
+        public void TheCellsAreExtrudedAndTheTransparentRimKeepsTheColorOfItsNeighbours()
+        {
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            Assert.IsTrue(t.LoadImage(File.ReadAllBytes("Packages/com.kruchaang.mytharmy/Content/MythArmyAtlas.png")));
+            try
+            {
+                Color32[] px = t.GetPixels32();
+                int w = t.width;
+                int dark = 0;
+                int bleeding = 0;
+                var cells = new List<Rect>();
+                for (int i = 0; i < 8; i++)
+                {
+                    cells.Add(atlas.Unit(i));
+                }
+
+                for (int i = 0; i < 5; i++)
+                {
+                    cells.Add(atlas.Enemy(i));
+                    cells.Add(rects.Projectiles[i]);
+                }
+
+                cells.Add(atlas.Hut);
+                cells.Add(atlas.Gate);
+                cells.Add(atlas.Puff);
+                cells.Add(atlas.Wisp);
+                cells.Add(rects.Star);
+                for (int i = 0; i < atlas.PropCount; i++)
+                {
+                    cells.Add(atlas.Prop(i));
+                }
+
+                foreach (Rect uv in cells)
+                {
+                    int x0 = Mathf.RoundToInt(uv.xMin * w);
+                    int y0 = Mathf.RoundToInt(uv.yMin * w);
+                    int cw = Mathf.RoundToInt(uv.width * w);
+                    int ch = Mathf.RoundToInt(uv.height * w);
+                    for (int y = y0 - 2; y < y0 + ch + 2; y++)
+                    {
+                        for (int x = x0 - 2; x < x0 + cw + 2; x++)
+                        {
+                            Color32 p = px[y * w + x];
+                            if (p.a != 0 || !NextToColor(px, w, x, y))
+                            {
+                                continue;
+                            }
+
+                            bleeding++;
+                            if (p.r == 0 && p.g == 0 && p.b == 0)
+                            {
+                                dark++;
+                            }
+                        }
+                    }
+                }
+
+                Assert.Greater(bleeding, 100);
+                Assert.AreEqual(0, dark);
+                AssertExtruded(px, w, atlas.Unit(0));
+                AssertExtruded(px, w, atlas.Hut);
+                AssertExtruded(px, w, rects.Star);
+            }
+            finally
+            {
+                Object.DestroyImmediate(t);
+            }
+        }
+
+        static bool NextToColor(Color32[] px, int w, int x, int y)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    Color32 q = px[(y + dy) * w + x + dx];
+                    if (q.a > 0 && Mathf.Max(q.r, Mathf.Max(q.g, q.b)) > 80)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        static void AssertExtruded(Color32[] px, int w, Rect uv)
+        {
+            int x0 = Mathf.RoundToInt(uv.xMin * w);
+            int y0 = Mathf.RoundToInt(uv.yMin * w);
+            int cw = Mathf.RoundToInt(uv.width * w);
+            int ch = Mathf.RoundToInt(uv.height * w);
+            for (int i = 1; i <= 2; i++)
+            {
+                for (int x = 0; x < cw; x++)
+                {
+                    Assert.AreEqual(px[y0 * w + x0 + x].a, px[(y0 - i) * w + x0 + x].a, $"bottom extrusion {i} at {x}");
+                    Assert.AreEqual(px[(y0 + ch - 1) * w + x0 + x].a, px[(y0 + ch - 1 + i) * w + x0 + x].a, $"top extrusion {i} at {x}");
+                }
+            }
         }
 
         [Test]

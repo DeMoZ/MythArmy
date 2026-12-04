@@ -119,6 +119,25 @@ namespace MythArmy
             return true;
         }
 
+        public bool AddRoadSegment(Vector2 from, Vector2 to, float width, float uMin, float uMax, float lengthInTiles, Color32 color)
+        {
+            if (Count >= Capacity)
+            {
+                return false;
+            }
+
+            Vector2 d = to - from;
+            float len = d.magnitude;
+            Vector2 n = len > 0f ? new Vector2(-d.y, d.x) * (width * 0.5f / len) : new Vector2(0f, width * 0.5f);
+            int v = Count * 4;
+            Set(v, from.x - n.x, from.y - n.y, uMin, 0f, color);
+            Set(v + 1, from.x + n.x, from.y + n.y, uMax, 0f, color);
+            Set(v + 2, to.x + n.x, to.y + n.y, uMax, lengthInTiles, color);
+            Set(v + 3, to.x - n.x, to.y - n.y, uMin, lengthInTiles, color);
+            Count++;
+            return true;
+        }
+
         public void Upload(Mesh mesh)
         {
             if (prepared != mesh)

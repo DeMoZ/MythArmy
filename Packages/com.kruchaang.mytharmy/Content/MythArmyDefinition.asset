@@ -17,7 +17,7 @@ MonoBehaviour:
   TitleFallback: Myth Army
   DescriptionKey: MythArmy.Card.Description
   DescriptionFallback: Answer questions, grow your army
-  Icon: {fileID: -1012078321010756789, guid: 7ac80aa39c08444ed96450a3d8b086c3, type: 3}
+  Icon: {fileID: 3286163911610860551, guid: f7608cfed53b4cb691edb0ebb2d4c27f, type: 3}
   Localization: {fileID: 4900000, guid: a27b7e144308445f8a0bd1ddc5d9a696, type: 3}
   EntryAddress: MythArmy/Entry
   RequiresPlayedWords: 1
