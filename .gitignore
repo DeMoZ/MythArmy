@@ -36,3 +36,4 @@ crashlytics-build.properties
 *.unitypackage
 *.app
 .DS_Store
+/.utmp/

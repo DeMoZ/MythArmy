@@ -28,6 +28,35 @@ namespace MythArmy.Benchmarks
             Build(DevScenePath, "Builds/WebGL-Dev");
         }
 
+        public static void BuildAndroid()
+        {
+            BuildMobile(DevScenePath, "Builds/Android-Dev/MythArmy.apk", BuildTarget.Android, BuildTargetGroup.Android);
+        }
+
+        public static void BuildIOS()
+        {
+            BuildMobile(DevScenePath, "Builds/iOS-Dev", BuildTarget.iOS, BuildTargetGroup.iOS);
+        }
+
+        static void BuildMobile(string scene, string path, BuildTarget target, BuildTargetGroup group)
+        {
+            var previous = EditorUserBuildSettings.activeBuildTarget;
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { scene },
+                locationPathName = path,
+                target = target,
+                targetGroup = group,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            Debug.Log($"{target} build {path}: {report.summary.result}, {report.summary.totalErrors} errors");
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+            }
+        }
+
         static void Build(string scene, string path)
         {
             var format = PlayerSettings.WebGL.compressionFormat;

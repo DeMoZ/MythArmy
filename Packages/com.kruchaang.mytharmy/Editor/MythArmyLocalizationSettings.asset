@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 707d3072f1a8c44eb9f270b6e9ed3b19, type: 3}
   m_Name: MythArmyLocalizationSettings
   m_EditorClassIdentifier: MythArmy.Editor::MythArmy.MythArmyLocalizationSettings
-  SpreadsheetId: 
+  SpreadsheetId: 1m7o37dUEHe7sZ3vgy7srF_1xd3aIV5YfH65oZqnQWQY
   SheetName: MythArmy

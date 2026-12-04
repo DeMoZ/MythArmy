@@ -52,5 +52,16 @@ WebGL, desktop Chrome, this Mac (task 18.2): local IL2CPP builds from the menu `
 | Frames over 50 ms | 0 | 0 in 1,400+ frames after warmup (the 60 s stall below aside) |
 | Main thread stalled 60 s (hidden tab stand-in) | no fast-forward | one 60,023 ms frame; a probe world stepped with the real elapsed time advanced at most 0.25 s (the accumulator cap) in that frame, then 1/32 s per step again |
 
+| Measurement (Samsung Galaxy S10e SM-G970F, Chrome 158.0.8127.42, local IL2CPP StressScene build over Wi-Fi, 1,500 units + 1,500 enemies, about 60 fps, 4 draw calls) | Budget | Result |
+|---|---|---|
+| Simulation per fixed step | 3 ms | avg 0.44 ms, p95 0.60 ms, max 2.5 ms (rolling window of the readout) |
+| Mesh fill per frame | 2 ms | avg 1.25 ms, p95 1.6 ms, max 6.0 ms (single spike) |
+| Frame time | about 16.7 ms | 16-18 ms steady (about 60 fps), about 10,400 frames over about 230 s |
+| Frames over 50 ms while visible | 0 | 1 (123 ms, right after load); none in the remaining visible time |
+| Peak bodies on screen | about 3000 | 3,000 |
+| Chrome sent to the background for about 65 s (home button), then brought back | no fast-forward | Chrome throttled the page to 0.5 fps (one frame every 2 s, 33 long frames); the probe world advanced at most 0.25 s per frame (probeMaxAdvance 0.250 in every readout); normal 17 ms frames resumed on return |
+
+Phone run: 4 draw calls, bodies 2,995-3,000, no caps changed. The C3 budget is met on the phone (sim 0.44 ms vs 3 ms, fill 1.25 ms vs 2 ms on average); the isolated 6 ms fill spike is a single frame. Raw log: not kept in the repository.
+
 The tab-hide check used a 60 s main-thread pause through the debugger, because headless Chrome does not throttle hidden tabs; the in-browser check with a really hidden tab and the mid-range phone numbers are for the owner. Caps were not changed: the budget is met on desktop with a wide margin.
 

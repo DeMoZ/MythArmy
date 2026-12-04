@@ -7,6 +7,14 @@ namespace MythArmy.Dev
 {
     public static class DevPlayCheckTools
     {
+        public static void RunRenderCheck()
+        {
+            PlayerPrefs.DeleteKey("MythArmy.Dev.Save");
+            EditorSceneManager.OpenScene("Assets/Dev/DevScene.unity");
+            new GameObject("DevRenderCheck").AddComponent<DevRenderCheck>();
+            EditorApplication.EnterPlaymode();
+        }
+
         public static void RunBatch()
         {
             var args = Environment.GetCommandLineArgs();
