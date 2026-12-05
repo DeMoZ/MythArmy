@@ -367,7 +367,7 @@ namespace MythArmy.Dev
             Check(FirstEntry, "field texture exists", game.RunScreen.FieldRect.GetComponent<RawImage>().texture != null);
             Check(FirstEntry, "base HP full", c.World.BaseHp == c.World.MaxBaseHp);
 
-            Check(Texts, "header shows the English fallback (the CSV has no rows yet)", TextAt("Header/Wave") == "Wave 1",
+            Check(Texts, "header shows the English text", TextAt("Header/Wave") == "Wave 1",
                 TextAt("Header/Wave"));
             Check(Texts, "task line from the key fallbacks", TextAt(Row(0, "Task")) == "Translate the word", TextAt(Row(0, "Task")));
             Check(Texts, "unit name fallback and Thai name", TextAt(Row(1, "Name")) == "Archer" &&
@@ -834,7 +834,7 @@ namespace MythArmy.Dev
             Check(Camp, "camp opens from the header", game.Camp.IsShown);
             Press("Camp/BackButton");
 
-            host.FakeLocalization.SetLanguage("Russian");
+            host.FakeLocalization.SetLanguage("German");
             yield return Frames();
             Check(Texts, "switching to a language with no rows keeps the English fallback and the battle",
                 c.Phase == RunPhase.Playing && TextAt("Header/Wave") == "Wave 1", TextAt("Header/Wave"));
@@ -847,6 +847,14 @@ namespace MythArmy.Dev
             Check(Texts, "a missing key in the table shows English", MythArmyTexts.Get(russian, MythArmyTexts.CampTitle) == "Camp");
             Check(Texts, "a language without a column falls back to English",
                 MythArmyTexts.Get(new KruChaang.Games.Testing.FakeLocalization(table, "German"), MythArmyTexts.Army) == "Army");
+            var shipped = new KruChaang.Games.Testing.FakeLocalization(csv, "Russian");
+            Check(Texts, "the shipped CSV gives Russian for the Army title and the Answer button",
+                MythArmyTexts.Get(shipped, MythArmyTexts.Army) == "\u0410\u0440\u043c\u0438\u044f" &&
+                MythArmyTexts.Get(shipped, MythArmyTexts.ButtonAnswer) == "\u041e\u0442\u0432\u0435\u0442\u0438\u0442\u044c",
+                MythArmyTexts.Get(shipped, MythArmyTexts.Army));
+            Check(Texts, "the shipped CSV gives the Russian unlock text with the price",
+                MythArmyTexts.Format(shipped, MythArmyTexts.PaywallUnlock, "$4.99") == "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043d\u0430\u0432\u0441\u0435\u0433\u0434\u0430 \u2014 $4.99",
+                MythArmyTexts.Format(shipped, MythArmyTexts.PaywallUnlock, "$4.99"));
             bootstrap.Restart(table, "Russian");
             yield return Frames(5);
             game = G;

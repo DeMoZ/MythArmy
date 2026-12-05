@@ -19,7 +19,13 @@ namespace MythArmy
 
         public static bool IsValidCsv(string text)
         {
-            return !string.IsNullOrEmpty(text) && text.TrimStart('﻿').StartsWith("Key,");
+            if (string.IsNullOrEmpty(text))
+            {
+                return false;
+            }
+
+            var trimmed = text.TrimStart('﻿');
+            return trimmed.StartsWith("Key,") || trimmed.StartsWith("\"Key\",");
         }
 
         [MenuItem("MythArmy/Localization/Download Sheet")]
