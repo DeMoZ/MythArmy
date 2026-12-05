@@ -77,7 +77,7 @@ namespace MythArmy
                 var graphic = colors[i].GetComponent<Graphic>();
                 if (graphic != null)
                 {
-                    var color = RoleColor(colors[i].Role);
+                    var color = colors[i].Role == ThemeRole.Fixed ? colors[i].Tint : RoleColor(colors[i].Role);
                     color.a *= colors[i].Alpha;
                     graphic.color = color;
                 }

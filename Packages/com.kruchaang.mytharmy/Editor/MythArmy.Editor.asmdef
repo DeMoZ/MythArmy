@@ -4,7 +4,9 @@
   "references": [
     "MythArmy.Core",
     "MythArmy.Game",
-    "KruChaang.Games.Sdk"
+    "KruChaang.Games.Sdk",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [
     "Editor"

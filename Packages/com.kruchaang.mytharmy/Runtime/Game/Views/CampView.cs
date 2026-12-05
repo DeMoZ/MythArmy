@@ -13,6 +13,7 @@ namespace MythArmy
         [SerializeField] TMP_Text backLabel;
         [SerializeField] Transform ranksRoot;
         [SerializeField] CampRankRowView rankTemplate;
+        [SerializeField] Sprite[] unitIcons;
         [SerializeField] TMP_Text achievementsTitle;
         [SerializeField] Transform achievementsRoot;
         [SerializeField] CampAchievementRowView achievementTemplate;
@@ -30,7 +31,7 @@ namespace MythArmy
                 var tier = i;
                 rankRows[i] = Instantiate(rankTemplate, ranksRoot, false);
                 rankRows[i].gameObject.SetActive(true);
-                rankRows[i].Bind(() => controller.BuyRank(tier));
+                rankRows[i].Bind(() => controller.BuyRank(tier), tier < unitIcons.Length ? unitIcons[tier] : null);
             }
 
             achievementRows = new CampAchievementRowView[Achievements.Ids.Length];

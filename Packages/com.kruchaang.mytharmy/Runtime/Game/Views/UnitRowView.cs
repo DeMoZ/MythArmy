@@ -10,6 +10,7 @@ namespace MythArmy
     {
         [SerializeField] Image icon;
         [SerializeField] TMP_Text levelBadge;
+        [SerializeField] GameObject levelBadgeRoot;
         [SerializeField] TMP_Text nameText;
         [SerializeField] TMP_Text thaiText;
         [SerializeField] TMP_Text taskText;
@@ -23,6 +24,9 @@ namespace MythArmy
         [SerializeField] Button answerButton;
         [SerializeField] TMP_Text answerLabel;
         [SerializeField] GameObject lockIcon;
+        [SerializeField] GameObject lockedBadge;
+        [SerializeField] GameObject rankChip;
+        [SerializeField] GameObject reasonRoot;
         [SerializeField] TMP_Text reasonText;
         [SerializeField] CanvasGroup group;
 
@@ -63,6 +67,7 @@ namespace MythArmy
             thaiText.text = unit.Thai;
             taskText.text = ui.Text(MythArmyTexts.TaskKey(tier));
             levelBadge.text = level > 0 ? ui.Text(MythArmyTexts.UnitLevel, level) : "-";
+            levelBadgeRoot.SetActive(level > 0);
             var stars = Stats.Stars(config.Battle, level);
             starsText.text = $"{ui.Star} {stars}";
             var every = Math.Max(1, config.Battle.StarEvery);
@@ -83,9 +88,13 @@ namespace MythArmy
             damageText.gameObject.SetActive(level > 0);
             answerButton.gameObject.SetActive(available);
             answerLabel.text = ui.Text(MythArmyTexts.ButtonAnswer);
-            answerLabel.gameObject.SetActive(row.Status == RowStatus.Available);
+            answerLabel.gameObject.SetActive(available);
+            lockedBadge.SetActive(row.Status == RowStatus.Locked);
+            rankChip.SetActive(rank > 0);
             lockIcon.SetActive(row.Status == RowStatus.Capped);
-            reasonText.gameObject.SetActive(!available || row.Status == RowStatus.Capped);
+            var showReason = !available || row.Status == RowStatus.Capped;
+            reasonText.gameObject.SetActive(showReason);
+            reasonRoot.SetActive(showReason);
             reasonText.text = ReasonOf(row, config);
             group.alpha = available ? 1f : 0.6f;
         }

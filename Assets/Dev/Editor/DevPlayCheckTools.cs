@@ -15,6 +15,14 @@ namespace MythArmy.Dev
             EditorApplication.EnterPlaymode();
         }
 
+        public static void RunLayoutCheck()
+        {
+            PlayerPrefs.DeleteKey("MythArmy.Dev.Save");
+            EditorSceneManager.OpenScene("Assets/Dev/DevScene.unity");
+            new GameObject("DevLayoutCheck").AddComponent<DevLayoutCheck>();
+            EditorApplication.EnterPlaymode();
+        }
+
         public static void RunBatch()
         {
             var args = Environment.GetCommandLineArgs();

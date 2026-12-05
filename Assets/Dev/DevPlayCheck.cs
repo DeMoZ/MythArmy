@@ -115,6 +115,19 @@ namespace MythArmy.Dev
             return null;
         }
 
+        static Transform Rel(Transform root, string path)
+        {
+            var current = root;
+            var parts = path.Split('/');
+            for (var i = 0; i < parts.Length && current != null; i++)
+            {
+                var next = current.Find(parts[i]);
+                current = next != null ? next : Deep(current, parts[i]);
+            }
+
+            return current;
+        }
+
         void Start()
         {
             var args = Environment.GetCommandLineArgs();
@@ -159,13 +172,13 @@ namespace MythArmy.Dev
 
         string TextAt(string path)
         {
-            var found = G.transform.Find(path);
+            var found = Rel(G.transform, path);
             return found == null ? "<missing>" : found.GetComponent<TMP_Text>().text;
         }
 
         Button ButtonAt(string path)
         {
-            return G.transform.Find(path).GetComponent<Button>();
+            return Rel(G.transform, path).GetComponent<Button>();
         }
 
         void Press(string path)
@@ -200,7 +213,7 @@ namespace MythArmy.Dev
 
         string PaywallUnlockText()
         {
-            return G.PaywallPanel.transform.Find("Card/UnlockButton/Label").GetComponent<TMP_Text>().text;
+            return Rel(G.PaywallPanel.transform, "Card/UnlockButton/Label").GetComponent<TMP_Text>().text;
         }
 
         void Hook()
@@ -423,7 +436,7 @@ namespace MythArmy.Dev
             yield return Frames();
             var banner = TextAt("Banner/BannerText");
             Check(Waves, "banner says the wave is cleared", banner == "Wave 1 cleared!" &&
-                game.transform.Find("Banner").gameObject.activeSelf, banner);
+                Rel(game.transform, "Banner").gameObject.activeSelf, banner);
             Check(Toasts, "wave_1 granted", meta.Achievements.Contains(Achievements.Wave1) && granted.Contains(Achievements.Wave1));
             Check(Toasts, "toast shows the achievement and its points", ToastText() == "First wave: +5 points" &&
                 ToastAlpha() > 0f, $"{ToastText()} alpha {ToastAlpha()}");
@@ -469,7 +482,7 @@ namespace MythArmy.Dev
             yield return Frames();
             Check(Answers, "Guard reaches level 3", run.UnitLevels[0] == 3, $"{run.UnitLevels[0]}");
             Check(Answers, "Archer row becomes available", c.GetRow(1).Status == RowStatus.Available);
-            Check(Answers, "Archer reason text hidden", !game.transform.Find(Row(1, "Reason")).gameObject.activeSelf);
+            Check(Answers, "Archer reason text hidden", !Rel(game.transform, Row(1, "Reason")).gameObject.activeSelf);
             Check(Answers, "level badge text", TextAt(Row(0, "LevelBadge")) == "Lv. 3", TextAt(Row(0, "LevelBadge")));
 
             PressFake("CloseButton");
@@ -654,9 +667,9 @@ namespace MythArmy.Dev
                 c.Phase == RunPhase.Fell && !SessionOpen && game.FellPanel.IsShown);
             Check(Fell, "the battle stopped", c.World.Result == BattleResult.Fell);
             Check(Fell, "panel offers Start over with its points", TextAt("FellPanel/Card/StartOverButton/Label").Contains("Start over") &&
-                game.FellPanel.transform.Find("Card/StartOverButton").gameObject.activeSelf,
+                Rel(game.FellPanel.transform, "Card/StartOverButton").gameObject.activeSelf,
                 TextAt("FellPanel/Card/StartOverButton/Label"));
-            Check(Fell, "no unlock offer below the cap", !game.FellPanel.transform.Find("Card/UnlockButton").gameObject.activeSelf);
+            Check(Fell, "no unlock offer below the cap", !Rel(game.FellPanel.transform, "Card/UnlockButton").gameObject.activeSelf);
             Snap("fell");
             var levelsBeforeRetry = (int[])run.UnitLevels.Clone();
             Press("FellPanel/Card/RetryButton");
@@ -681,8 +694,8 @@ namespace MythArmy.Dev
             Check(Cap, "the question session closed and the paywall shows once", !SessionOpen && game.PaywallPanel.IsShown);
             Check(Cap, "paywall unlock text has the price", PaywallUnlockText().Contains("175 THB"), PaywallUnlockText());
             Check(Cap, "paywall offers Start over with points and Keep fighting",
-                game.PaywallPanel.transform.Find("Card/StartOverButton").gameObject.activeSelf &&
-                game.PaywallPanel.transform.Find("Card/KeepButton").gameObject.activeSelf);
+                Rel(game.PaywallPanel.transform, "Card/StartOverButton").gameObject.activeSelf &&
+                Rel(game.PaywallPanel.transform, "Card/KeepButton").gameObject.activeSelf);
             Check(Cap, "capped row shows the lock text", TextAt(Row(2, "Reason")) == "Unlock the full version to grow further",
                 TextAt(Row(2, "Reason")));
             Check(Cap, "capped rows show the lock icon", Deep(game.RunScreen.Rows[1].transform, "Lock").gameObject.activeSelf);
@@ -699,7 +712,7 @@ namespace MythArmy.Dev
             host.FakeEntitlements.CanPurchase = false;
             game.PaywallPanel.Refresh();
             Check(Soon, "disabled button says coming soon", PaywallUnlockText() == "Coming soon" &&
-                !game.PaywallPanel.transform.Find("Card/UnlockButton").GetComponent<Button>().interactable);
+                !Rel(game.PaywallPanel.transform, "Card/UnlockButton").GetComponent<Button>().interactable);
             Check(Soon, "Start over and Keep fighting stay enabled",
                 ButtonAt("PaywallPanel/Card/StartOverButton").interactable && ButtonAt("PaywallPanel/Card/KeepButton").interactable);
             host.FakePlayer.IsGuest = true;
@@ -715,7 +728,7 @@ namespace MythArmy.Dev
             Press(Row(0, "AnswerButton"));
             game.PaywallPanel.Refresh();
             Check(SignIn, "guest sees sign in with the price", PaywallUnlockText() == "Sign in to unlock — 175 THB", PaywallUnlockText());
-            Check(SignIn, "sign-in hint shown", game.PaywallPanel.transform.Find("Card/Hint").gameObject.activeSelf);
+            Check(SignIn, "sign-in hint shown", Rel(game.PaywallPanel.transform, "Card/Hint").gameObject.activeSelf);
             var pointsKept = meta.Points;
             var flushes = host.FakeSave.FlushCount;
             Press("PaywallPanel/Card/UnlockButton");
@@ -739,7 +752,7 @@ namespace MythArmy.Dev
             Press("PaywallPanel/Card/UnlockButton");
             yield return Frames();
             Check(Unlock, "a cancelled purchase keeps the paywall with a message", game.PaywallPanel.IsShown && c.IsCapped &&
-                game.PaywallPanel.transform.Find("Card/Message").gameObject.activeSelf);
+                Rel(game.PaywallPanel.transform, "Card/Message").gameObject.activeSelf);
             host.FakeEntitlements.ResultToReturn = PurchaseResult.Success;
             game.Toast.Clear();
             Press("PaywallPanel/Card/UnlockButton");
@@ -785,7 +798,7 @@ namespace MythArmy.Dev
             Check(Toasts, "first_restart granted and shown in a toast", meta.Achievements.Contains(Achievements.FirstRestart) &&
                 ToastText() == "A new beginning: +10 points", ToastText());
 
-            var ranksRoot = game.Camp.transform.Find("Scroll/Viewport/Content/Ranks");
+            var ranksRoot = Rel(game.Camp.transform, "Scroll/Viewport/Content/Ranks");
             var upgrade = ranksRoot.GetChild(1).Find("UpgradeButton").GetComponent<Button>();
             Check(Camp, "upgrade enabled with enough points", upgrade.interactable, $"points {meta.Points}");
             var damageBefore = c.World.UnitKinds.Rows[0].Damage;
@@ -813,7 +826,7 @@ namespace MythArmy.Dev
             Check(Camp, "not enough points: that Upgrade is disabled, a cheaper one is not",
                 !ranksRoot.GetChild(2).Find("UpgradeButton").GetComponent<Button>().interactable &&
                 ranksRoot.GetChild(3).Find("UpgradeButton").GetComponent<Button>().interactable);
-            Check(Camp, "camp lists the twelve achievements", game.Camp.transform.Find("Scroll/Viewport/Content/AchievementRows")
+            Check(Camp, "camp lists the twelve achievements", Rel(game.Camp.transform, "Scroll/Viewport/Content/AchievementRows")
                 .childCount == Achievements.Ids.Length + 1);
             Press("Camp/BackButton");
             Check(Camp, "camp closes", !game.Camp.IsShown);
@@ -881,7 +894,7 @@ namespace MythArmy.Dev
                 $"wave {c.Wave} time {c.World.Time} left {c.World.EnemiesLeft}");
 
             Advance(3f);
-            game.RunScreen.transform.Find("Header/BackButton").GetComponent<Button>().onClick.Invoke();
+            Rel(game.RunScreen.transform, "Header/BackButton").GetComponent<Button>().onClick.Invoke();
             yield return Frames();
             Check(Back, "Back asks the host to exit and flushes", bootstrap.Exited && host.LaunchedGame == null);
             Check(Back, "the battle in progress is dropped without a penalty", host.FakeSave.Load().Json.Contains($"\"Wave\":{SavedWave}"));

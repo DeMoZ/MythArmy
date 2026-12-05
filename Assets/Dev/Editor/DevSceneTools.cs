@@ -79,7 +79,7 @@ namespace MythArmy.Dev
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 2160f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.matchWidthOrHeight = 1f;
             var root = new GameObject("GameRoot", typeof(RectTransform));
             root.transform.SetParent(canvasObject.transform, false);
             var rootRect = (RectTransform)root.transform;
