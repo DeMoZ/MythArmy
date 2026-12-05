@@ -1,0 +1,235 @@
+# Design
+
+Part C of the plan in Chang change `army-quiz-minigame`, copied here as the game design, with the preset list (A5) and the localization rules (A7) kept for reference. Chang (the host) implements the question panel, saves and purchases; this repo only uses the SDK.
+
+## Part C — `DeMoZ/MythArmy`: the game
+
+### C1. Repo layout and its own OpenSpec
+
+```
+MythArmy/                         Unity 6000.3.12f1, Built-in RP, portrait 1080×2160 reference
+  Packages/manifest.json          games sdk git URL, test-framework, ugui, addressables (dev only)
+  Packages/com.kruchaang.mytharmy/
+    package.json                  0.1.0, depends on com.kruchaang.games.sdk 0.1.0
+    Runtime/Core/                 MythArmy.Core.asmdef — battle world (ECS), systems, stats, horde, map,
+                                  run/meta rules, achievements, save model (plain C#)
+    Runtime/Game/                 MythArmy.Game.asmdef — MythArmyGame : IMinigame, RunController,
+                                  views, renderer, paywall, camp (references Core + SDK)
+    Runtime/Shaders/              MythArmyBatch.shader (unlit, atlas, vertex color)
+    Content/                      atlas, materials, prefabs (MythArmyEntry), MythArmyDefinition.asset,
+                                  MythArmyConfig.asset, Localization/MythArmy.csv (downloaded, never edited)
+    Editor/                       MythArmy.Editor.asmdef — atlas packing, config validation,
+                                  localization sheet download (MythArmyLocalizationSettings.asset)
+    Tests/Editor/Core/            MythArmy.Core.Tests
+    Tests/Editor/Game/            MythArmy.Game.Tests (with SDK Testing)
+  Assets/Dev/                     DevScene.unity + DevBootstrap (FakeGameHost), dev fonts
+  Assets/Benchmarks/              StressScene.unity (caps at full, frame-time readout)
+  Tools/Balance/myth_sim.js       the balance script (C5)
+  Docs/                           README, architecture, balance, art style
+  openspec/                       first change myth-army-mvp seeded from specs/myth-army + this Part C + tasks §10–§18, 20.2
+```
+
+Standalone: `DevScene` creates a `FakeGameHost` (with `FakeLocalization` over `MythArmy.csv` and a language picker), instantiates `MythArmyEntry` and calls `Launch`, so the whole game is playable and testable without Chang.
+
+### C2. ECS: options and choice
+
+What we need: up to ~3,000 moving bodies plus projectiles, 32 fixed steps per second, on WebGL (single-threaded) on a mid phone, inside Chang's Built-in RP uGUI app, deterministic and unit-tested.
+
+Facts that decide it:
+- **Entities Graphics** (the renderer of Unity ECS) does not support Web at all, and requires a Scriptable Render Pipeline (URP Forward+ or HDRP); the Built-in RP is not supported (Entities Graphics 1.3 "Requirements and compatibility"). Chang is Built-in RP, and the game renders inside Chang, so it would mean migrating Chang's whole UI and materials to URP first.
+- **Burst on the web**: Burst-compiled jobs run on worker threads only from Unity 6.4 with Burst ≥ 1.8.26 and Web multithreading on, which needs `SharedArrayBuffer`, i.e. a cross-origin-isolated page (COOP/COEP headers). Chang is on 6000.3 with threads off; cross-origin isolation would also put at risk the Google sign-in popup (COOP), the CCD bundle downloads (COEP needs CORP/CORS headers on every cross-origin file) and the Telegram Mini App embedding. C# managed threads are not supported on the web in any version. So on our web build every job would run on the main thread, which removes the main gain of DOTS.
+- **Entities on the web** (without its renderer) is not an officially supported target either; developers report subscene loading problems in WebGL builds and fall back to `Graphics.RenderMesh*` for drawing.
+- The load itself is small for plain code: ~3,000 bodies × 32 steps/s ≈ 100k body updates per second, a few milliseconds per frame in IL2CPP-compiled C# with arrays and no allocations.
+
+| Option | Verdict |
+|---|---|
+| Unity Entities + Burst + Entities Graphics | **Rejected**: no Web support for the renderer, needs URP, no worker threads on our web build, large package and a second programming model. |
+| Unity Entities for simulation + own rendering | **Rejected**: Web not an official target, subscene/baking issues, Burst gives little single-threaded on the web, adds several packages to Chang's build. |
+| Third-party C# ECS (LeoEcsLite, Morpeh, Arch) | Works under IL2CPP/WebGL, but generic component pools add indirection we do not need for two body types and a fixed set of systems; one more dependency in Chang's build. Keep as a fallback if the game grows many entity types. |
+| **Custom data-oriented ECS (struct-of-arrays + systems) and one batched mesh** | **Chosen**: plain C#, every platform, deterministic, trivial to test, no packages, the fastest layout for this workload. |
+
+Rendering options:
+
+| Option | Verdict |
+|---|---|
+| uGUI `Image` per body (previous plan) | Rejected: canvas rebuild of thousands of images per frame. |
+| `Graphics.RenderMeshInstanced` | Works on WebGL 2 with the Built-in RP and an instancing shader, but per-instance atlas rect and tint need property arrays and the batch size per draw is limited by the uniform buffer size on GLES/WebGL (many draws for 3,000). Kept behind the renderer interface as a later option. |
+| **One dynamic quad mesh per frame (sprite batcher)** | **Chosen**: one atlas, one material, one draw call for all bodies (plus the grass and road tiles, which repeat and so have their own materials, and one for effects), back-to-front order is just vertex order, works on every graphics API. Cost: filling ~3,600 quads (~14k vertices) per frame with `Mesh.SetVertexBufferData` from a preallocated array. |
+
+### C3. Battle core (MythArmy.Core)
+
+**World.** `BattleWorld` holds two `BodyStore`s (Units, Enemies). A store is struct-of-arrays sized to its cap at creation: `int[] Id, Kind`; `float[] Pos, Hp, MaxHp, Cooldown, Pending, SlowTimer, SlowFactor, PoisonTimer, PoisonDps`; `bool[] Engaged`; `int Count`. Per-body stats that come from the kind (damage, speed, range, interval, armor, regen, base damage, attack profile) are in a `KindTable` (one row per unit tier with its level stats, one per enemy kind with its wave stats), so bodies only carry what changes. Removal is swap-remove; ids grow from 1 and are never reused within a battle. No allocations after creation. No randomness: the sideways offset and target spread come from an id hash.
+
+**Lane.** 1D, as before: a body is a distance along the road (0 = the gate, `LaneLength` 100 = the school); the map only matters for drawing. Units walk from the school towards the gate, enemies the other way.
+
+**Systems**, run in this order every fixed step (`FixedStep = 1/32 s`, accumulator capped at `MaxStepsPerFrame × FixedStep` = 0.25 s):
+
+1. `SpawnSystem` — enemy entries of the horde at the wave rate (groups at `0, −0.8, −1.6…`) while under `MaxEnemies`; units of each unlocked tier at their rate at `LaneLength` while under `MaxUnits` and `MaxUnitsPerKind`.
+2. `OrderSystem` — keeps an index array of each store sorted by position (enemies descending, units ascending; insertion sort, near O(n) because order barely changes between steps). Front = first index.
+3. `EngageSystem` — a body is engaged when the opposing front is within its range.
+4. `AttackSystem` — engaged bodies count down their cooldown and attack at ≤ 0 (cooldown += interval; not engaged → `max(0, cd − h)`). **Target spread**: the candidates are the opposing bodies within the attacker's range (a binary search on the sorted index); the target is candidate number `hash(id) % min(count, TargetSpread)`, so a crowd spreads its hits over the front instead of all hitting one body. Attack profiles (kind table, for both sides): single; `Pierce 2` (the target and the next one behind it, if in range); area (`SplashRadius`, at most `MaxTargets`, nearest to the target first); effects `Slow` (factor, seconds; a new hit refreshes), `Poison` (dps, seconds; the stronger dps kept); `Aura` (the War Drummer does not attack; an attacker with another living drummer within `AuraRange` deals × (1 + `AuraDamageBonus`), no stacking). Damage per hit = `max(MinHit, damage × aura − Armor)` into `Pending`.
+5. `EffectSystem` — poison (`PoisonDps × h`, not reduced by armor), regeneration while not poisoned (up to max), timers.
+6. `DamageSystem` — applies `Pending` after all attacks (simultaneous, order-independent), removes dead bodies and writes `Death` events.
+7. `MoveSystem` — not engaged units: `pos = max(pos − speed·h, frontEnemyPos)`, removed at `pos ≤ 0`; not engaged enemies: `pos = min(pos + speed·(1 − slow)·h, frontUnitPos)`; an enemy at `pos ≥ LaneLength` is removed and `BaseHp −= BaseDamage`.
+8. `ResultSystem` — `BaseHp ≤ 0` → `Fell`; horde empty and no enemy alive → `Cleared`.
+
+**Events.** A ring buffer per step: `Attack(fromPos, toPos, kind)` for ranged attacks (projectiles), `Death(pos, kind, side)` (puffs), `BossKilled`. The renderer and the run logic read them; the core never depends on them.
+
+**Answers and levels.** `ApplyAnswer(isCorrect)`: correct → `BaseHp = min(Max, BaseHp + CorrectAnswerHeal)`; wrong → `BaseHp −= WrongAnswerDamage` (can make the school fall). `SetUnit(tier, level, rank)` updates the kind row: rate at once, stats for the next spawns. Nothing changes once `Result != None`.
+
+**Public read side** for views: the stores (read-only spans), `BaseHp`, `MaxBaseHp`, `EnemiesLeft`, `Result`, `Wave`, `TotalUnitsPerSecond`, the event buffer.
+
+**Caps (defaults):** `MaxUnits 1500`, `MaxUnitsPerKind 400`, `MaxEnemies 1500`, `MaxProjectiles 600`, `MaxPuffs 300`. Budget on a mid phone in WebGL: simulation ≤ 3 ms and mesh fill ≤ 2 ms per frame at full caps, measured in `StressScene`.
+
+### C4. Rendering (MythArmy.Game)
+
+- `BattleRenderer` draws into a `RenderTexture` the size of the battle field rect (device pixels, capped at 1024 px high) through a `CommandBuffer` executed each frame (`SetRenderTarget`, clear, view-projection for the field, `DrawMesh` ×4: grass, road, atlas, effects), shown by a `RawImage` in the game's uGUI. No camera, no layers: nothing to configure in Chang's project settings, and the host's blur snapshot sees the field like any other UI.
+- Meshes: the road (rebuilt only when the map changes: quads per segment + joints), bodies (one quad per body: atlas rect by kind, position = `map.PointAt(pos / LaneLength)` + sideways offset `hash(id)` → ±40 % of the road width, tint while slowed or poisoned, a small procedural walk bob from time + id), effects (projectiles flying 0.2 s from the `Attack` events; death puffs 0.3 s). Order: bodies bucketed by screen y into 64 buckets (counting sort, O(n)) so lower bodies draw on top; projectiles and puffs on top.
+- Preallocated vertex arrays for the caps; `Mesh.SetVertexBufferData` with `MeshUpdateFlags.DontRecalculateBounds | DontValidateIndices`; fixed bounds. No GC allocations per frame (checked in the Profiler).
+- `IBattleRenderer` so an instanced renderer can replace it later.
+
+### C5. Stats, waves and the balance check
+
+Names: battle levels are now **waves**; **level** only means a unit level.
+
+Unit of level ℓ (0 = locked), `stars = ℓ / StarEvery`, permanent rank r:
+- `rate = min(BaseRate × (1 + RateGrowth × (ℓ − 1)), MaxRate)` — only the level changes the rate
+- `damage = Damage × (1 + StarDamageGrowth × stars) × RankMultiplier^r`, `hp = Hp × (1 + StarHpGrowth × stars) × RankMultiplier^r`
+
+Enemy of wave n: `hp = Hp × (1 + HpGrowth)^(n − 1)`, `damage = Damage × (1 + DamageGrowth)^(n − 1)`; horde `BaseCount + CountPerWave × (n − 1)` bodies, rate `min(BaseRate + RatePerWave × (n − 1), MaxRate)` entries/s; interleaved by weight; the Yak boss last on every `BossEvery`-th wave.
+
+Defaults (`MythArmyConfig`): Battle `LaneLength 100`, `BaseHp 200`, `WrongAnswerDamage 20`, `CorrectAnswerHeal 10`, `MinHit 1`, `TargetSpread 16`, caps of C3, `FixedStep 1/32`, `MaxStepsPerFrame 8`, `StarEvery 10`, `StarDamageGrowth 0.5`, `StarHpGrowth 0.5`, `RateGrowth 0.10`, `UnlockLevel 3`, `WaveBannerSeconds 1.5`.
+
+| Tier | Unit | Thai | Kind | Base rate /s | Max rate /s | Damage | HP | Speed | Interval s | Range | Special |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Guard | ทหารดาบโล่ | melee | 4 | 20 | 4 | 40 | 8 | 1.0 | 2 | sword and shield: the tank |
+| 2 | Archer | นักธนู | ranged | 4 | 20 | 7 | 16 | 8 | 1.0 | 18 | — |
+| 3 | Twin Blades | ดาบสองมือ | melee | 4 | 20 | 6 | 40 | 10 | 0.5 | 2 | berserker: fast hits |
+| 4 | Spear Thrower | ทหารพุ่งหอก | ranged | 4 | 15 | 18 | 24 | 8 | 1.2 | 14 | `Pierce 2` |
+| 5 | Net Caster | คนทอดแห | ranged | 4 | 15 | 10 | 26 | 8 | 1.5 | 12 | `SplashRadius 1.5`, `MaxTargets 6`, `Slow 0.5 / 2 s` |
+| 6 | Blowgun Hunter | นักเป่าลูกดอก | ranged | 4 | 15 | 5 | 24 | 8 | 1.2 | 16 | `Poison 12 dps / 4 s` |
+| 7 | War Drummer | มือกลองศึก | support | 4 | 10 | 0 | 80 | 8 | 1.0 | 15 | `AuraRange 15`, `AuraDamageBonus 0.4` |
+| 8 | Rocketeer | ช่างบั้งไฟ | ranged | 4 | 10 | 32 | 26 | 8 | 2.5 | 22 | bang fai rocket: `SplashRadius 2`, `MaxTargets 8` |
+
+| Enemy | Thai | From wave | Weight | HP | Damage | Speed | Interval s | Range | Base damage | Trait |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Will-o'-wisp | ผีโขมด | 1 | 1.0 | 12 | 2 | 6 | 1.0 | 2 | 1 | `GroupSize 3` |
+| Krasue | กระสือ | 3 | 0.6 | 20 | 3 | 11 | 1.0 | 2 | 1 | fast |
+| Phi Pop | ผีปอบ | 5 | 0.4 | 45 | 4 | 5 | 1.0 | 2 | 1 | `Regen 4/s` |
+| Pret | เปรต | 8 | 0.25 | 120 | 6 | 3.5 | 1.0 | 2 | 3 | slow, tough |
+| Yak | ยักษ์ | boss | — | 4000 | 20 | 3 | 1.2 | 2.5 | 50 | `Armor 4`, `SplashRadius 2.5`, `MaxTargets 10` |
+
+Waves: `BaseCount 170`, `CountPerWave 80`, `BaseRate 8`, `RatePerWave 0.6`, `MaxRate 30`, `HpGrowth 0.14`, `DamageGrowth 0.08`, `BossEvery 5`. Maps A, B, C of the previous plan (normalized polylines, gate at the top, school at the bottom center), wave n uses `Maps[(n − 1) % 3]`.
+
+- A: (0.75, 1.00) (0.75, 0.72) (0.25, 0.72) (0.25, 0.42) (0.50, 0.42) (0.50, 0.08)
+- B: (0.20, 1.00) (0.20, 0.62) (0.80, 0.62) (0.80, 0.30) (0.50, 0.30) (0.50, 0.08)
+- C: (0.50, 1.00) (0.50, 0.82) (0.15, 0.82) (0.15, 0.55) (0.85, 0.55) (0.85, 0.28) (0.50, 0.28) (0.50, 0.08)
+
+These are the previous per-body numbers with counts and rates ×10 for the crowd (HP and damage unchanged, base HP and answer effects ×10 to match), area attacks adapted to dense crowds, the boss given an area hit, and enemy growth raised so the run meets a wall that permanent progress moves.
+
+**Balance check** (`myth_sim.js`, a JS port of these rules incl. target spread, caps, run and meta; a simulated player answers continuously, 5–16 s per question by tier, 1 s less after a correct answer because the next question comes at once; every 5th answer wrong unless said otherwise):
+
+- Wave 1 is cleared by the Guard alone in ~40 s with no answer (about 40 % of the base HP left); ~210 bodies at peak. Waves 2 and up fall to the Guard alone: wave 2 needs the Guard at level 3 (3 correct answers), and the army that clears waves 2–15 needs 3, 3, 3, 3, 3, 4, 6, 6, 9, 9, 9, 9, 9, 12 correct answers in total (`Docs/balance.md`).
+- **First free run, "spread" player (easiest free row first), 80 % right:** the 100-level cap is reached after ~21 min, 123 answers (99 correct), at wave ~31; the run ends at wave 34 after ~26 min; **247 points**. At 60 % right: cap after ~27 min and 148 answers, run ends at wave 34 (247 points).
+- **Later runs** (spending all points on the cheapest ranks): run 2 → wave 37 (274 points), run 3 → 39, run 4 → 42, run 5 → 44, run 6 → 46; about +2–3 waves per restart; ranks 7 on every unit after ~2.5 h of play.
+- **Words only (no sentences played):** cap after ~11 min at wave ~19, run ends at wave 25 (174 points); later runs 29, 33, 36 — slower, never stuck.
+- **"Climb" player (only the hardest free row):** reaches the cap only late: wave 40 after ~34 min and 99 correct answers (run ends at wave 39, 293 points); later runs 42, 45, 47.
+- **Paid player (no cap), spread:** wave 44 after ~87 min and 447 correct answers; all caps hit (~3,000 bodies at peak).
+- Free runs peak at ~2,200–2,450 bodies on screen.
+- Guessing does not pay: 10 wrong answers in a row cost the whole base (−20 each from 200).
+
+### C6. Run, permanent progress, achievements
+
+**Run** (`RunState`, saved): `Wave` (current), `BestWaveInRun` (highest cleared), `UnitLevels[8]` (Guard starts at 1), `CorrectInRun`, `Streak`. Correct answer on a row → that unit +1 level (+ heal); wrong → base damage. Wave cleared → banner `Wave N cleared` for `WaveBannerSeconds`, next wave with full base HP and the next map, the question panel stays open. School fell → the open question session is closed, the battle stops, the Fell panel: **Try again** (same wave, full HP, levels kept) and **Start over (+N)**; when capped and not unlocked also **Unlock**. Leaving and coming back starts the saved `Wave` from its beginning (a battle in progress is not saved).
+
+**Start over** (header button, any time, with a confirmation that shows the points): `points = floor(PointsWaveFactor × W^PointsWaveExponent + PointsPerLevel × L)`, where W = `BestWaveInRun` and L = unit levels gained by answers in the run (sum − 1). Defaults `PointsWaveFactor 1`, `PointsWaveExponent 1.5`, `PointsPerLevel 0.5` → W 10, L 40 → 51; W 25, L 99 → 174; W 34, L 99 → 247; W 50, L 300 → 503. The exponent rewards deeper runs, so restarting early does not pay. Then the run resets to wave 1, Guard 1, others 0; permanent progress stays.
+
+**Permanent progress** (`MetaState`, saved): `Points`, `LifetimePoints`, `Ranks[8]`, `Achievements` (ids), `BestWaveEver`, `TotalCorrect`, `TotalSentenceCorrect`, `Restarts`, `BestStreak`. The **Camp** screen (header button; also shown right after Start over) lists the eight unit types with their rank and the next rank's cost; **Upgrade** spends points. Rank r → r + 1 costs `RankBaseCost + RankCostStep × r` (10, 15, 20…), up to `MaxRank 20`; each rank multiplies the unit's damage and HP by `RankMultiplier 1.25` (applies to the next spawns at once). A unit type can be ranked before it is unlocked in the run.
+
+**Achievements** (each once, permanent points):
+
+| Id | When | Points |
+|---|---|---|
+| `wave_1` | Clear wave 1 | 5 |
+| `wave_10` | Clear wave 10 | 20 |
+| `wave_25` | Clear wave 25 | 50 |
+| `wave_50` | Clear wave 50 | 100 |
+| `first_boss` | Defeat a Yak | 20 |
+| `first_star` | A unit gets its first star | 10 |
+| `full_army` | All 8 units unlocked in one run | 30 |
+| `streak_20` | 20 correct answers in a row | 20 |
+| `answers_100` | 100 correct answers in the game | 20 |
+| `answers_500` | 500 correct answers in the game | 60 |
+| `sentences_50` | 50 correct sentence answers | 40 |
+| `first_restart` | Start over for the first time | 10 |
+
+A toast shows the achievement and its points; the Camp screen lists all achievements with done / not done.
+
+**Save model** (`MythArmySave` = `RunState` + `MetaState`, `Version 1`) as JSON in the host slot; `MergeRank = LifetimePoints × 1000 + sum of run unit levels`. Saved through `IGameSave.Store` after every answer and wave, `Flush` after Start over, rank upgrades and a purchase.
+
+### C7. Paywall
+
+- `RunLevelCap 100`: in the free version the sum of all unit levels in a run cannot pass 100 (the Guard's starting level counts; permanent ranks do not). Product `mytharmy.full` (`IEntitlements.Has`) removes the cap for good.
+- The correct answer that reaches 100 still upgrades its unit; the game then closes the question session and shows the **paywall panel** once: title "Your army reached 100 levels", the price text from `GetProduct` (the provider's price; the dev provider shows `175 THB`) on **Unlock forever** (or a disabled **Coming soon** when `CanPurchase` is false; for a guest, `NeedsSignIn`, **Sign in to unlock** with a short line that the purchase is kept on the account; **Coming soon** wins over sign-in when both apply), **Start over (+N points)**, **Keep fighting** (closes; the battle goes on with the capped army).
+- While capped, every row's Answer button shows a lock and opens the paywall instead of a question. Learning is not blocked elsewhere: lessons and repetition stay free.
+- Guest: **Sign in to unlock** calls `IGameSave.Flush()` and then `IGameHost.RequestSignIn()`; no purchase is started. The host leaves the game for its sign-in; opening the game again loads the (kept or merged) slot, and the paywall shows **Unlock forever** at the next cap or from a capped row.
+- `Purchase` → `Success`: the cap is removed at once, rows become available, toast `Unlocked`; `Cancelled` / `Failed`: the paywall stays with a short message; `NeedsSignIn` (the player became a guest meanwhile): the button switches to **Sign in to unlock**. `Entitlements.Changed` from another source (merge, restore) also removes the cap.
+- No in-game currency anywhere; answers stay the only "payment" inside the game.
+
+### C8. Screens and look
+
+- Portrait, phone first, also a centered column on desktop. **Run screen**: header (Back, wave, enemies left, Start over, Camp), battle field (top half, `RawImage` of the renderer) with the base HP bar under it, the **Army** list (eight `UnitRowView`: icon with level badge, name + Thai name, question kind line, `★ N`, progress bar of 10, units/s, damage, rank pips, Answer button / lock / reason). The question panel is the host's, opened over the Army area (`IQuestionService.Open(preset, armyArea)`); the row's **close** button is the panel's ✕, so the player can switch rows at any time. Panels: Fell, Paywall, Start-over confirmation; screens: Camp (ranks + achievements).
+- Tier presets (`MythArmyConfig.Presets`, same as the previous plan): 1 Guard Select Word, Thai word + sound, 4 translations; 2 Archer translation → 6 Thai words; 3 Twin Blades sound only → 6 translations; 4 Spear Thrower 2 places, 0 extra; 5 Net Caster 3 places, 2 extra; 6 Blowgun Hunter 3 places, 3 extra, no transliteration; 7 War Drummer 4 places, 3 extra, no transliteration; 8 Rocketeer sound only, 4 places, 4 extra, no translation. Row availability: tier N > 1 needs tier N−1 at `UnlockLevel` and `GetAvailability(preset) == Available`; the reason text comes from the availability.
+- **Art: top-down and cartoony.** Bodies seen from above (a slight tilt allowed for readability), bold outlines, round shapes, team rims (warm for the army, cool and ghostly for enemies), readable at 16–24 px on a phone; 64 px atlas cells, projectiles 32 px. **No guts, no blood, no blood decals or splatter, no corpses**: a death is a small puff of smoke or a sparkle, a ghost fades into a wisp. Krasue is a floating head with a glowing ribbon, no organs. No religious objects (no spirit houses, no temple guardians). Thai old-soldier clothes (pha chong kraben, sash), no real-army insignia. The school hut (base) and the bamboo-grove gate in the same top-down style; the road on grass with a few props.
+- UI screens are drawn in Chang's Penpot file (page "Myth Army") with the library colors and fonts, then built by hand as prefabs in MythArmy (no shared builder); fonts and colors at runtime from `IGameTheme`.
+- Texts via `IGameLocalization` with English fallbacks in code; the keys are rows of Myth Army's own `MythArmy` sheet (A7, tasks.md 20.2), not of Chang's sheets.
+
+### C9. Names (Myth Army direction)
+
+Working title everywhere: **Myth Army**. Options for the final name:
+
+| Name | Thai subtitle idea | Note |
+|---|---|---|
+| Myth Army | กองทัพตำนาน (kong thap tamnan, "army of legends") | short, says what it is |
+| Kru Chaang's Myth Army | กองทัพตำนานครูช้าง | ties it to the app's mascot |
+| Mythguard | ผู้พิทักษ์ตำนาน ("guardians of legends") | one word, defense feel |
+| Myth March | เดินทัพตำนาน ("the legend march") | movement, the crowd on the road |
+| Legends of the Night Road | ศึกตำนานผี ("battle of ghost legends") | leans on the folk-tale ghosts |
+
+The Thai subtitles need a native speaker's check before release.
+
+### C10. Tests (MythArmy)
+
+- `MythArmy.Core.Tests`: stats, horde, map, every system of C3 with small test settings, caps, target spread, determinism, balance smoke tests on the defaults, run/meta (points formula, rank costs and effect, restart reset, cap), achievements, save model round trip.
+- `MythArmy.Game.Tests` (with `FakeGameHost`): `RunController` — row states from availability, a correct answer upgrades and heals, wrong damages, the cap opens the paywall and blocks rows, purchase removes the cap, Start over converts to points, Fell closes the session, the save slot is stored.
+- Manual: `DevScene` and `StressScene` in the Editor and a local WebGL build of the MythArmy project.
+
+
+## Reference from the host plan
+
+### A5. Supported presets
+
+Presets the host accepts (`PresetRules.Validate`): `Kind` SelectWord with `Prompt` LearnWord / Translation / SoundOnly and `Options` 2–6; BuildSentence with `WordsToPlace` 1–4, `ExtraWords` 0–6, `ShowTransliteration`, `ShowTranslation`. Anything else → `Unsupported`. Availability: SelectWord needs a played word (`NeedsPlayedWords`); BuildSentence needs a played sentence with at least `WordsToPlace` words (`NeedsPlayedSentences`, `MinWords`).
+
+**Difficulty levers** (what presets can express; the game picks the values):
+
+| Lever | Effect | MVP |
+|---|---|---|
+| Number of options | 4 → 6 options: fewer lucky guesses | yes |
+| Direction | Thai → translation is easier than translation → Thai | yes |
+| Audio-only prompt | listening only | yes |
+| Transliteration off | must read Thai script | yes |
+| Words to place | 1–4 places, never more than the sentence has | yes (18 sentences have ≥ 4 words) |
+| Extra wrong words | 0–6 distractors among the chips | yes |
+| Translation hidden | sentence by ear | yes |
+| Picture | — | never in the compact panel |
+| Time bonus, older/weaker marks, typing, tones, script matching | — | future |
+
+### A7. Localization
+
+- **Game texts live in the game's own sheet** (owner decision), not in Chang's sheets. Each game owns a localization sheet with the columns of Chang's sheets (`Key,English,Russian,…`, language names as in `Languages`). For Myth Army: the sheet `MythArmy` (in a Google spreadsheet chosen by the owner, shared "anyone with the link can view" like Chang's), downloaded in the MythArmy repo by the Editor menu **MythArmy → Localization → Download Sheet** (`Editor/LocalizationDownloader.cs`: the sheet's CSV export URL from `Editor/MythArmyLocalizationSettings.asset` with the spreadsheet id and sheet name) into `Packages/com.kruchaang.mytharmy/Content/Localization/MythArmy.csv`. The CSV is never edited by hand (the next download overwrites it); it is committed and ships with the package tag, so Chang gets new game texts with a tag bump. Chang's `LocalizationSettings.asset` does not list it.
+- `MinigameDefinition.Localization` (a `TextAsset`) points at that CSV. The host parses it once with the SDK's `LocalizationTable` when the Games tab is built (the card texts) and keeps it for the running game.
+- `IGameLocalization.Get(key, fallback)` → the game's table in the current UI language of `LocalizationService`, else English, else the fallback from the game's code; `Changed` on language switch. Host keys (`Games.*`, `Question.*`, `Lobby.Tab.Games`) stay rows of Chang's `Lobby` sheet (tasks.md 20.1); Myth Army rows go to its own sheet (tasks.md 20.2); CSVs are not edited by hand.
+- `IGameAudio`: `Muted` from the app settings, `PlayOneShot(clip, volume)` through one `AudioSource` of the host.
+- `IGameTheme`: the design-system `TMP_FontAsset`s (regular, bold; Thai fallback included) and five colors (accent, surface, text, positive, negative) from the theme tokens, so game texts look like Chang.
+
