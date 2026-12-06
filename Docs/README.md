@@ -10,15 +10,15 @@ Myth Army is a survivor-style tower-defence minigame for the KruChaang (Chang) l
 - `Docs/` this page, `architecture.md`, `balance.md` (formulas, defaults, per-wave and run figures), `art-style.md`.
 - `openspec/` the change `myth-army-mvp` (proposal, design, specs, tasks).
 
-Unity 6000.3.12f1, Built-in render pipeline, portrait; the uGUI CanvasScaler uses the 1080x2160 portrait reference (set in the run screen prefab, tasks 15.3/17.2). The project depends on the SDK `com.kruchaang.games.sdk` (git tag `v0.1.0` of `DeMoZ/ChangGamesSdk`), uGUI, Addressables and the Test Framework.
+Unity 6000.3.12f1, Built-in render pipeline, portrait; the uGUI CanvasScaler uses the 1080x2160 portrait reference (set in the run screen prefab, tasks 15.3/17.2). The project depends on the SDK `com.kruchaang.games.sdk` (git tag `v0.1.0` of `DeMoZ/ChangGamesSdk`, used for its localization table), uGUI, Addressables and the Test Framework.
 
 ## Run standalone
 
-Open the project in Unity 6000.3.12f1, open `Assets/Dev/DevScene.unity` and press Play. `DevBootstrap` creates a `FakeGameHost` from the SDK testing assembly (fake questions, save, entitlements, localization and theme), instantiates the game entry and calls `Launch`, so the whole game is playable without Chang. The game tests run from Window > General > Test Runner (EditMode); the package is listed in `testables`.
+Open the project in Unity 6000.3.12f1, open `Assets/Dev/DevScene.unity` and press Play. `DevBootstrap` creates `LocalGameServices` (scripted questions, a `PlayerPrefs` save, local entitlements, texts from the shipped CSV), instantiates the game entry and calls `Launch`, so the whole game is playable without Chang. The game tests run from Window > General > Test Runner (EditMode); the package is listed in `testables`.
 
 ## How Chang uses it
 
-Chang adds the package by git URL with a tag, for example `https://github.com/DeMoZ/MythArmy.git?path=Packages/com.kruchaang.mytharmy#v0.1.0`, next to the SDK package. The package carries a minigame definition asset that Chang's Games tab lists; the host implements the SDK interfaces (questions, save, purchases, localization, audio, theme) and the game uses nothing else of Chang. The game's texts are the CSV shipped inside the package, so new texts reach Chang with a new tag.
+Chang opens the Myth Army web site (a WebGL build) in its game window and talks to it over the host protocol; the game is no longer loaded as a package. The game's own services, texts and theme are described in `architecture.md` under Services. The web build is described in `Docs/web.md` (added with the site).
 
 ## Tags and versions
 
