@@ -9,7 +9,7 @@ namespace MythArmy
         IGameTexts Texts { get; }
         IGameAudio Audio { get; }
         bool IsHosted { get; }
-        void Exit();
+        void Exit(string reason);
         void RequestSignIn();
     }
 }

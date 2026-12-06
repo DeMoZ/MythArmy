@@ -66,6 +66,11 @@ namespace MythArmy
             RefreshAll();
         }
 
+        public void SetBackVisible(bool visible)
+        {
+            backButton.gameObject.SetActive(visible);
+        }
+
         public void SetField(Texture texture)
         {
             if (field.texture != texture)

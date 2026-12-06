@@ -902,6 +902,10 @@ namespace MythArmy.Dev
                 c.World.EnemiesLeft >= Stats.HordeBodies(config.Waves, SavedWave) - 20,
                 $"wave {c.Wave} time {c.World.Time} left {c.World.EnemiesLeft}");
 
+            Check(Back, "standalone hides the Back button", !Rel(game.RunScreen.transform, "Header/BackButton").gameObject.activeSelf);
+            host.IsHosted = true;
+            game.RefreshHosted();
+            Check(Back, "hosted shows the Back button", Rel(game.RunScreen.transform, "Header/BackButton").gameObject.activeSelf);
             Advance(3f);
             Rel(game.RunScreen.transform, "Header/BackButton").GetComponent<Button>().onClick.Invoke();
             yield return Frames();

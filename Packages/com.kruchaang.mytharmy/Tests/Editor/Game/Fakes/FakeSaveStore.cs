@@ -7,6 +7,7 @@ namespace MythArmy.Game.Tests
         string json = string.Empty;
 
         public int FlushCount { get; private set; }
+        public bool IsFlushing { get; set; }
 
         public event Action<MythArmySave> Reloaded;
 

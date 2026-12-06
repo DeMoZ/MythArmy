@@ -16,13 +16,15 @@ namespace MythArmy
         LocalGameServices services;
         GameObject instance;
         MythArmyGame game;
+        IHostLink link;
+        GameHostEvents hostEvents;
         bool logHeap;
         float nextHeapLog;
 
         void Start()
         {
             var url = Application.absoluteURL ?? string.Empty;
-            logHeap = url.Contains("localhost") || url.Contains("dev.") || url.Contains("dev-");
+            logHeap = AppFlow.IsDev(url);
             AddDefaultFallback();
             var table = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
             services = new LocalGameServices(table, LanguageMap.ColumnName(Application.systemLanguage));
@@ -31,6 +33,8 @@ namespace MythArmy
             game = instance.GetComponent<MythArmyGame>();
             game.FillCaps = services.FillCaps;
             game.Launch(services, gameRoot);
+            link = new FragmentHostLink(url, Time.realtimeSinceStartup);
+            hostEvents = new GameHostEvents(link, services.Save, OnPaused, game.RequestExit);
         }
 
         void Update()
@@ -40,6 +44,12 @@ namespace MythArmy
                 nextHeapLog = Time.unscaledTime + HeapLogSeconds;
                 Debug.Log($"MYTHARMY heap {MythArmyMemory.HeapBytes / 1048576f:F1} MB");
             }
+        }
+
+        void OnPaused(bool paused)
+        {
+            game.SetPaused(paused);
+            AudioListener.pause = paused;
         }
 
         void OnApplicationPause(bool paused)

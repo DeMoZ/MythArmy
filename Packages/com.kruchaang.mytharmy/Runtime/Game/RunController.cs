@@ -64,6 +64,7 @@ namespace MythArmy
         int bannerWave;
         bool disposed;
 
+        public bool Paused { get; set; }
         public BattleWorld World { get; private set; }
         public RunPhase Phase { get; private set; }
         public MythArmySave Save { get { return save; } }
@@ -118,7 +119,7 @@ namespace MythArmy
 
         public void Tick(float deltaTime)
         {
-            if (disposed || Phase == RunPhase.Fell)
+            if (disposed || Paused || Phase == RunPhase.Fell)
             {
                 return;
             }

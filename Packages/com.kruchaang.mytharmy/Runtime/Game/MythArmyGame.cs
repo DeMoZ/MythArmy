@@ -20,7 +20,7 @@ namespace MythArmy
         RunController controller;
         PackedAtlas atlas;
         BattleRenderer battleRenderer;
-        bool paused;
+        GameExit gameExit;
         int fieldWidth;
         int fieldHeight;
 
@@ -101,13 +101,31 @@ namespace MythArmy
             controller.PurchaseFinished += OnPurchaseFinished;
             controller.CampRequested += OpenCamp;
             services.Texts.Changed += OnLanguageChanged;
-            paused = false;
+            gameExit = new GameExit(services.Save, services.Exit);
+            RefreshHosted();
             ResizeField();
         }
 
         public void SetPaused(bool value)
         {
-            paused = value;
+            if (controller != null)
+            {
+                controller.Paused = value;
+            }
+        }
+
+        public void RequestExit(string reason)
+        {
+            if (controller != null)
+            {
+                controller.Store();
+                gameExit.Request(reason);
+            }
+        }
+
+        public void RefreshHosted()
+        {
+            runScreen.SetBackVisible(services.IsHosted);
         }
 
         public void End()
@@ -129,12 +147,18 @@ namespace MythArmy
 
         void Update()
         {
-            if (controller == null || paused)
+            if (controller == null)
             {
                 return;
             }
 
             var dt = Time.unscaledDeltaTime;
+            gameExit.Tick(dt);
+            if (controller.Paused)
+            {
+                return;
+            }
+
             if (FillCaps)
             {
                 TopUp();
@@ -189,7 +213,7 @@ namespace MythArmy
 
         void OnBack()
         {
-            services.Exit();
+            RequestExit("player");
         }
 
         void OpenStartOver()

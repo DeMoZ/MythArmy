@@ -22,7 +22,7 @@ namespace MythArmy
         public LocalTexts Texts { get; }
         public LocalAudio Audio { get; }
 
-        public bool IsHosted => false;
+        public bool IsHosted { get; set; }
         public bool FillCaps { get; set; }
 
         IPlayerInfo IGameServices.Player => Player;
@@ -35,7 +35,7 @@ namespace MythArmy
         public event Action ExitRequested;
         public event Action SignInRequested;
 
-        public void Exit()
+        public void Exit(string reason)
         {
             ExitRequested?.Invoke();
         }
@@ -49,7 +49,7 @@ namespace MythArmy
 
             Player.IsGuest = false;
             SignInRequested?.Invoke();
-            Exit();
+            Exit("signin");
         }
     }
 }

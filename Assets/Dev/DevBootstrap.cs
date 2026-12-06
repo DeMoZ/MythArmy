@@ -258,6 +258,15 @@ namespace MythArmy.Dev
                 RefreshPanels();
             }
 
+            if (GUILayout.Button($"Hosted: {services.IsHosted}"))
+            {
+                services.IsHosted = !services.IsHosted;
+                if (game != null && game.Controller != null)
+                {
+                    game.RefreshHosted();
+                }
+            }
+
             if (GUILayout.Button($"Guest: {services.Player.IsGuest}"))
             {
                 services.Player.IsGuest = !services.Player.IsGuest;

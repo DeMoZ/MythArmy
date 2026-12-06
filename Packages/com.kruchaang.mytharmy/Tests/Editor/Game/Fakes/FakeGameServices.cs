@@ -33,9 +33,12 @@ namespace MythArmy.Game.Tests
 
         public event Action SignInRequested;
 
-        public void Exit()
+        public string LastExitReason { get; private set; }
+
+        public void Exit(string reason)
         {
             ExitCount++;
+            LastExitReason = reason;
         }
 
         public void RequestSignIn()

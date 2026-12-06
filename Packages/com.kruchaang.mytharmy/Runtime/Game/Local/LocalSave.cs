@@ -15,6 +15,7 @@ namespace MythArmy
         }
 
         public int FlushCount { get; private set; }
+        public bool IsFlushing => false;
 
         public event Action<MythArmySave> Reloaded;
 
