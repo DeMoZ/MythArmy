@@ -66,7 +66,7 @@ namespace MythArmy.Dev
         public static void CreateScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var cameraObject = new GameObject("Camera", typeof(Camera));
+            var cameraObject = new GameObject("Camera", typeof(Camera), typeof(AudioListener));
             var camera = cameraObject.GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.12f, 0.12f, 0.14f);
