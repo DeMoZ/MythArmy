@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using KruChaang.Games;
-using KruChaang.Games.Testing;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -8,7 +6,7 @@ namespace MythArmy.Game.Tests
 {
     public class RunControllerTests
     {
-        FakeGameHost host;
+        FakeGameServices host;
         MythArmyConfig config;
         GameObject area;
         RunController controller;
@@ -16,12 +14,12 @@ namespace MythArmy.Game.Tests
         int fells;
         int camps;
         readonly List<string> achievements = new List<string>();
-        readonly List<PurchaseResult> purchases = new List<PurchaseResult>();
+        readonly List<PurchaseOutcome> purchases = new List<PurchaseOutcome>();
 
         [SetUp]
         public void SetUp()
         {
-            host = new FakeGameHost();
+            host = new FakeGameServices();
             config = ScriptableObject.CreateInstance<MythArmyConfig>();
             area = new GameObject("Area", typeof(RectTransform));
             paywalls = 0;
@@ -60,7 +58,7 @@ namespace MythArmy.Game.Tests
 
         void Preload(MythArmySave save)
         {
-            host.FakeSave.Store(new GameSaveSlot { Version = save.Version, MergeRank = save.MergeRank, Json = save.ToJson() });
+            host.FakeSave.Preload(save);
         }
 
         void Create()
@@ -81,7 +79,7 @@ namespace MythArmy.Game.Tests
 
         MythArmySave Stored()
         {
-            return MythArmySave.FromJson(host.FakeSave.Load().Json);
+            return host.FakeSave.Load();
         }
 
         [Test]
@@ -206,20 +204,79 @@ namespace MythArmy.Game.Tests
         {
             Start(Levels(50, 50));
             controller.RequestUnlock();
-            Assert.AreEqual(PurchaseResult.Success, purchases[0]);
+            Assert.AreEqual(PurchaseOutcome.Success, purchases[0]);
             Assert.IsFalse(controller.IsCapped);
             Assert.IsTrue(host.FakeEntitlements.Has(RunController.ProductId));
+        }
+
+        [Test]
+        public void Purchase_SuccessOwned_Unlocks()
+        {
+            Start(Levels(50, 50));
+            controller.RequestUnlock();
+            Assert.AreEqual(new[] { PurchaseOutcome.Success }, purchases.ToArray());
+            Assert.IsTrue(controller.IsUnlocked);
+            Assert.IsFalse(controller.IsCapped);
+        }
+
+        [Test]
+        public void Purchase_SuccessNotOwned_StaysCapped()
+        {
+            Start(Levels(50, 50));
+            host.FakeEntitlements.GrantOnSuccess = false;
+            controller.RequestUnlock();
+            Assert.AreEqual(new[] { PurchaseOutcome.Failed }, purchases.ToArray());
+            Assert.IsFalse(controller.IsUnlocked);
+            Assert.IsTrue(controller.IsCapped);
+        }
+
+        [Test]
+        public void Purchase_SignInNeeded_SwitchesToSignIn()
+        {
+            Start(Levels(50, 50));
+            host.FakeEntitlements.OutcomeToReturn = PurchaseOutcome.SignInNeeded;
+            Assert.AreEqual(UnlockMode.Unlock, controller.GetPaywall().Mode);
+            controller.RequestUnlock();
+            Assert.AreEqual(new[] { PurchaseOutcome.SignInNeeded }, purchases.ToArray());
+            Assert.AreEqual(UnlockMode.SignIn, controller.GetPaywall().Mode);
+            Assert.IsTrue(controller.IsCapped);
+        }
+
+        [Test]
+        public void SaveReloaded_RebuildsRunFromLoadedSave()
+        {
+            Start(Levels(3, 1), 2, 1);
+            controller.OpenQuestion(1);
+            var session = host.FakeQuestions.LastSession;
+            var loaded = new MythArmySave();
+            loaded.Run.UnitLevels[0] = 9;
+            loaded.Run.UnitLevels[1] = 4;
+            loaded.Run.Wave = 5;
+            loaded.Meta.Points = 30;
+            var waves = new List<int>();
+            controller.WaveStarted += waves.Add;
+            host.FakeSave.RaiseReloaded(loaded);
+            Assert.AreEqual(5, controller.Wave);
+            Assert.AreEqual(5, controller.World.Wave);
+            Assert.AreEqual(0f, controller.World.Time);
+            Assert.AreEqual(9, controller.Save.Run.UnitLevels[0]);
+            Assert.AreEqual(9, controller.World.UnitLevels[0]);
+            Assert.AreEqual(4, controller.World.UnitLevels[1]);
+            Assert.AreEqual(30, controller.Save.Meta.Points);
+            Assert.AreEqual(RunPhase.Playing, controller.Phase);
+            Assert.AreEqual(new[] { 5 }, waves.ToArray());
+            Assert.IsFalse(session.IsOpen);
         }
 
         [Test]
         public void CancelledAndFailedPurchasesKeepTheCap()
         {
             Start(Levels(50, 50));
-            host.FakeEntitlements.ResultToReturn = PurchaseResult.Cancelled;
+            host.FakeEntitlements.OutcomeToReturn = PurchaseOutcome.Cancelled;
             controller.RequestUnlock();
-            host.FakeEntitlements.ResultToReturn = PurchaseResult.Failed;
+            host.FakeEntitlements.OutcomeToReturn = PurchaseOutcome.Failed;
             controller.RequestUnlock();
-            Assert.AreEqual(new[] { PurchaseResult.Cancelled, PurchaseResult.Failed }, purchases.ToArray());
+            Assert.AreEqual(new[] { PurchaseOutcome.Cancelled, PurchaseOutcome.Failed }, purchases.ToArray());
             Assert.IsTrue(controller.IsCapped);
         }
 
@@ -240,12 +297,10 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
-        public void PaywallCarriesThePriceText()
+        public void PaywallOffersUnlockToASignedInPlayer()
         {
             Start(Levels(50, 50));
-            var info = controller.GetPaywall();
-            Assert.AreEqual(UnlockMode.Unlock, info.Mode);
-            Assert.AreEqual("175 THB", info.PriceText);
+            Assert.AreEqual(UnlockMode.Unlock, controller.GetPaywall().Mode);
         }
 
         [Test]

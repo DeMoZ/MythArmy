@@ -7,7 +7,6 @@
     "MythArmy.Editor",
     "MythArmy.Dev",
     "KruChaang.Games.Sdk",
-    "KruChaang.Games.Sdk.Testing",
     "UnityEngine.UI",
     "Unity.TextMeshPro"
   ],

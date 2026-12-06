@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using KruChaang.Games;
 
 namespace MythArmy
 {
@@ -133,22 +132,22 @@ namespace MythArmy
             return $"MythArmy.Unit.{unitName.Replace(" ", string.Empty)}";
         }
 
-        public static string Get(IGameLocalization loc, string key)
+        public static string Get(IGameTexts loc, string key)
         {
             return loc.Get(key, Fallbacks.TryGetValue(key, out var fallback) ? fallback : key);
         }
 
-        public static string Format(IGameLocalization loc, string key, object a)
+        public static string Format(IGameTexts loc, string key, object a)
         {
             return string.Format(Get(loc, key), a);
         }
 
-        public static string Format(IGameLocalization loc, string key, object a, object b)
+        public static string Format(IGameTexts loc, string key, object a, object b)
         {
             return string.Format(Get(loc, key), a, b);
         }
 
-        public static string UnitName(IGameLocalization loc, UnitSettings unit)
+        public static string UnitName(IGameTexts loc, UnitSettings unit)
         {
             return loc.Get(UnitKey(unit.Name), unit.Name);
         }

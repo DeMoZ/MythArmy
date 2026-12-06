@@ -11,7 +11,7 @@ namespace MythArmy.Dev
 {
     public class DevPlayCheck : MonoBehaviour
     {
-        const string Standalone = "Runs standalone with the fake host";
+        const string Standalone = "Runs standalone with the local services";
         const string FirstEntry = "First entry";
         const string WaveOne = "Wave 1 needs no answer";
         const string Texts = "Localized texts";
@@ -71,9 +71,9 @@ namespace MythArmy.Dev
             get { return bootstrap.Game.Controller; }
         }
 
-        KruChaang.Games.Testing.FakeQuestionService Fake
+        ScriptedQuestionService Fake
         {
-            get { return bootstrap.Host.FakeQuestions; }
+            get { return bootstrap.Services.Questions; }
         }
 
         bool SessionOpen
@@ -335,7 +335,7 @@ namespace MythArmy.Dev
         {
             yield return Frames(30);
             Snap("start");
-            var host = bootstrap.Host;
+            var host = bootstrap.Services;
             var game = G;
             var c = C;
             Hook();
@@ -343,10 +343,11 @@ namespace MythArmy.Dev
             var meta = c.Save.Meta;
             var config = c.Config;
 
-            Check(Standalone, "launched through the fake host", host.LaunchedGame == game);
-            Check(Standalone, "questions, saves and the unlock are the fake host's",
-                host.Questions == host.FakeQuestions && host.Save == host.FakeSave &&
-                host.Entitlements == host.FakeEntitlements);
+            var services = (IGameServices)host;
+            Check(Standalone, "launched with the local services", game.Controller != null && !services.IsHosted);
+            Check(Standalone, "questions, saves and the unlock are the local services'",
+                services.Questions == host.Questions && services.Save == host.Save &&
+                services.Entitlements == host.Entitlements);
 
             Check(FirstEntry, "starts at wave 1 with the Guard at level 1", c.Wave == 1 && run.UnitLevels[0] == 1);
             var othersLocked = true;
@@ -386,7 +387,7 @@ namespace MythArmy.Dev
             {
                 if (csv.TryGet(key, "English", out var english) && english.Length > 0)
                 {
-                    csvMatches &= MythArmyTexts.Get(host.Localization, key) == english;
+                    csvMatches &= MythArmyTexts.Get(host.Texts, key) == english;
                 }
             }
 
@@ -566,12 +567,12 @@ namespace MythArmy.Dev
             bootstrap.CycleAvailability(1);
             Check(Tiers, "availability back to available", c.GetRow(1).Status == RowStatus.Available);
             run.UnitLevels[5] = 3;
-            host.FakeQuestions.SetAvailability(config.Presets[6], new QuestionAvailability(QuestionAvailabilityState.NeedsPlayedSentences, 4));
+            host.Questions.SetAvailability(config.Presets[6], new QuestionAvailability(QuestionAvailabilityState.NeedsPlayedSentences, 4));
             game.RunScreen.RefreshRows();
             Check(Tiers, "War Drummer asks to learn sentences of 4 or more words",
                 c.GetRow(6).Status == RowStatus.Locked && TextAt(Row(6, "Reason")) == "Learn sentences of 4 or more words",
                 TextAt(Row(6, "Reason")));
-            host.FakeQuestions.SetAvailability(config.Presets[6], new QuestionAvailability(QuestionAvailabilityState.Available));
+            host.Questions.SetAvailability(config.Presets[6], new QuestionAvailability(QuestionAvailabilityState.Available));
             run.UnitLevels[5] = 0;
             game.RunScreen.RefreshRows();
 
@@ -680,7 +681,7 @@ namespace MythArmy.Dev
             Check(Fell, "the retried wave starts from its beginning", c.World.Time < 1f &&
                 c.World.EnemiesLeft == Stats.HordeBodies(config.Waves, c.Wave));
 
-            host.FakeEntitlements.Revoke(RunController.ProductId);
+            host.Entitlements.Revoke(RunController.ProductId);
             Array.Clear(run.UnitLevels, 0, run.UnitLevels.Length);
             run.UnitLevels[0] = 50;
             run.UnitLevels[1] = 49;
@@ -692,7 +693,7 @@ namespace MythArmy.Dev
             Snap("paywall");
             Check(Cap, "the 100th level still raises its unit", run.UnitLevels[1] == 50);
             Check(Cap, "the question session closed and the paywall shows once", !SessionOpen && game.PaywallPanel.IsShown);
-            Check(Cap, "paywall unlock text has the price", PaywallUnlockText().Contains("175 THB"), PaywallUnlockText());
+            Check(Cap, "paywall unlock text has no price", PaywallUnlockText() == "Unlock forever", PaywallUnlockText());
             Check(Cap, "paywall offers Start over with points and Keep fighting",
                 Rel(game.PaywallPanel.transform, "Card/StartOverButton").gameObject.activeSelf &&
                 Rel(game.PaywallPanel.transform, "Card/KeepButton").gameObject.activeSelf);
@@ -709,32 +710,32 @@ namespace MythArmy.Dev
                 TextAt(Row(0, "Reason")));
             Check(Cap, "level sum stays at 100", RunRules.LevelSum(run) == 100);
 
-            host.FakeEntitlements.CanPurchase = false;
+            host.Entitlements.CanPurchase = false;
             game.PaywallPanel.Refresh();
             Check(Soon, "disabled button says coming soon", PaywallUnlockText() == "Coming soon" &&
                 !Rel(game.PaywallPanel.transform, "Card/UnlockButton").GetComponent<Button>().interactable);
             Check(Soon, "Start over and Keep fighting stay enabled",
                 ButtonAt("PaywallPanel/Card/StartOverButton").interactable && ButtonAt("PaywallPanel/Card/KeepButton").interactable);
-            host.FakePlayer.IsGuest = true;
+            host.Player.IsGuest = true;
             game.PaywallPanel.Refresh();
             Check(Soon, "coming soon wins over sign-in", PaywallUnlockText() == "Coming soon");
-            var flushesBeforeSoon = host.FakeSave.FlushCount;
+            var flushesBeforeSoon = host.Save.FlushCount;
             Press("PaywallPanel/Card/UnlockButton");
-            Check(Soon, "pressing it does nothing", host.FakeSave.FlushCount == flushesBeforeSoon && !bootstrap.Exited);
+            Check(Soon, "pressing it does nothing", host.Save.FlushCount == flushesBeforeSoon && !bootstrap.Exited);
             Press("PaywallPanel/Card/KeepButton");
             Check(Soon, "Keep fighting closes the paywall", !game.PaywallPanel.IsShown);
-            host.FakeEntitlements.CanPurchase = true;
+            host.Entitlements.CanPurchase = true;
 
             Press(Row(0, "AnswerButton"));
             game.PaywallPanel.Refresh();
-            Check(SignIn, "guest sees sign in with the price", PaywallUnlockText() == "Sign in to unlock — 175 THB", PaywallUnlockText());
+            Check(SignIn, "guest sees sign in without a price", PaywallUnlockText() == "Sign in to unlock", PaywallUnlockText());
             Check(SignIn, "sign-in hint shown", Rel(game.PaywallPanel.transform, "Card/Hint").gameObject.activeSelf);
             var pointsKept = meta.Points;
-            var flushes = host.FakeSave.FlushCount;
+            var flushes = host.Save.FlushCount;
             Press("PaywallPanel/Card/UnlockButton");
             yield return Frames();
-            Check(SignIn, "the game saved and asked the host for sign-in", host.FakeSave.FlushCount > flushes && bootstrap.Exited);
-            Check(SignIn, "no purchase was started", !host.FakeEntitlements.Has(RunController.ProductId));
+            Check(SignIn, "the game saved and asked the host for sign-in", host.Save.FlushCount > flushes && bootstrap.Exited);
+            Check(SignIn, "no purchase was started", !host.Entitlements.Has(RunController.ProductId));
             bootstrap.Launch();
             yield return Frames(5);
             game = G;
@@ -746,14 +747,14 @@ namespace MythArmy.Dev
                 meta.Points == pointsKept);
             Press(Row(0, "AnswerButton"));
             Check(SignIn, "the paywall now shows Unlock forever", game.PaywallPanel.IsShown &&
-                PaywallUnlockText() == "Unlock forever — 175 THB", PaywallUnlockText());
+                PaywallUnlockText() == "Unlock forever", PaywallUnlockText());
 
-            host.FakeEntitlements.ResultToReturn = PurchaseResult.Cancelled;
+            host.Entitlements.OutcomeToReturn = PurchaseOutcome.Cancelled;
             Press("PaywallPanel/Card/UnlockButton");
             yield return Frames();
             Check(Unlock, "a cancelled purchase keeps the paywall with a message", game.PaywallPanel.IsShown && c.IsCapped &&
                 Rel(game.PaywallPanel.transform, "Card/Message").gameObject.activeSelf);
-            host.FakeEntitlements.ResultToReturn = PurchaseResult.Success;
+            host.Entitlements.OutcomeToReturn = PurchaseOutcome.Success;
             game.Toast.Clear();
             Press("PaywallPanel/Card/UnlockButton");
             yield return Frames();
@@ -834,20 +835,20 @@ namespace MythArmy.Dev
             Check(Camp, "camp opens from the header", game.Camp.IsShown);
             Press("Camp/BackButton");
 
-            host.FakeLocalization.SetLanguage("German");
+            host.Texts.SetLanguage("German");
             yield return Frames();
             Check(Texts, "switching to a language with no rows keeps the English fallback and the battle",
                 c.Phase == RunPhase.Playing && TextAt("Header/Wave") == "Wave 1", TextAt("Header/Wave"));
-            host.FakeLocalization.SetLanguage("English");
+            host.Texts.SetLanguage("English");
 
             var table = LocalizationTable.Parse(
                 "Key,English,Russian\nMythArmy.Wave,Wave {0},\u0412\u043e\u043b\u043d\u0430 {0}\nMythArmy.Army,Army,\u0410\u0440\u043c\u0438\u044f\n");
-            var russian = new KruChaang.Games.Testing.FakeLocalization(table, "Russian");
+            var russian = new LocalTexts(table, "Russian");
             Check(Texts, "a Russian row shows Russian", MythArmyTexts.Get(russian, MythArmyTexts.Army) == "\u0410\u0440\u043c\u0438\u044f");
             Check(Texts, "a missing key in the table shows English", MythArmyTexts.Get(russian, MythArmyTexts.CampTitle) == "Camp");
             Check(Texts, "a language without a column falls back to English",
-                MythArmyTexts.Get(new KruChaang.Games.Testing.FakeLocalization(table, "German"), MythArmyTexts.Army) == "Army");
-            var shipped = new KruChaang.Games.Testing.FakeLocalization(csv, "Russian");
+                MythArmyTexts.Get(new LocalTexts(table, "German"), MythArmyTexts.Army) == "Army");
+            var shipped = new LocalTexts(csv, "Russian");
             Check(Texts, "the shipped CSV gives Russian for the Army title and the Answer button",
                 MythArmyTexts.Get(shipped, MythArmyTexts.Army) == "\u0410\u0440\u043c\u0438\u044f" &&
                 MythArmyTexts.Get(shipped, MythArmyTexts.ButtonAnswer) == "\u041e\u0442\u0432\u0435\u0442\u0438\u0442\u044c",
@@ -860,19 +861,19 @@ namespace MythArmy.Dev
             game = G;
             c = C;
             Hook();
-            host = bootstrap.Host;
+            host = bootstrap.Services;
             Check(Texts, "the running game shows the Russian row in the header", TextAt("Header/Wave") == "\u0412\u043e\u043b\u043d\u0430 1",
                 TextAt("Header/Wave"));
             Check(Texts, "and in the Army title", Deep(G.transform, "ArmyTitle").GetComponent<TMP_Text>().text == "\u0410\u0440\u043c\u0438\u044f");
             Check(Texts, "a key missing from the table stays English", TextAt("Header/CampButton/Label") == "Camp",
                 TextAt("Header/CampButton/Label"));
-            host.FakeLocalization.SetLanguage("English");
+            host.Texts.SetLanguage("English");
             yield return Frames();
             Check(Texts, "switching the language back updates the header at once", TextAt("Header/Wave") == "Wave 1", TextAt("Header/Wave"));
-            host.FakeLocalization.SetLanguage("Russian");
+            host.Texts.SetLanguage("Russian");
             yield return Frames();
             Check(Texts, "and to Russian again", TextAt("Header/Wave") == "\u0412\u043e\u043b\u043d\u0430 1", TextAt("Header/Wave"));
-            host.FakeLocalization.SetLanguage("English");
+            host.Texts.SetLanguage("English");
 
             bootstrap.ResetSave();
             yield return Frames(5);
@@ -886,7 +887,7 @@ namespace MythArmy.Dev
             c.Save.Run.Wave = SavedWave;
             c.Save.Meta.Ranks[1] = SavedArcherRank;
             c.Store();
-            host.FakeSave.Flush();
+            host.Save.Flush();
             bootstrap.Relaunch();
             yield return Frames(5);
             game = G;
@@ -904,8 +905,8 @@ namespace MythArmy.Dev
             Advance(3f);
             Rel(game.RunScreen.transform, "Header/BackButton").GetComponent<Button>().onClick.Invoke();
             yield return Frames();
-            Check(Back, "Back asks the host to exit and flushes", bootstrap.Exited && host.LaunchedGame == null);
-            Check(Back, "the battle in progress is dropped without a penalty", host.FakeSave.Load().Json.Contains($"\"Wave\":{SavedWave}"));
+            Check(Back, "Back asks the host to exit and flushes", bootstrap.Exited && G == null);
+            Check(Back, "the battle in progress is dropped without a penalty", host.Save.Load().Run.Wave == SavedWave);
             bootstrap.Launch();
             yield return Frames(5);
             game = G;
@@ -914,7 +915,7 @@ namespace MythArmy.Dev
             Check(Back, "opening again starts the saved wave from its beginning", c.Wave == SavedWave && c.World.Time < 2f &&
                 c.Save.Run.UnitLevels[0] == SavedGuardLevel && c.Save.Meta.Ranks[1] == SavedArcherRank &&
                 c.World.BaseHp == c.World.MaxBaseHp);
-            Check(SaveRestart, "state written for the cold start of phase 2", PlayerPrefs.GetString("MythArmy.Dev.Save").Length > 0);
+            Check(SaveRestart, "state written for the cold start of phase 2", PlayerPrefs.GetString(LocalSave.Key).Length > 0);
 
             Finish();
         }

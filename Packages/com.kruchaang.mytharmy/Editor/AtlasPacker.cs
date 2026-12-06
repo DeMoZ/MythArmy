@@ -77,7 +77,6 @@ namespace MythArmy.Editor
             ConfigureAtlas();
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(AtlasPath);
             WriteRects(cells, texture, size);
-            WriteIcon();
             AssetDatabase.SaveAssets();
             Debug.Log($"MythArmy atlas packed: {cells.Count} cells into {size}x{size}");
         }
@@ -104,20 +103,6 @@ namespace MythArmy.Editor
         {
             Texture2D texture = LoadSprite(name, folder).texture;
             cells.Add(new Cell { Key = name, Source = texture.GetPixels32(), Width = texture.width, Height = texture.height });
-        }
-
-        static void WriteIcon()
-        {
-            var definition = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>($"{ContentDir}/MythArmyDefinition.asset");
-            if (definition == null)
-            {
-                return;
-            }
-
-            var so = new SerializedObject(definition);
-            so.FindProperty("Icon").objectReferenceValue = LoadSprite("game_icon", "UI");
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(definition);
         }
 
         static int Layout(List<Cell> cells)

@@ -1,4 +1,3 @@
-using KruChaang.Games;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,10 +6,10 @@ namespace MythArmy
 {
     public class GameUi
     {
-        public readonly IGameLocalization Loc;
-        public readonly IGameTheme Theme;
+        public readonly IGameTexts Loc;
+        public readonly GameTheme Theme;
 
-        public GameUi(IGameLocalization loc, IGameTheme theme)
+        public GameUi(IGameTexts loc, GameTheme theme)
         {
             Loc = loc;
             Theme = theme;

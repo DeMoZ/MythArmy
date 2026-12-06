@@ -1,11 +1,11 @@
-using KruChaang.Games;
 using UnityEngine;
 
 namespace MythArmy
 {
-    public class MythArmyGame : MonoBehaviour, IMinigame
+    public class MythArmyGame : MonoBehaviour
     {
         [SerializeField] MythArmyConfig config;
+        [SerializeField] GameTheme theme;
         [SerializeField] Material batchMaterial;
         [SerializeField] MythArmyAtlasRects atlasRects;
         [SerializeField] RunScreenView runScreen;
@@ -15,7 +15,7 @@ namespace MythArmy
         [SerializeField] CampView camp;
         [SerializeField] ToastView toast;
 
-        IGameHost host;
+        IGameServices services;
         GameUi ui;
         RunController controller;
         PackedAtlas atlas;
@@ -64,9 +64,9 @@ namespace MythArmy
             get { return battleRenderer; }
         }
 
-        public void Launch(IGameHost host, RectTransform root)
+        public void Launch(IGameServices services, RectTransform root)
         {
-            this.host = host;
+            this.services = services;
             var rect = (RectTransform)transform;
             if (rect.parent != root)
             {
@@ -77,8 +77,8 @@ namespace MythArmy
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            ui = new GameUi(host.Localization, host.Theme);
-            controller = new RunController(host, config);
+            ui = new GameUi(services.Texts, theme);
+            controller = new RunController(services, config);
             controller.SetArmyArea(runScreen.ArmyArea);
             atlas = new PackedAtlas(atlasRects);
             battleRenderer = new BattleRenderer(config.Battle, atlas, batchMaterial);
@@ -95,9 +95,10 @@ namespace MythArmy
             controller.PaywallRequested += OnPaywallRequested;
             controller.AchievementGranted += OnAchievement;
             controller.Unlocked += OnUnlocked;
+            controller.Reloaded += OnReloaded;
             controller.PurchaseFinished += OnPurchaseFinished;
             controller.CampRequested += OpenCamp;
-            host.Localization.Changed += OnLanguageChanged;
+            services.Texts.Changed += OnLanguageChanged;
             paused = false;
             ResizeField();
         }
@@ -114,9 +115,9 @@ namespace MythArmy
                 return;
             }
 
-            host.Localization.Changed -= OnLanguageChanged;
+            services.Texts.Changed -= OnLanguageChanged;
             controller.Store();
-            host.Save.Flush();
+            services.Save.Flush();
             controller.Dispose();
             controller = null;
             battleRenderer.Dispose();
@@ -165,7 +166,7 @@ namespace MythArmy
 
         void OnBack()
         {
-            host.RequestExit();
+            services.Exit();
         }
 
         void OpenStartOver()
@@ -238,12 +239,18 @@ namespace MythArmy
             paywallPanel.Hide();
         }
 
-        void OnPurchaseFinished(PurchaseResult result)
+        void OnPurchaseFinished(PurchaseOutcome result)
         {
-            if (result != PurchaseResult.Success && paywallPanel.IsShown)
+            if (result != PurchaseOutcome.Success && paywallPanel.IsShown)
             {
                 paywallPanel.ShowResult(result);
             }
+        }
+
+        void OnReloaded()
+        {
+            fellPanel.Hide();
+            startOverConfirm.Hide();
         }
 
         void OnLanguageChanged()

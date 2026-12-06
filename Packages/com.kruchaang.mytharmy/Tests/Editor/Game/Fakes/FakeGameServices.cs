@@ -1,0 +1,46 @@
+using System;
+
+namespace MythArmy.Game.Tests
+{
+    public class FakeGameServices : IGameServices
+    {
+        public FakeGameServices()
+        {
+            FakePlayer = new LocalPlayerInfo();
+            FakeQuestions = new ScriptedQuestionService();
+            FakeSave = new FakeSaveStore();
+            FakeEntitlements = new FakeEntitlementStore();
+            FakeTexts = new LocalTexts();
+            FakeAudio = new LocalAudio();
+        }
+
+        public LocalPlayerInfo FakePlayer { get; }
+        public ScriptedQuestionService FakeQuestions { get; }
+        public FakeSaveStore FakeSave { get; }
+        public FakeEntitlementStore FakeEntitlements { get; }
+        public LocalTexts FakeTexts { get; }
+        public LocalAudio FakeAudio { get; }
+
+        public bool IsHosted { get; set; }
+        public int ExitCount { get; private set; }
+
+        public IPlayerInfo Player => FakePlayer;
+        public IQuestionService Questions => FakeQuestions;
+        public ISaveStore Save => FakeSave;
+        public IEntitlementStore Entitlements => FakeEntitlements;
+        public IGameTexts Texts => FakeTexts;
+        public IGameAudio Audio => FakeAudio;
+
+        public event Action SignInRequested;
+
+        public void Exit()
+        {
+            ExitCount++;
+        }
+
+        public void RequestSignIn()
+        {
+            SignInRequested?.Invoke();
+        }
+    }
+}

@@ -9,7 +9,7 @@ namespace MythArmy.Dev
     {
         public static void RunRenderCheck()
         {
-            PlayerPrefs.DeleteKey("MythArmy.Dev.Save");
+            PlayerPrefs.DeleteKey(LocalSave.Key);
             EditorSceneManager.OpenScene("Assets/Dev/DevScene.unity");
             new GameObject("DevRenderCheck").AddComponent<DevRenderCheck>();
             EditorApplication.EnterPlaymode();
@@ -17,7 +17,7 @@ namespace MythArmy.Dev
 
         public static void RunLayoutCheck()
         {
-            PlayerPrefs.DeleteKey("MythArmy.Dev.Save");
+            PlayerPrefs.DeleteKey(LocalSave.Key);
             EditorSceneManager.OpenScene("Assets/Dev/DevScene.unity");
             new GameObject("DevLayoutCheck").AddComponent<DevLayoutCheck>();
             EditorApplication.EnterPlaymode();
@@ -29,7 +29,7 @@ namespace MythArmy.Dev
             var restart = Array.IndexOf(args, "-checkPhase") >= 0 && Array.IndexOf(args, "2") > Array.IndexOf(args, "-checkPhase");
             if (!restart)
             {
-                PlayerPrefs.DeleteKey("MythArmy.Dev.Save");
+                PlayerPrefs.DeleteKey(LocalSave.Key);
             }
 
             EditorSceneManager.OpenScene("Assets/Dev/DevScene.unity");

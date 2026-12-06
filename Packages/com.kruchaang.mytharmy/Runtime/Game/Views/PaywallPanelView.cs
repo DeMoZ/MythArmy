@@ -1,5 +1,4 @@
 using System;
-using KruChaang.Games;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,8 +25,8 @@ namespace MythArmy
             switch (info.Mode)
             {
                 case UnlockMode.ComingSoon: return ui.Text(MythArmyTexts.PaywallComingSoon);
-                case UnlockMode.SignIn: return ui.Text(MythArmyTexts.PaywallSignIn, info.PriceText);
-                default: return ui.Text(MythArmyTexts.PaywallUnlock, info.PriceText);
+                case UnlockMode.SignIn: return ui.Text(MythArmyTexts.PaywallSignIn, string.Empty).TrimEnd(' ', '\u2014');
+                default: return ui.Text(MythArmyTexts.PaywallUnlock, string.Empty).TrimEnd(' ', '\u2014');
             }
         }
 
@@ -42,11 +41,11 @@ namespace MythArmy
             keepButton.onClick.AddListener(() => onKeep());
         }
 
-        public void ShowResult(PurchaseResult result)
+        public void ShowResult(PurchaseOutcome result)
         {
-            messageKey = result == PurchaseResult.Cancelled
+            messageKey = result == PurchaseOutcome.Cancelled
                 ? MythArmyTexts.PaywallCancelled
-                : result == PurchaseResult.Failed || result == PurchaseResult.NotAvailable
+                : result == PurchaseOutcome.Failed || result == PurchaseOutcome.NotAvailable
                     ? MythArmyTexts.PaywallFailed
                     : null;
             Refresh();

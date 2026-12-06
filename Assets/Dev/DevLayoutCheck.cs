@@ -145,10 +145,10 @@ namespace MythArmy.Dev
 
         IEnumerator Sequence()
         {
-            var host = bootstrap.Host;
-            host.FakeEntitlements.Revoke(RunController.ProductId);
-            host.FakeEntitlements.CanPurchase = true;
-            host.FakePlayer.IsGuest = false;
+            var host = bootstrap.Services;
+            host.Entitlements.Revoke(RunController.ProductId);
+            host.Entitlements.CanPurchase = true;
+            host.Player.IsGuest = false;
             Seed(new[] { 12, 8, 5, 2, 0, 0, 0, 0 });
             G.FellPanel.Hide();
             G.PaywallPanel.Hide();
@@ -162,7 +162,7 @@ namespace MythArmy.Dev
             var answer = G.RunScreen.Rows[0].GetComponentInChildren<Button>(true);
             answer.onClick.Invoke();
             yield return Shot("question");
-            host.FakeQuestions.LastSession.Close();
+            host.Questions.LastSession.Close();
             yield return Frames(2);
             G.FellPanel.Show();
             yield return Shot("fell");
@@ -171,15 +171,15 @@ namespace MythArmy.Dev
             yield return Shot("run-capped");
             G.PaywallPanel.Show();
             yield return Shot("paywall-unlock");
-            host.FakeEntitlements.CanPurchase = false;
+            host.Entitlements.CanPurchase = false;
             G.PaywallPanel.Refresh();
             yield return Shot("paywall-soon");
-            host.FakeEntitlements.CanPurchase = true;
-            host.FakePlayer.IsGuest = true;
+            host.Entitlements.CanPurchase = true;
+            host.Player.IsGuest = true;
             G.PaywallPanel.Refresh();
             yield return Shot("paywall-signin");
-            host.FakePlayer.IsGuest = false;
-            G.PaywallPanel.ShowResult(PurchaseResult.Failed);
+            host.Player.IsGuest = false;
+            G.PaywallPanel.ShowResult(PurchaseOutcome.Failed);
             yield return Shot("paywall-failed");
             G.PaywallPanel.Hide();
             Seed(new[] { 12, 8, 5, 2, 0, 0, 0, 0 });

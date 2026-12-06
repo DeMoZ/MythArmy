@@ -3671,6 +3671,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MythArmy.Game::MythArmy.MythArmyGame
   config: {fileID: 11400000, guid: c9cbb57e2507c47deaf8275b4b955fe3, type: 2}
+  theme: {fileID: 11400000, guid: 552351d12e4f498789f45a74f27a7ae9, type: 2}
   batchMaterial: {fileID: 2100000, guid: ba540f8a00860416d8108d93f4fff6ab, type: 2}
   atlasRects: {fileID: 11400000, guid: 9fc06ad57ee414a54887ed34c96f0bb1, type: 2}
   runScreen: {fileID: 2934779249878846940}

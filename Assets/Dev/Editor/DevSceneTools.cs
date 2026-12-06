@@ -14,10 +14,10 @@ namespace MythArmy.Dev
         const string EntryPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyEntry.prefab";
         const string CsvPath = "Packages/com.kruchaang.mytharmy/Content/Localization/MythArmy.csv";
         const string ConfigPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyConfig.asset";
-        const string RegularFont = "Assets/Dev/Fonts/NotoSansThaiLooped-Regular.ttf";
-        const string BoldFont = "Assets/Dev/Fonts/NotoSansThaiLooped-Bold.ttf";
-        const string RegularAsset = "Assets/Dev/Fonts/NotoSansThaiLooped-Regular SDF.asset";
-        const string BoldAsset = "Assets/Dev/Fonts/NotoSansThaiLooped-Bold SDF.asset";
+        const string RegularFont = "Packages/com.kruchaang.mytharmy/Content/Fonts/NotoSansThaiLooped-Regular.ttf";
+        const string BoldFont = "Packages/com.kruchaang.mytharmy/Content/Fonts/NotoSansThaiLooped-Bold.ttf";
+        const string RegularAsset = "Packages/com.kruchaang.mytharmy/Content/Fonts/NotoSansThaiLooped-Regular SDF.asset";
+        const string BoldAsset = "Packages/com.kruchaang.mytharmy/Content/Fonts/NotoSansThaiLooped-Bold SDF.asset";
 
         public static void ImportTmpEssentials()
         {

@@ -1,6 +1,5 @@
 using System;
 using KruChaang.Games;
-using KruChaang.Games.Testing;
 using TMPro;
 using UnityEngine;
 
@@ -8,17 +7,15 @@ namespace MythArmy.Dev
 {
     public class DevBootstrap : MonoBehaviour
     {
-        const string SaveKey = "MythArmy.Dev.Save";
-
         static readonly string[] Languages =
         {
             "English", "Russian", "German", "French", "ChineseSimplified", "ChineseTraditional", "Malay",
             "Indonesian", "Korean", "Japanese", "Lao", "Vietnamese"
         };
 
-        static readonly PurchaseResult[] Results =
+        static readonly PurchaseOutcome[] Results =
         {
-            PurchaseResult.Success, PurchaseResult.Cancelled, PurchaseResult.Failed
+            PurchaseOutcome.Success, PurchaseOutcome.Cancelled, PurchaseOutcome.Failed
         };
 
         [SerializeField] GameObject entryPrefab;
@@ -28,7 +25,7 @@ namespace MythArmy.Dev
         [SerializeField] TMP_FontAsset thaiRegular;
         [SerializeField] TMP_FontAsset thaiBold;
 
-        FakeGameHost host;
+        LocalGameServices services;
         GameObject instance;
         MythArmyGame game;
         TMP_FontAsset defaultFont;
@@ -38,9 +35,9 @@ namespace MythArmy.Dev
         int resultIndex;
         readonly int[] availabilityStates = new int[8];
 
-        public FakeGameHost Host
+        public LocalGameServices Services
         {
-            get { return host; }
+            get { return services; }
         }
 
         public MythArmyGame Game
@@ -61,10 +58,9 @@ namespace MythArmy.Dev
         void Awake()
         {
             var table = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
-            host = new FakeGameHost(table, Languages[0]);
-            RestoreSave();
-            AddThaiFallback();
-            host.ExitRequested += OnExitRequested;
+            services = new LocalGameServices(table, Languages[0]);
+            AddDefaultFallback();
+            services.ExitRequested += OnExitRequested;
         }
 
         void Start()
@@ -74,18 +70,18 @@ namespace MythArmy.Dev
 
         void OnDestroy()
         {
-            if (host != null)
+            if (services != null)
             {
-                host.ExitRequested -= OnExitRequested;
-                if (host.LaunchedGame != null)
+                services.ExitRequested -= OnExitRequested;
+                if (game != null)
                 {
-                    host.End();
+                    game.End();
                 }
 
-                PersistSave();
+                services.Save.Flush();
             }
 
-            RemoveThaiFallback();
+            RemoveDefaultFallback();
         }
 
         public void Launch()
@@ -93,54 +89,40 @@ namespace MythArmy.Dev
             exited = false;
             instance = Instantiate(entryPrefab);
             game = instance.GetComponent<MythArmyGame>();
-            host.Launch(game, gameRoot);
+            game.Launch(services, gameRoot);
         }
 
         public void Relaunch()
         {
-            if (host.LaunchedGame != null)
-            {
-                host.End();
-            }
-
+            EndGame();
             DestroyInstance();
-            PersistSave();
+            services.Save.Flush();
             Launch();
         }
 
         public void Restart(LocalizationTable table, string language)
         {
-            if (host.LaunchedGame != null)
-            {
-                host.End();
-            }
-
+            EndGame();
             DestroyInstance();
-            PersistSave();
-            host.ExitRequested -= OnExitRequested;
-            host = new FakeGameHost(table, language);
-            RestoreSave();
-            host.ExitRequested += OnExitRequested;
+            services.Save.Flush();
+            services.ExitRequested -= OnExitRequested;
+            services = new LocalGameServices(table, language);
+            services.ExitRequested += OnExitRequested;
             Launch();
         }
 
         public void ResetSave()
         {
-            if (host.LaunchedGame != null)
-            {
-                host.End();
-            }
-
+            EndGame();
             DestroyInstance();
-            host.FakeSave.Store(null);
-            PlayerPrefs.DeleteKey(SaveKey);
+            services.Save.Clear();
             Launch();
         }
 
         public void CycleLanguage()
         {
             languageIndex = (languageIndex + 1) % Languages.Length;
-            host.FakeLocalization.SetLanguage(Languages[languageIndex]);
+            services.Texts.SetLanguage(Languages[languageIndex]);
         }
 
         public void CycleAvailability(int tier)
@@ -149,16 +131,25 @@ namespace MythArmy.Dev
             var preset = config.Presets[tier];
             var state = (QuestionAvailabilityState)availabilityStates[tier];
             var minWords = state == QuestionAvailabilityState.NeedsPlayedSentences ? preset.WordsToPlace : 0;
-            host.FakeQuestions.SetAvailability(preset, new QuestionAvailability(state, minWords));
+            services.Questions.SetAvailability(preset, new QuestionAvailability(state, minWords));
             if (game != null && game.Controller != null)
             {
                 game.RunScreen.RefreshRows();
             }
         }
 
+        void EndGame()
+        {
+            if (game != null)
+            {
+                game.End();
+            }
+        }
+
         void OnExitRequested()
         {
-            PersistSave();
+            EndGame();
+            services.Save.Flush();
             DestroyInstance();
             exited = true;
         }
@@ -174,35 +165,16 @@ namespace MythArmy.Dev
             game = null;
         }
 
-        void RestoreSave()
-        {
-            var json = PlayerPrefs.GetString(SaveKey, string.Empty);
-            if (json.Length > 0)
-            {
-                host.FakeSave.Store(JsonUtility.FromJson<GameSaveSlot>(json));
-            }
-        }
-
-        void PersistSave()
-        {
-            var slot = host.FakeSave.Load();
-            if (!string.IsNullOrEmpty(slot.Json))
-            {
-                PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(slot));
-                PlayerPrefs.Save();
-            }
-        }
-
         void OnApplicationQuit()
         {
-            if (host != null && host.LaunchedGame != null)
+            if (services != null && game != null)
             {
-                host.End();
-                PersistSave();
+                game.End();
+                services.Save.Flush();
             }
         }
 
-        void AddThaiFallback()
+        void AddDefaultFallback()
         {
             defaultFont = TMP_Settings.defaultFontAsset;
             if (defaultFont == null)
@@ -216,24 +188,32 @@ namespace MythArmy.Dev
 
         void AddFallback(TMP_FontAsset font)
         {
-            if (font != null && !defaultFont.fallbackFontAssetTable.Contains(font))
+            if (font != null && !font.fallbackFontAssetTable.Contains(defaultFont))
             {
-                defaultFont.fallbackFontAssetTable.Add(font);
+                font.fallbackFontAssetTable.Add(defaultFont);
             }
         }
 
-        void RemoveThaiFallback()
+        void RemoveDefaultFallback()
         {
             if (defaultFont != null)
             {
-                defaultFont.fallbackFontAssetTable.Remove(thaiRegular);
-                defaultFont.fallbackFontAssetTable.Remove(thaiBold);
+                RemoveFallback(thaiRegular);
+                RemoveFallback(thaiBold);
+            }
+        }
+
+        void RemoveFallback(TMP_FontAsset font)
+        {
+            if (font != null)
+            {
+                font.fallbackFontAssetTable.Remove(defaultFont);
             }
         }
 
         void OnGUI()
         {
-            if (host == null)
+            if (services == null)
             {
                 return;
             }
@@ -259,35 +239,35 @@ namespace MythArmy.Dev
 
         void DrawPanel()
         {
-            var unlocked = host.FakeEntitlements.Has(RunController.ProductId);
+            var unlocked = services.Entitlements.Has(RunController.ProductId);
             if (GUILayout.Button($"Unlock: {(unlocked ? "granted" : "not granted")}"))
             {
                 if (unlocked)
                 {
-                    host.FakeEntitlements.Revoke(RunController.ProductId);
+                    services.Entitlements.Revoke(RunController.ProductId);
                 }
                 else
                 {
-                    host.FakeEntitlements.Grant(RunController.ProductId);
+                    services.Entitlements.Grant(RunController.ProductId);
                 }
             }
 
-            if (GUILayout.Button($"CanPurchase: {host.FakeEntitlements.CanPurchase}"))
+            if (GUILayout.Button($"CanPurchase: {services.Entitlements.CanPurchase}"))
             {
-                host.FakeEntitlements.CanPurchase = !host.FakeEntitlements.CanPurchase;
+                services.Entitlements.CanPurchase = !services.Entitlements.CanPurchase;
                 RefreshPanels();
             }
 
-            if (GUILayout.Button($"Guest: {host.FakePlayer.IsGuest}"))
+            if (GUILayout.Button($"Guest: {services.Player.IsGuest}"))
             {
-                host.FakePlayer.IsGuest = !host.FakePlayer.IsGuest;
+                services.Player.IsGuest = !services.Player.IsGuest;
                 RefreshPanels();
             }
 
             if (GUILayout.Button($"Purchase result: {Results[resultIndex]}"))
             {
                 resultIndex = (resultIndex + 1) % Results.Length;
-                host.FakeEntitlements.ResultToReturn = Results[resultIndex];
+                services.Entitlements.OutcomeToReturn = Results[resultIndex];
             }
 
             if (GUILayout.Button($"Language: {Languages[languageIndex]}"))
@@ -308,18 +288,23 @@ namespace MythArmy.Dev
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Right"))
             {
-                host.FakeQuestions.AnswerNext(true);
+                services.Questions.AnswerNext(true);
             }
 
             if (GUILayout.Button("Wrong"))
             {
-                host.FakeQuestions.AnswerNext(false);
+                services.Questions.AnswerNext(false);
             }
 
             GUILayout.EndHorizontal();
             if (GUILayout.Button("Reset save"))
             {
                 ResetSave();
+            }
+
+            if (GUILayout.Button("Reload save"))
+            {
+                services.Save.Reload();
             }
 
             if (exited && GUILayout.Button("Game exited: launch again"))

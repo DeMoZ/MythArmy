@@ -1,5 +1,4 @@
 using System;
-using KruChaang.Games;
 using UnityEngine;
 
 namespace MythArmy
@@ -46,21 +45,21 @@ namespace MythArmy
     public struct PaywallInfo
     {
         public UnlockMode Mode;
-        public string PriceText;
     }
 
     public class RunController : IDisposable
     {
         public const string ProductId = "mytharmy.full";
 
-        readonly IGameHost host;
+        readonly IGameServices services;
         readonly MythArmyConfig config;
-        readonly MythArmySave save;
+        MythArmySave save;
         IQuestionSession session;
         int sessionTier = -1;
         RectTransform armyArea;
         bool unlocked;
         bool paywallRaised;
+        bool signInNeeded;
         float bannerTimer;
         int bannerWave;
         bool disposed;
@@ -97,16 +96,18 @@ namespace MythArmy
         public event Action PaywallRequested;
         public event Action<string, int> AchievementGranted;
         public event Action Unlocked;
-        public event Action<PurchaseResult> PurchaseFinished;
+        public event Action<PurchaseOutcome> PurchaseFinished;
+        public event Action Reloaded;
         public event Action CampRequested;
 
-        public RunController(IGameHost host, MythArmyConfig config)
+        public RunController(IGameServices services, MythArmyConfig config)
         {
-            this.host = host;
+            this.services = services;
             this.config = config;
-            save = MythArmySave.FromJson(host.Save.Load().Json);
-            unlocked = host.Entitlements.Has(ProductId);
-            host.Entitlements.Changed += OnEntitlementChanged;
+            save = services.Save.Load();
+            unlocked = services.Entitlements.Has(ProductId);
+            services.Entitlements.Changed += OnEntitlementChanged;
+            services.Save.Reloaded += OnSaveReloaded;
             StartWave(save.Run.Wave);
         }
 
@@ -164,7 +165,7 @@ namespace MythArmy
                 return row;
             }
 
-            var availability = host.Questions.GetAvailability(preset);
+            var availability = services.Questions.GetAvailability(preset);
             if (!availability.IsAvailable)
             {
                 row.Status = RowStatus.Locked;
@@ -183,11 +184,11 @@ namespace MythArmy
 
         public PaywallInfo GetPaywall()
         {
-            var product = host.Entitlements.GetProduct(ProductId);
-            var mode = !product.CanPurchase
+            var offer = services.Entitlements.GetUnlock(ProductId);
+            var mode = !offer.CanPurchase
                 ? UnlockMode.ComingSoon
-                : product.NeedsSignIn || host.Player.IsGuest ? UnlockMode.SignIn : UnlockMode.Unlock;
-            return new PaywallInfo { Mode = mode, PriceText = product.PriceText };
+                : offer.NeedsSignIn || signInNeeded || services.Player.IsGuest ? UnlockMode.SignIn : UnlockMode.Unlock;
+            return new PaywallInfo { Mode = mode };
         }
 
         public void OpenQuestion(int tier)
@@ -209,7 +210,7 @@ namespace MythArmy
                 return;
             }
 
-            var opened = host.Questions.Open(config.Presets[tier], armyArea);
+            var opened = services.Questions.Open(config.Presets[tier], armyArea);
             if (opened == null)
             {
                 return;
@@ -233,12 +234,12 @@ namespace MythArmy
             if (info.Mode == UnlockMode.SignIn)
             {
                 Store();
-                host.Save.Flush();
-                host.RequestSignIn();
+                services.Save.Flush();
+                services.RequestSignIn();
                 return;
             }
 
-            host.Entitlements.Purchase(ProductId, OnPurchased);
+            services.Entitlements.Purchase(ProductId, OnPurchased);
         }
 
         public int StartOver()
@@ -249,7 +250,7 @@ namespace MythArmy
             paywallRaised = false;
             StartWave(1);
             Store();
-            host.Save.Flush();
+            services.Save.Flush();
             Changed?.Invoke();
             CampRequested?.Invoke();
             return points;
@@ -275,19 +276,14 @@ namespace MythArmy
 
             World.SetUnit(tier, save.Run.UnitLevels[tier], save.Meta.Ranks[tier]);
             Store();
-            host.Save.Flush();
+            services.Save.Flush();
             Changed?.Invoke();
             return true;
         }
 
         public void Store()
         {
-            host.Save.Store(new GameSaveSlot
-            {
-                Version = save.Version,
-                MergeRank = save.MergeRank,
-                Json = save.ToJson()
-            });
+            services.Save.MarkChanged(save);
         }
 
         public void Dispose()
@@ -298,7 +294,8 @@ namespace MythArmy
             }
 
             disposed = true;
-            host.Entitlements.Changed -= OnEntitlementChanged;
+            services.Entitlements.Changed -= OnEntitlementChanged;
+            services.Save.Reloaded -= OnSaveReloaded;
             CloseSession();
         }
 
@@ -406,16 +403,42 @@ namespace MythArmy
             current.Close();
         }
 
-        void OnPurchased(PurchaseResult result)
+        void OnPurchased(PurchaseOutcome result)
         {
-            if (result == PurchaseResult.Success)
+            if (result == PurchaseOutcome.Success)
             {
                 RefreshEntitlement();
-                Store();
-                host.Save.Flush();
+                if (unlocked)
+                {
+                    Store();
+                    services.Save.Flush();
+                }
+                else
+                {
+                    result = PurchaseOutcome.Failed;
+                }
+            }
+            else if (result == PurchaseOutcome.SignInNeeded)
+            {
+                signInNeeded = true;
             }
 
             PurchaseFinished?.Invoke(result);
+            Changed?.Invoke();
+        }
+
+        void OnSaveReloaded(MythArmySave loaded)
+        {
+            if (disposed)
+            {
+                return;
+            }
+
+            CloseSession();
+            save = loaded;
+            paywallRaised = false;
+            StartWave(save.Run.Wave);
+            Reloaded?.Invoke();
             Changed?.Invoke();
         }
 
@@ -430,7 +453,7 @@ namespace MythArmy
 
         void RefreshEntitlement()
         {
-            var has = host.Entitlements.Has(ProductId);
+            var has = services.Entitlements.Has(ProductId);
             if (has == unlocked)
             {
                 return;
