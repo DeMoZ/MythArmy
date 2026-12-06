@@ -20,7 +20,7 @@ Seeded from Part D of Chang change `web-minigames` (repo `DeMoZ/Chang`, `openspe
 
 **Non-Goals:**
 - Android/iOS builds of the game, a PWA/Service Worker, offline play beyond retrying writes, a local pending-save copy across page loads.
-- Teaching new words; pictures in questions; hints.
+- A teaching step (demonstration) for new words; pictures in questions; hints.
 - A standalone checkout; Telegram Stars; store-specific prices.
 
 ## Decisions
@@ -98,16 +98,18 @@ The HTML splash of the template shows while Unity loads; the Unity splash takes 
 | `QuestionSession` | `Runtime/Game/Questions/QuestionSession.cs` | `async` with Unity `Awaitable` and `CancellationToken` instead of UniTask; no Zenject; items from `IQuestionContent` and `IProgressLog` instead of `GameBus`/`ProfileService`; sounds from `IQuestionContent.LoadSoundAsync`; no popups (errors close the session with a short toast); preparing the next question while feedback shows is kept |
 | `BlurSnapshot` | `Runtime/Game/Questions/BlurSnapshot.cs` | UniTask → `Awaitable.EndOfFrameAsync`; Chang's logger → `Debug` |
 | `QuestionPresetBuilder` + `PresetRules` | `Runtime/Game/Questions/QuestionBuilder.cs`, `PresetRules.cs` | candidates from the game's progress view (W6) instead of `RepetitionService` |
-| `SentenceQuestionPreparer` | `Runtime/Game/Questions/SentenceQuestionPreparer.cs` | hidden positions = `PresetRules.SelectHiddenIndices(displayIndices, WordsToPlace)` (the preset path; the tier fixes the count, so the mark-based hidden-words rule is not used); mix words = hidden words + `ExtraWords` other played words (same vocabulary section first, then any); gender-specific word forms follow Chang's default (female) |
+| `SentenceQuestionPreparer` | `Runtime/Game/Questions/SentenceQuestionPreparer.cs` | hidden positions = `PresetRules.SelectHiddenIndices(displayIndices, WordsToPlace)` (the preset path; the tier fixes the count, so the mark-based hidden-words rule is not used); mix words = hidden words + `ExtraWords` other words of the word pool (same vocabulary section first, then any); gender-specific word forms follow Chang's default (female) |
 | `SentenceAnswerChecker` | `Runtime/Game/Questions/SentenceAnswerChecker.cs` | on the game's word model; replaced by `LearningRules`' sentence check once SDK `v1.0.0` is in (§10), then deleted |
 
-**Pick rule** (decided here; Chang's `RepetitionService` interval table is a Chang config the game does not have): candidates = played keys present in the content base (and, for sentences, with at least `WordsToPlace` words; for `SoundOnly`, with a sound file); order by mark ascending, then last answer time ascending; skip the previous key when another exists. Select Word distractors: other content words of the same vocabulary section first, then any, never a word with the same translation text. Translations in `IPlayerInfo.UiLanguage`, falling back to English.
+**Word pool** (Roman's decision 2026-12-06): the Select Word pool is the player's played words present in the content base, filled up to `StarterWords` = 50 (`MythArmyConfig`) with the first unplayed words of the vocabulary book in book order (sections → lessons → keys). An unplayed word counts as mark 0 and never answered; its first answer creates its log through `LearningRules`, so it becomes a played word for Chang too. Sentences are not filled: sentence tiers need played sentences.
+
+**Pick rule** (decided here; Chang's `RepetitionService` interval table is a Chang config the game does not have): candidates = the word pool (sentences: played keys present in the content base) (and, for sentences, with at least `WordsToPlace` words; for `SoundOnly`, with a sound file); order by mark ascending, then last answer time ascending; skip the previous key when another exists. Select Word distractors: other content words of the same vocabulary section first, then any, never a word with the same translation text. Translations in `IPlayerInfo.UiLanguage`, falling back to English.
 
 The session talks to the view through `IQuestionPanel` (implemented by `QuestionPanelView`), so its flow is tested with a fake view. A sentence's sound is its words' sounds in display order (Chang's session does the same; the content base has no sentence media).
 
 **Game-side content model** (`Questions/Model/`): `QuestionWord {Key, Section, LearnWord, Phonetics, Translations, SoundPath}`, `QuestionSentence {Key, Translations, Words [{WordKey, DisplayIndex, Modifiers}]}`, `ProgressEntry {Key, Mark, SuccessSequence, UtcTime, Answers}` behind `IQuestionContent` (`Words`, `Sentences`, `LoadSoundAsync(path)`) and `IProgressLog`. The sample content is `Content/Dev/SampleContent.asset` (a ScriptableObject holding `sample-base.json` and `sample-progress.json` as `TextAsset`s in the content-base shape of SDK S10, and a few Thai word `AudioClip`s copied from Chang's `Resources_Bundled` keyed by their media path), used by `DevScene`, the preview and tests. JSON is read with Newtonsoft (`com.unity.nuget.newtonsoft-json` 3.2.2, the SDK's version, added in §5 because `translations` are dictionaries that `JsonUtility` cannot read). From §9 an adapter maps the SDK's `ContentBase` to the same model.
 
-`QuestionService` (game's `IQuestionService`) owns one panel instance, places it over the Army area, and reports availability: `NeedsPlayedWords` with no candidate words, `NeedsPlayedSentences` (with `MinWords`) with no candidate sentences, `Unsupported` for an invalid preset or when the content is not loaded (the load is retried on the next `Open`).
+`QuestionService` (game's `IQuestionService`) owns one panel instance, places it over the Army area, and reports availability: `NeedsPlayedWords` with no candidate words (only when the content base has no words for the sound-only filter or at all), `NeedsPlayedSentences` (with `MinWords`) with no candidate sentences, `Unsupported` for an invalid preset or when the content is not loaded (the load is retried on the next `Open`).
 
 - Alternative: copy Chang's design-system widgets into the game — rejected: they pull in Chang's theme system; the game already builds plain uGUI prefabs from Penpot (17.2).
 
@@ -129,7 +131,7 @@ The session talks to the view through `IQuestionPanel` (implemented by `Question
 | Hosted (bridge), guest | `CanPurchase`, `NeedsSignIn` | **Sign in to unlock** → `Flush()`, `RequestSignIn()` (Chang closes the game) |
 | Navigate mode, standalone, local preview | `CanPurchase` false | **Coming soon** (disabled) |
 
-`PurchaseOutcome` from the SDK: `Success` + owned → unlock; `Success` not owned → shown as failed; `Cancelled`, `Failed`, `NotAvailable` → the paywall message; `SignInNeeded` → the button switches to sign-in. Entitlements are read at start and after a purchase; the local preview keeps its dev toggles. The price is not shown (protocol 1 has none; proposal open question 3): new key `MythArmy.Paywall.UnlockPlain` "Unlock forever" replaces the priced key on the button.
+`PurchaseOutcome` from the SDK: `Success` + owned → unlock; `Success` not owned → shown as failed; `Cancelled`, `Failed`, `NotAvailable` → the paywall message; `SignInNeeded` → the button switches to sign-in. Entitlements are read at start and after a purchase; the local preview keeps its dev toggles. The price is not shown (protocol 1 has none; Roman's decision: Chang's store window shows it): new key `MythArmy.Paywall.UnlockPlain` "Unlock forever" replaces the priced key on the button.
 
 ### W9. Texts
 
@@ -188,7 +190,6 @@ Manifest: `#v0.1.0` (now) → `#v1.0.0-spike` (§6; v0 types still in it, so the
 - [Brotli over plain `http://localhost`] → browsers may refuse `br` on a non-secure origin; the local check uses `wrangler pages dev` on `localhost` (a secure context); if it still fails, the hosted check runs on the dev site.
 - [Google popup blocked or storage partitioned inside iframes] → login exists only standalone (top-level page), never hosted.
 - [Losing up to 10 s of progress on a crash] → accepted (W7); every big event flushes at once.
-- [Standalone new players have nothing to answer] → proposal open question 2.
 - [`frame-ancestors` too strict for an unknown Telegram client] → native clients have no frame ancestor; the matrix (Chang 5.1) shows any other case, fixed by one line in `_headers`.
 
 ## Migration Plan
@@ -197,6 +198,12 @@ Manifest: `#v0.1.0` (now) → `#v1.0.0-spike` (§6; v0 types still in it, so the
 2. §6 spike with `v1.0.0-spike` on `dev`; Chang's matrix and gate (Chang 5.1–5.3).
 3. §7–§12 as their dependencies arrive, each deployed to `dev`.
 4. §13 production: Roman deploys the checked folder to `main`; rollback = Cloudflare Pages "Rollback to this deployment" on the previous production deployment, or deploying the previous folder again. The backend save format is `MythArmySave` version 1 (unchanged), so rolling back the site keeps the data readable.
+
+## Decisions from Review (2026-12-06)
+
+- Inherited code of `myth-army-mvp` sections 12–18 is reviewed in this change (task 0.2), its findings fixed along the way.
+- New players play a pool of 50 words (W5 "Word pool").
+- The unlock button shows no price; Chang's store window does (W8).
 
 ## Open Questions
 

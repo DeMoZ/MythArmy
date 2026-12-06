@@ -6,19 +6,34 @@ Defines Myth Army's own question panel: which of the player's words and sentence
 
 ## ADDED Requirements
 
-### Requirement: Questions only from played items
-A Select Word question SHALL ask a word the player has a progress log for and that is in the published content base. A Build Sentence question SHALL ask such a sentence with at least as many words as the tier places. Words and sentences the player never played SHALL NOT be asked.
+### Requirement: Word pool of at least 50 words
+A Select Word question SHALL ask a word of the player's word pool: the words of the published content base the player has a progress log for, filled up to 50 words with the first words of the vocabulary book the player has not played, in book order. The first answer on such a word SHALL create its progress log.
 
 #### Scenario: New player
 - **WHEN** a player with no word logs taps the Guard's Answer button
-- **THEN** no question opens and the row says to learn a few words in KruChaang first
+- **THEN** a question opens on one of the first 50 words of the vocabulary book
+
+#### Scenario: Chang learner
+- **WHEN** a player has 120 played words
+- **THEN** the pool is those 120 words and no unplayed word is asked
+
+#### Scenario: First answer creates the log
+- **WHEN** a new player answers an unplayed pool word
+- **THEN** that word has a progress log afterwards and Chang lists it as played
+
+### Requirement: Sentences only from played sentences
+A Build Sentence question SHALL ask a sentence of the content base that the player has a progress log for, with at least as many words as the tier places. Sentences the player never played SHALL NOT be asked.
+
+#### Scenario: New player's sentence rows
+- **WHEN** a player with no sentence logs has the Spear Thrower unlocked by level
+- **THEN** the Spear Thrower row says to learn sentences of 2 or more words
 
 #### Scenario: Short sentences only
 - **WHEN** the player's played sentences all have 3 words and the War Drummer row is unlocked by level
 - **THEN** the War Drummer row says to learn sentences of 4 or more words
 
 ### Requirement: Weakest item first
-The panel SHALL ask the played item with the lowest mark first, the one answered longest ago among equal marks, and SHALL NOT ask the same item twice in a row while another one can be asked.
+The panel SHALL ask the item with the lowest mark first (an unplayed pool word counts as mark 0 and never answered), the one answered longest ago among equal marks, and SHALL NOT ask the same item twice in a row while another one can be asked.
 
 #### Scenario: Two weak words
 - **WHEN** the player has words A (mark 1, answered yesterday), B (mark 1, answered last week) and C (mark 5)
@@ -36,7 +51,7 @@ A Select Word question SHALL show the prompt of its tier and offer the tier's nu
 - **THEN** only the sound is offered as the prompt and 6 translations are shown; a word without a sound file is never asked by this tier
 
 ### Requirement: Build Sentence question
-A Build Sentence question SHALL hide the tier's number of words of a played sentence, chosen by the shared hidden-words rule, and offer them mixed with the tier's number of extra words from the player's played words. The translation and transliteration SHALL follow the tier; a sound-only tier plays the sentence's word sounds in order and asks only sentences whose words all have a sound.
+A Build Sentence question SHALL hide the tier's number of words of a played sentence, chosen by the shared hidden-words rule, and offer them mixed with the tier's number of extra words from the player's word pool. The translation and transliteration SHALL follow the tier; a sound-only tier plays the sentence's word sounds in order and asks only sentences whose words all have a sound.
 
 #### Scenario: Tier 5
 - **WHEN** the Net Caster's question opens on a sentence of 5 words

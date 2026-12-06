@@ -16,7 +16,7 @@ Chang's change `web-minigames` (repo `DeMoZ/Chang`, design D1 and Part D) droppe
 - **Owner steps:** link the MythArmy Unity project to Chang's Unity Cloud project, add the two game origins and their `/google-auth/` redirect URIs to the Google OAuth client "KruChaang Web", approve the new Penpot screens, add the new localization rows to the `MythArmy` sheet, deploy to `main`.
 - **Docs:** `Docs/web.md` (site, build, deploy, headers, memory, hosted and standalone start), `Docs/architecture.md`, `Docs/README.md`.
 
-Out of scope: Chang's host side (Chang tasks 3.x, 9.x), the backend and its endpoints (KruChaangPlatform), the SDK itself (`games-sdk-v1`), payments and a standalone checkout, Android/iOS builds of the game, merging a standalone guest's progress into an existing account, teaching new words inside the game.
+Out of scope: Chang's host side (Chang tasks 3.x, 9.x), the backend and its endpoints (KruChaangPlatform), the SDK itself (`games-sdk-v1`), payments and a standalone checkout, Android/iOS builds of the game, merging a standalone guest's progress into an existing account, a teaching step (demonstration) for new words inside the game.
 
 ## Capabilities
 
@@ -36,10 +36,8 @@ Out of scope: Chang's host side (Chang tasks 3.x, 9.x), the backend and its endp
 - **Waits on other repos:** SDK tags `v1.0.0-spike` and `v1.0.0` (ChangGamesSdk), the dev backend `dev-api.kruchaang.win` and its writes, saves and entitlements (KruChaangPlatform, Chang tasks 1.3, 6.1, 9.1), the content base on R2 (Chang task 4.3), Chang's host for the spike matrix and gate (Chang tasks 3.4–3.8, 5.1–5.3).
 - **Archive order:** archive after `myth-army-mvp`, so its `myth-army` spec is in `openspec/specs/` for the modified requirements.
 
-## Open Questions for Roman
+## Decisions from Review (2026-12-06)
 
-1. **Review of the inherited code.** Sections 12–18 of `myth-army-mvp` (battle, run/meta, renderer, game layer, art, prefabs, checks) never got a full OpsX review, and the OpsX hook allows one full review per change. Should this change start with a review of that inherited code (task 0.2), or should the single review at the end of this change also cover the inherited files it rewrites (`RunController`, `MythArmyGame`, views), or should it be done in the `myth-army-mvp` session before that change is archived?
-2. **New standalone players have no words.** Questions come only from words and sentences the player has already played in Chang. A player who opens `mytharmy.kruchaang.win` with a new account can clear wave 1 but every Answer button says "Learn a few words in KruChaang first". Is that acceptable for this change, or should the game also ask about the first lesson's words (a teaching step the game does not have)?
-3. **Price on the unlock button.** Protocol 1 carries no product price, so the hosted button reads "Unlock forever" and Chang's store dialog shows the price. Keep it that way, or show a fixed price text from the game config?
-</content>
-</invoke>
+1. **Review of the inherited code** (`myth-army-mvp` sections 12–18): done in this change, along the way — task 0.2 runs the review at the start of apply, and each finding is fixed as a task in the section that touches that code (or in §0 when no section does), not as a blocker for §1.
+2. **New players without Chang progress play 50 words:** the Select Word pool is the player's played words, filled up to 50 with the first unplayed words of the vocabulary book (book order). An answer on such a word creates its progress log, so Chang sees it as played. Sentence tiers still need played sentences.
+3. **No price on the unlock button:** it reads "Unlock forever"; Chang's store window shows the price.

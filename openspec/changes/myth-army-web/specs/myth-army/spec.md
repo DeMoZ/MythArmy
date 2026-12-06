@@ -21,7 +21,7 @@ Each unit row SHALL ask questions of its own tier through the game's own questio
 - **THEN** every row shows the kind of question its Answer button asks
 
 ### Requirement: Tier availability
-The Guard row SHALL be available whenever the question panel can ask its preset from the player's played items. A row of tier N > 1 SHALL be available only when the unit of tier N−1 has at least the unlock level and the panel can ask the tier's preset. An unavailable row SHALL show why, and its button SHALL do nothing.
+The Guard row SHALL be available whenever the question panel can ask its preset from the player's word pool. A row of tier N > 1 SHALL be available only when the unit of tier N−1 has at least the unlock level and the panel can ask the tier's preset. An unavailable row SHALL show why, and its button SHALL do nothing.
 
 #### Scenario: Previous unit too weak
 - **WHEN** the Guard is level 2 and the unlock level is 3
