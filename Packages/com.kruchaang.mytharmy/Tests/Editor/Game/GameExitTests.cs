@@ -91,11 +91,41 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Exit_Twice_SendsOnce()
+        {
+            var exit = Exit();
+            exit.Request("player");
+            exit.Request("back");
+            Assert.AreEqual(new[] { "player" }, exits.ToArray());
+            save.IsFlushing = true;
+            var slow = Exit();
+            slow.Request("player");
+            slow.Request("back");
+            slow.Tick(2f);
+            slow.Request("player");
+            Assert.AreEqual(new[] { "player", "player" }, exits.ToArray());
+        }
+
+        [Test]
+        public void FlushThen_WaitsThenRuns()
+        {
+            save.IsFlushing = true;
+            var exit = Exit();
+            var ran = 0;
+            exit.FlushThen(() => ran++);
+            Assert.AreEqual(0, ran);
+            exit.Tick(0.5f);
+            save.IsFlushing = false;
+            exit.Tick(0.1f);
+            Assert.AreEqual(1, ran);
+        }
+
+        [Test]
         public void Back_FlushesAndExits()
         {
             var link = new FakeLink();
             var exit = Exit();
-            new GameHostEvents(link, save, _ => { }, exit.Request);
+            new GameHostEvents(link, save, () => { }, _ => { }, exit.Request);
             link.RaiseBack();
             Assert.AreEqual(1, save.FlushCount);
             Assert.AreEqual(new[] { "back" }, exits.ToArray());
@@ -108,7 +138,7 @@ namespace MythArmy.Game.Tests
             var services = new FakeGameServices();
             var controller = new RunController(services, config);
             var link = new FakeLink();
-            new GameHostEvents(link, services.FakeSave, paused => controller.Paused = paused, _ => { });
+            new GameHostEvents(link, services.FakeSave, controller.Store, paused => controller.Paused = paused, _ => { });
             controller.Tick(1f);
             var before = controller.World.Time;
             Assert.Greater(before, 0f);
@@ -121,13 +151,25 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Pause_StoresBeforeFlush()
+        {
+            var link = new FakeLink();
+            var calls = new List<string>();
+            var fakeSave = new FakeSaveStore();
+            new GameHostEvents(link, fakeSave, () => calls.Add($"store:{fakeSave.FlushCount}"), _ => calls.Add("pause"), _ => { });
+            link.RaisePaused();
+            Assert.AreEqual(new[] { "pause", "store:0" }, calls.ToArray());
+            Assert.AreEqual(1, fakeSave.FlushCount);
+        }
+
+        [Test]
         public void Resume_NoFastForward()
         {
             var config = ScriptableObject.CreateInstance<MythArmyConfig>();
             var services = new FakeGameServices();
             var controller = new RunController(services, config);
             var link = new FakeLink();
-            new GameHostEvents(link, services.FakeSave, paused => controller.Paused = paused, _ => { });
+            new GameHostEvents(link, services.FakeSave, controller.Store, paused => controller.Paused = paused, _ => { });
             link.RaisePaused();
             link.RaiseResumed();
             var before = controller.World.Time;

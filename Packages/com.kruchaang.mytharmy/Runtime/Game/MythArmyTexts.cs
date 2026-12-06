@@ -20,6 +20,7 @@ namespace MythArmy
         public const string LockedNeedsWords = "MythArmy.Locked.NeedsWords";
         public const string LockedNeedsSentences = "MythArmy.Locked.NeedsSentences";
         public const string LockedUnsupported = "MythArmy.Locked.Unsupported";
+        public const string LockedNoContent = "MythArmy.Locked.NoContent";
         public const string WaveCleared = "MythArmy.WaveCleared";
         public const string FellTitle = "MythArmy.Fell.Title";
         public const string FellRetry = "MythArmy.Fell.Retry";
@@ -120,6 +121,7 @@ namespace MythArmy
             { "MythArmy.Locked.NeedsWords", "Learn a few words first" },
             { "MythArmy.Locked.NeedsSentences", "Learn sentences of {0} or more words" },
             { "MythArmy.Locked.Unsupported", "Not available yet" },
+            { "MythArmy.Locked.NoContent", "Questions are not available, tap to retry" },
             { "MythArmy.Paywall.Cancelled", "Purchase cancelled" },
             { "MythArmy.Paywall.Failed", "Purchase failed, try again later" },
             { "MythArmy.Button.Cancel", "Cancel" },

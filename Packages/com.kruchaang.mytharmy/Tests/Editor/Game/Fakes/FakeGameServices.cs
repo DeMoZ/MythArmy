@@ -25,7 +25,8 @@ namespace MythArmy.Game.Tests
         public int ExitCount { get; private set; }
 
         public IPlayerInfo Player => FakePlayer;
-        public IQuestionService Questions => FakeQuestions;
+        public IQuestionService QuestionsOverride { get; set; }
+        public IQuestionService Questions => QuestionsOverride ?? FakeQuestions;
         public ISaveStore Save => FakeSave;
         public IEntitlementStore Entitlements => FakeEntitlements;
         public IGameTexts Texts => FakeTexts;

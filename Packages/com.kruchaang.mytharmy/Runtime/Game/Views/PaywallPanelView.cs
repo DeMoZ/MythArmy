@@ -41,13 +41,18 @@ namespace MythArmy
             keepButton.onClick.AddListener(() => onKeep());
         }
 
-        public void ShowResult(PurchaseOutcome result)
+        public static string MessageKey(PurchaseOutcome result)
         {
-            messageKey = result == PurchaseOutcome.Cancelled
+            return result == PurchaseOutcome.Cancelled
                 ? MythArmyTexts.PaywallCancelled
                 : result == PurchaseOutcome.Failed || result == PurchaseOutcome.NotAvailable
                     ? MythArmyTexts.PaywallFailed
                     : null;
+        }
+
+        public void ShowResult(PurchaseOutcome result)
+        {
+            messageKey = MessageKey(result);
             Refresh();
         }
 

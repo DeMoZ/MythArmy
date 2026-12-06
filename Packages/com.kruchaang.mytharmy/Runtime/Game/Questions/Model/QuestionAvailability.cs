@@ -5,7 +5,8 @@ namespace MythArmy
         Available,
         NeedsPlayedWords,
         NeedsPlayedSentences,
-        Unsupported
+        Unsupported,
+        NoContent
     }
 
     public struct QuestionAvailability

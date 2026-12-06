@@ -16,6 +16,7 @@ namespace MythArmy
         readonly System.Random random = new System.Random();
 
         QuestionSession session;
+        IProgressLog builderProgress;
         QuestionBuilder builder;
         IQuestionContent builderContent;
 
@@ -31,13 +32,21 @@ namespace MythArmy
             this.starterWords = starterWords;
             this.correctFeedbackSeconds = correctFeedbackSeconds;
             this.delay = delay;
+            source.Loaded += () => AvailabilityChanged?.Invoke();
         }
+
+        public event Action AvailabilityChanged;
 
         public QuestionAvailability GetAvailability(QuestionPreset preset)
         {
-            if (!PresetRules.Validate(preset) || !source.IsLoaded)
+            if (!PresetRules.Validate(preset))
             {
                 return new QuestionAvailability(QuestionAvailabilityState.Unsupported);
+            }
+
+            if (!source.IsLoaded)
+            {
+                return new QuestionAvailability(QuestionAvailabilityState.NoContent);
             }
 
             return Builder().GetAvailability(preset);
@@ -72,9 +81,10 @@ namespace MythArmy
 
         QuestionBuilder Builder()
         {
-            if (builder == null || builderContent != source.Content)
+            if (builder == null || builderContent != source.Content || builderProgress != source.Progress)
             {
                 builderContent = source.Content;
+                builderProgress = source.Progress;
                 builder = new QuestionBuilder(source.Content, source.Progress, starterWords, random);
             }
 

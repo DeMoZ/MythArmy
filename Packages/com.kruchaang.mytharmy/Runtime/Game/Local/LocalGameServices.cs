@@ -7,7 +7,7 @@ namespace MythArmy
     {
         public LocalGameServices(LocalizationTable table = null, string language = "English")
         {
-            Player = new LocalPlayerInfo();
+            Player = new LocalPlayerInfo { UiLanguage = language };
             Questions = new ScriptedQuestionService();
             Save = new LocalSave();
             Entitlements = new LocalEntitlements(Player);
@@ -34,6 +34,12 @@ namespace MythArmy
 
         public event Action ExitRequested;
         public event Action SignInRequested;
+
+        public void SetLanguage(string language)
+        {
+            Player.UiLanguage = language;
+            Texts.SetLanguage(language);
+        }
 
         public void Exit(string reason)
         {

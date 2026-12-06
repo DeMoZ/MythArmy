@@ -30,6 +30,7 @@ namespace MythArmy
 
         CancellationTokenSource cts;
         CancellationTokenSource soundCts;
+        CancellationTokenSource questionCts;
         BuiltQuestion question;
         BuiltQuestion next;
         bool isChecked;
@@ -100,6 +101,8 @@ namespace MythArmy
             panel.ChipClicked -= OnChipClicked;
             cts.Cancel();
             cts.Dispose();
+            questionCts?.Dispose();
+            questionCts = null;
             StopSound();
             panel.Hide();
             Closed?.Invoke();
@@ -113,6 +116,9 @@ namespace MythArmy
         void Present(BuiltQuestion built)
         {
             StopSound();
+            questionCts?.Cancel();
+            questionCts?.Dispose();
+            questionCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
             question = built;
             next = null;
             isChecked = false;
@@ -199,6 +205,11 @@ namespace MythArmy
             {
                 if (!display[displayIndex].IsPlaceholder)
                 {
+                    if (!display[displayIndex].Interactable)
+                    {
+                        return;
+                    }
+
                     mix.Add(display[displayIndex]);
                     display[displayIndex] = new Chip { Interactable = true };
                 }
@@ -270,7 +281,7 @@ namespace MythArmy
             next = Build(question.Key);
             if (isCorrect)
             {
-                ShowNextAfterCorrect(cts.Token);
+                ShowNextAfterCorrect(questionCts.Token);
             }
         }
 
@@ -285,7 +296,10 @@ namespace MythArmy
                 return;
             }
 
-            ShowNext();
+            if (!token.IsCancellationRequested)
+            {
+                ShowNext();
+            }
         }
 
         void OnContinue()

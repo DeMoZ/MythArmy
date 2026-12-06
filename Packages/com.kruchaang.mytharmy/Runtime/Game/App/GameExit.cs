@@ -8,8 +8,9 @@ namespace MythArmy
 
         readonly ISaveStore save;
         readonly Action<string> exit;
-        string reason;
+        Action pending;
         float waited;
+        bool exited;
 
         public GameExit(ISaveStore save, Action<string> exit)
         {
@@ -17,9 +18,26 @@ namespace MythArmy
             this.exit = exit;
         }
 
-        public bool Pending { get; private set; }
+        public bool Pending => pending != null;
 
         public void Request(string reason)
+        {
+            if (exited)
+            {
+                return;
+            }
+
+            FlushThen(() =>
+            {
+                if (!exited)
+                {
+                    exited = true;
+                    exit(reason);
+                }
+            });
+        }
+
+        public void FlushThen(Action then)
         {
             if (Pending)
             {
@@ -29,13 +47,12 @@ namespace MythArmy
             save.Flush();
             if (!save.IsFlushing)
             {
-                exit(reason);
+                then();
                 return;
             }
 
-            this.reason = reason;
+            pending = then;
             waited = 0f;
-            Pending = true;
         }
 
         public void Tick(float deltaTime)
@@ -48,8 +65,9 @@ namespace MythArmy
             waited += deltaTime;
             if (!save.IsFlushing || waited >= WaitSeconds)
             {
-                Pending = false;
-                exit(reason);
+                var then = pending;
+                pending = null;
+                then();
             }
         }
     }

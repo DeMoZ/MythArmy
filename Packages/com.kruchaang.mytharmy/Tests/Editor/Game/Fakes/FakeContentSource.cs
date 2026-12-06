@@ -7,6 +7,14 @@ namespace MythArmy.Game.Tests
         public int RetryCount { get; private set; }
         public IQuestionContent LoadOnRetry;
 
+        public event System.Action Loaded;
+
+        public void Load(IQuestionContent content)
+        {
+            Content = content;
+            Loaded?.Invoke();
+        }
+
         public bool IsLoaded => Content != null;
 
         public void Retry()
@@ -14,7 +22,7 @@ namespace MythArmy.Game.Tests
             RetryCount++;
             if (LoadOnRetry != null)
             {
-                Content = LoadOnRetry;
+                Load(LoadOnRetry);
             }
         }
     }

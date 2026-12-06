@@ -26,7 +26,7 @@ namespace MythArmy
             var question = new BuiltQuestion { Kind = QuestionKind.BuildSentence, Key = sentence.Key, Sentence = sentence };
             foreach (var part in sentence.Words)
             {
-                question.CompareKeys.Add(WordKey(part, words));
+                question.CompareKeys.Add(FormKey(part, words));
             }
 
             var hidden = new HashSet<int>(PresetRules.SelectHiddenIndices(
@@ -48,7 +48,7 @@ namespace MythArmy
             return question;
         }
 
-        string WordKey(SentenceWord part, Dictionary<string, QuestionWord> words)
+        public static string FormKey(SentenceWord part, Dictionary<string, QuestionWord> words)
         {
             if ((part.Modifiers & GenderModifier) == 0)
             {

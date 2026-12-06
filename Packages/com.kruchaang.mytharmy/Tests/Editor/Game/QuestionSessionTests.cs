@@ -132,6 +132,41 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Right_ContinueThenTimer_KeepsNextQuestionOpen()
+        {
+            var session = Open(Select4, true);
+            panel.Pick(panel.Options.FindIndex(option => option.Text == "t0"));
+            panel.Check();
+            panel.Continue();
+            Assert.AreEqual(2, panel.QuestionsShown);
+            pendingDelay.SetResult();
+            Assert.IsTrue(session.IsOpen);
+            Assert.AreEqual(0, closed);
+            Assert.AreEqual(2, panel.QuestionsShown);
+        }
+
+        [Test]
+        public void FixedWord_ClickIgnored()
+        {
+            content.AddSentence("s", 0, 1, 2);
+            progress.Set(false, TestContent.Entry(TestContent.Key(1), 1));
+            progress.Set(false, TestContent.Entry(TestContent.Key(2), 1));
+            progress.Set(false, TestContent.Entry(TestContent.Key(3), 1));
+            progress.Set(true, TestContent.Entry("s", 0));
+            Open(Sentence, true);
+            var fixedIndex = panel.Display.FindIndex(chip => !chip.IsPlaceholder);
+            Assert.GreaterOrEqual(fixedIndex, 0);
+            var mixBefore = panel.Mix.Count;
+            panel.Chip(fixedIndex, -1);
+            Assert.AreEqual(mixBefore, panel.Mix.Count);
+            Assert.IsFalse(panel.Display[fixedIndex].IsPlaceholder);
+            panel.Chip(-1, panel.Mix.FindIndex(chip => chip.Text == "th0"));
+            var placed = panel.Display.FindIndex(chip => chip.Text == "th0");
+            panel.Chip(placed, -1);
+            Assert.IsTrue(panel.Display[placed].IsPlaceholder);
+        }
+
+        [Test]
         public void Close_RaisesClosedOnce()
         {
             var session = Open(Select4);

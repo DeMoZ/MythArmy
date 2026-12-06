@@ -319,6 +319,92 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void NoContent_AnswerTapRetriesAndRowsRefresh()
+        {
+            var content = new TestContent();
+            content.AddWords(5);
+            var progress = new ProgressLog();
+            progress.Set(false, TestContent.Entry(TestContent.Key(0), 0));
+            var source = new FakeContentSource { Progress = progress, LoadOnRetry = content };
+            host.QuestionsOverride = new QuestionService(new FakeQuestionPanel(), source, host.FakePlayer, host.FakeTexts, host.FakeAudio, 50, 1f);
+            Start(Levels(3));
+            var row = controller.GetRow(0);
+            Assert.AreEqual(RowStatus.Locked, row.Status);
+            Assert.AreEqual(LockReason.NoContent, row.Reason);
+            controller.OpenQuestion(0);
+            Assert.AreEqual(1, source.RetryCount);
+            Assert.AreEqual(RowStatus.Available, controller.GetRow(0).Status);
+            Assert.AreEqual(0, controller.OpenTier);
+        }
+
+        [Test]
+        public void NoContent_LoadedEventRefreshesRows()
+        {
+            var source = new FakeContentSource { Progress = new ProgressLog() };
+            host.QuestionsOverride = new QuestionService(new FakeQuestionPanel(), source, host.FakePlayer, host.FakeTexts, host.FakeAudio, 50, 1f);
+            Start(Levels(3));
+            var changes = 0;
+            controller.Changed += () => changes++;
+            Assert.AreEqual(LockReason.NoContent, controller.GetRow(0).Reason);
+            var content = new TestContent();
+            content.AddWords(5);
+            source.Load(content);
+            Assert.GreaterOrEqual(changes, 1);
+            Assert.AreEqual(RowStatus.Available, controller.GetRow(0).Status);
+        }
+
+        [Test]
+        public void NoContent_StillFailing_KeepsTheRowRetryable()
+        {
+            var source = new FakeContentSource { Progress = new ProgressLog() };
+            host.QuestionsOverride = new QuestionService(new FakeQuestionPanel(), source, host.FakePlayer, host.FakeTexts, host.FakeAudio, 50, 1f);
+            Start(Levels(3));
+            controller.OpenQuestion(0);
+            controller.OpenQuestion(0);
+            Assert.AreEqual(2, source.RetryCount);
+            Assert.AreEqual(LockReason.NoContent, controller.GetRow(0).Reason);
+            Assert.AreEqual(-1, controller.OpenTier);
+        }
+
+        [Test]
+        public void GuestUnlock_WaitsForFlushThenRequestsSignIn()
+        {
+            Start(Levels(50, 50));
+            host.FakePlayer.IsGuest = true;
+            var exit = new GameExit(host.FakeSave, _ => { });
+            controller.FlushThen = exit.FlushThen;
+            var signIns = 0;
+            host.SignInRequested += () => signIns++;
+            host.FakeSave.IsFlushing = true;
+            controller.RequestUnlock();
+            Assert.AreEqual(0, signIns);
+            exit.Tick(0.5f);
+            Assert.AreEqual(0, signIns);
+            host.FakeSave.IsFlushing = false;
+            exit.Tick(0.1f);
+            Assert.AreEqual(1, signIns);
+            exit.Tick(5f);
+            Assert.AreEqual(1, signIns);
+        }
+
+        [Test]
+        public void GuestUnlock_SlowFlush_RequestsSignInAfterTimeout()
+        {
+            Start(Levels(50, 50));
+            host.FakePlayer.IsGuest = true;
+            var exit = new GameExit(host.FakeSave, _ => { });
+            controller.FlushThen = exit.FlushThen;
+            var signIns = 0;
+            host.SignInRequested += () => signIns++;
+            host.FakeSave.IsFlushing = true;
+            controller.RequestUnlock();
+            exit.Tick(1.4f);
+            Assert.AreEqual(0, signIns);
+            exit.Tick(0.2f);
+            Assert.AreEqual(1, signIns);
+        }
+
+        [Test]
         public void StartOverAddsThePointsFlushesAndResetsTheRun()
         {
             Start(Levels(40, 1), 12, 10);

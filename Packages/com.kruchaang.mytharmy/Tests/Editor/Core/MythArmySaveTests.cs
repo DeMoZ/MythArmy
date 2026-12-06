@@ -5,6 +5,30 @@ namespace MythArmy.Tests
     public class MythArmySaveTests
     {
         [Test]
+        public void FromJson_WaveZero_IsRejectedOrClamped()
+        {
+            var save = new MythArmySave();
+            save.Run.Wave = 0;
+            Assert.GreaterOrEqual(MythArmySave.FromJson(save.ToJson()).Run.Wave, 1);
+            save.Run.Wave = -3;
+            Assert.GreaterOrEqual(MythArmySave.FromJson(save.ToJson()).Run.Wave, 1);
+        }
+
+        [Test]
+        public void FromJson_NegativeValues_AreRejected()
+        {
+            var save = new MythArmySave();
+            save.Meta.Points = -5;
+            Assert.IsFalse(MythArmySave.TryParse(save.ToJson(), out _));
+            save = new MythArmySave();
+            save.Run.UnitLevels[2] = -1;
+            Assert.IsFalse(MythArmySave.TryParse(save.ToJson(), out _));
+            save = new MythArmySave();
+            save.Meta.Ranks[2] = -1;
+            Assert.IsFalse(MythArmySave.TryParse(save.ToJson(), out _));
+        }
+
+        [Test]
         public void RoundTripKeepsEveryField()
         {
             var save = new MythArmySave();

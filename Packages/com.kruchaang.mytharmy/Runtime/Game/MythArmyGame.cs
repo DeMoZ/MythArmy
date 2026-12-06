@@ -21,6 +21,7 @@ namespace MythArmy
         PackedAtlas atlas;
         BattleRenderer battleRenderer;
         GameExit gameExit;
+        Canvas canvas;
         int fieldWidth;
         int fieldHeight;
 
@@ -102,6 +103,8 @@ namespace MythArmy
             controller.CampRequested += OpenCamp;
             services.Texts.Changed += OnLanguageChanged;
             gameExit = new GameExit(services.Save, services.Exit);
+            controller.FlushThen = gameExit.FlushThen;
+            canvas = runScreen.GetComponentInParent<Canvas>();
             RefreshHosted();
             ResizeField();
         }
@@ -120,6 +123,14 @@ namespace MythArmy
             {
                 controller.Store();
                 gameExit.Request(reason);
+            }
+        }
+
+        public void Store()
+        {
+            if (controller != null)
+            {
+                controller.Store();
             }
         }
 
@@ -199,7 +210,6 @@ namespace MythArmy
         void ResizeField()
         {
             var rect = runScreen.FieldRect.rect;
-            var canvas = runScreen.GetComponentInParent<Canvas>();
             var scale = canvas != null ? canvas.scaleFactor : 1f;
             var width = Mathf.Max(1, Mathf.RoundToInt(rect.width * scale));
             var height = Mathf.Max(1, Mathf.RoundToInt(rect.height * scale));
@@ -288,9 +298,18 @@ namespace MythArmy
 
         void OnPurchaseFinished(PurchaseOutcome result)
         {
-            if (result != PurchaseOutcome.Success && paywallPanel.IsShown)
+            if (result == PurchaseOutcome.Success)
+            {
+                return;
+            }
+
+            if (paywallPanel.IsShown)
             {
                 paywallPanel.ShowResult(result);
+            }
+            else if (fellPanel.IsShown && PaywallPanelView.MessageKey(result) != null)
+            {
+                toast.Show(ui.Text(PaywallPanelView.MessageKey(result)));
             }
         }
 

@@ -27,14 +27,21 @@ namespace MythArmy
             logHeap = AppFlow.IsDev(url);
             AddDefaultFallback();
             var table = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
-            services = new LocalGameServices(table, LanguageMap.ColumnName(Application.systemLanguage));
-            services.FillCaps = url.Contains("fillcaps");
+            services = CreateServices(url, table, LanguageMap.ColumnName(Application.systemLanguage));
             instance = Instantiate(entryPrefab);
             game = instance.GetComponent<MythArmyGame>();
             game.FillCaps = services.FillCaps;
             game.Launch(services, gameRoot);
             link = new FragmentHostLink(url, Time.realtimeSinceStartup);
-            hostEvents = new GameHostEvents(link, services.Save, OnPaused, game.RequestExit);
+            hostEvents = new GameHostEvents(link, services.Save, game.Store, OnPaused, game.RequestExit);
+        }
+
+        public static LocalGameServices CreateServices(string url, LocalizationTable table, string language)
+        {
+            var created = new LocalGameServices(table, language);
+            created.Entitlements.CanPurchase = false;
+            created.FillCaps = AppFlow.IsDev(url) && url.Contains("fillcaps");
+            return created;
         }
 
         void Update()

@@ -6,12 +6,13 @@ namespace MythArmy
     public class LocalSave : ISaveStore
     {
         public const string Key = "MythArmy.LocalSave";
+        public const string UnreadableKey = "MythArmy.LocalSave.Unreadable";
 
         string json;
 
         public LocalSave()
         {
-            json = PlayerPrefs.GetString(Key, string.Empty);
+            json = Read();
         }
 
         public int FlushCount { get; private set; }
@@ -41,8 +42,20 @@ namespace MythArmy
 
         public void Reload()
         {
-            json = PlayerPrefs.GetString(Key, string.Empty);
+            json = Read();
             Reloaded?.Invoke(Load());
+        }
+
+        static string Read()
+        {
+            var stored = PlayerPrefs.GetString(Key, string.Empty);
+            if (stored.Length > 0 && !MythArmySave.TryParse(stored, out _))
+            {
+                PlayerPrefs.SetString(UnreadableKey, stored);
+                PlayerPrefs.Save();
+            }
+
+            return stored;
         }
 
         public void Clear()

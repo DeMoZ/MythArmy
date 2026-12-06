@@ -86,9 +86,10 @@ namespace MythArmy
             progressRoot.SetActive(row.Status == RowStatus.Available);
             rateText.gameObject.SetActive(level > 0);
             damageText.gameObject.SetActive(level > 0);
-            answerButton.gameObject.SetActive(available);
+            var tappable = available || row.Reason == LockReason.NoContent;
+            answerButton.gameObject.SetActive(tappable);
             answerLabel.text = ui.Text(MythArmyTexts.ButtonAnswer);
-            answerLabel.gameObject.SetActive(available);
+            answerLabel.gameObject.SetActive(tappable);
             lockedBadge.SetActive(row.Status == RowStatus.Locked);
             rankChip.SetActive(rank > 0);
             lockIcon.SetActive(row.Status == RowStatus.Capped);
@@ -112,6 +113,8 @@ namespace MythArmy
                     return ui.Text(MythArmyTexts.LockedNeedsSentences, row.MinWords);
                 case LockReason.Unsupported:
                     return ui.Text(MythArmyTexts.LockedUnsupported);
+                case LockReason.NoContent:
+                    return ui.Text(MythArmyTexts.LockedNoContent);
                 default:
                     return row.Status == RowStatus.Capped ? ui.Text(MythArmyTexts.LockedCap) : string.Empty;
             }

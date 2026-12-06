@@ -23,7 +23,8 @@ namespace MythArmy
         PreviousLevel,
         NeedsPlayedWords,
         NeedsPlayedSentences,
-        Unsupported
+        Unsupported,
+        NoContent
     }
 
     public struct RowState
@@ -64,6 +65,7 @@ namespace MythArmy
         int bannerWave;
         bool disposed;
 
+        public Action<Action> FlushThen;
         public bool Paused { get; set; }
         public BattleWorld World { get; private set; }
         public RunPhase Phase { get; private set; }
@@ -104,11 +106,17 @@ namespace MythArmy
         public RunController(IGameServices services, MythArmyConfig config)
         {
             this.services = services;
+            FlushThen = then =>
+            {
+                services.Save.Flush();
+                then();
+            };
             this.config = config;
             save = services.Save.Load();
             unlocked = services.Entitlements.Has(ProductId);
             services.Entitlements.Changed += OnEntitlementChanged;
             services.Save.Reloaded += OnSaveReloaded;
+            services.Questions.AvailabilityChanged += OnAvailabilityChanged;
             StartWave(save.Run.Wave);
         }
 
@@ -175,7 +183,9 @@ namespace MythArmy
                     ? LockReason.NeedsPlayedWords
                     : availability.State == QuestionAvailabilityState.NeedsPlayedSentences
                         ? LockReason.NeedsPlayedSentences
-                        : LockReason.Unsupported;
+                        : availability.State == QuestionAvailabilityState.NoContent
+                            ? LockReason.NoContent
+                            : LockReason.Unsupported;
                 return row;
             }
 
@@ -206,7 +216,7 @@ namespace MythArmy
                 return;
             }
 
-            if (row.Status != RowStatus.Available)
+            if (row.Status != RowStatus.Available && row.Reason != LockReason.NoContent)
             {
                 return;
             }
@@ -214,6 +224,11 @@ namespace MythArmy
             var opened = services.Questions.Open(config.Presets[tier], armyArea);
             if (opened == null)
             {
+                if (row.Reason == LockReason.NoContent)
+                {
+                    Changed?.Invoke();
+                }
+
                 return;
             }
 
@@ -235,8 +250,7 @@ namespace MythArmy
             if (info.Mode == UnlockMode.SignIn)
             {
                 Store();
-                services.Save.Flush();
-                services.RequestSignIn();
+                FlushThen(services.RequestSignIn);
                 return;
             }
 
@@ -297,6 +311,7 @@ namespace MythArmy
             disposed = true;
             services.Entitlements.Changed -= OnEntitlementChanged;
             services.Save.Reloaded -= OnSaveReloaded;
+            services.Questions.AvailabilityChanged -= OnAvailabilityChanged;
             CloseSession();
         }
 
@@ -426,6 +441,14 @@ namespace MythArmy
 
             PurchaseFinished?.Invoke(result);
             Changed?.Invoke();
+        }
+
+        void OnAvailabilityChanged()
+        {
+            if (!disposed)
+            {
+                Changed?.Invoke();
+            }
         }
 
         void OnSaveReloaded(MythArmySave loaded)

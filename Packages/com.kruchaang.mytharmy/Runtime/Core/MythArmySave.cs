@@ -24,19 +24,31 @@ namespace MythArmy
 
         public static MythArmySave FromJson(string json)
         {
+            return TryParse(json, out var save) ? save : new MythArmySave();
+        }
+
+        public static bool TryParse(string json, out MythArmySave save)
+        {
+            save = null;
             if (string.IsNullOrWhiteSpace(json))
             {
-                return new MythArmySave();
+                return false;
             }
 
             try
             {
-                var save = JsonUtility.FromJson<MythArmySave>(json);
-                return IsValid(save) ? save : new MythArmySave();
+                var parsed = JsonUtility.FromJson<MythArmySave>(json);
+                if (!IsValid(parsed))
+                {
+                    return false;
+                }
+
+                save = parsed;
+                return true;
             }
             catch (ArgumentException)
             {
-                return new MythArmySave();
+                return false;
             }
         }
 
@@ -50,7 +62,11 @@ namespace MythArmy
                 && save.Run.UnitLevels.Length == RunState.Tiers
                 && save.Meta.Ranks != null
                 && save.Meta.Ranks.Length == RunState.Tiers
-                && save.Meta.Achievements != null;
+                && save.Meta.Achievements != null
+                && save.Run.Wave >= 1
+                && save.Meta.Points >= 0
+                && System.Array.TrueForAll(save.Run.UnitLevels, level => level >= 0)
+                && System.Array.TrueForAll(save.Meta.Ranks, rank => rank >= 0);
         }
     }
 }

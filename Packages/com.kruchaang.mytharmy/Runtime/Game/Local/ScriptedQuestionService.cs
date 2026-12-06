@@ -7,6 +7,10 @@ namespace MythArmy
     {
         readonly Dictionary<QuestionPreset, QuestionAvailability> availability = new Dictionary<QuestionPreset, QuestionAvailability>();
 
+#pragma warning disable CS0067
+        public event System.Action AvailabilityChanged;
+#pragma warning restore CS0067
+
         public ScriptedQuestionSession LastSession { get; private set; }
 
         public void SetAvailability(QuestionPreset preset, QuestionAvailability value)

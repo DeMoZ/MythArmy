@@ -32,7 +32,7 @@ namespace MythArmy
                 {
                     pool.Add(word);
                 }
-                else if (missing > 0)
+                else if (missing > 0 && word.Section != null)
                 {
                     pool.Add(word);
                     missing--;
@@ -115,7 +115,8 @@ namespace MythArmy
                 progress.Sentences.ContainsKey(sentence.Key)
                 && sentence.Words.Count >= preset.WordsToPlace
                 && sentence.Words.All(part => byKey.ContainsKey(part.WordKey))
-                && (preset.Prompt != PromptMode.SoundOnly || sentence.Words.All(part => byKey[part.WordKey].SoundPath != null)))
+                && (preset.Prompt != PromptMode.SoundOnly
+                    || sentence.Words.All(part => byKey[SentenceQuestionPreparer.FormKey(part, byKey)].SoundPath != null)))
                 .ToList();
         }
 
@@ -123,6 +124,7 @@ namespace MythArmy
         {
             var result = new List<QuestionWord>();
             var used = new HashSet<string> { word.Translation(uiLanguage) };
+            var spellings = new HashSet<string> { word.LearnWord };
             var others = content.Words.Where(other => other.Key != word.Key).ToList();
             var sameSection = others.Where(other => other.Section == word.Section).ToList();
             var rest = others.Where(other => other.Section != word.Section).ToList();
@@ -135,8 +137,9 @@ namespace MythArmy
                     break;
                 }
 
-                if (used.Add(other.Translation(uiLanguage)))
+                if (!spellings.Contains(other.LearnWord) && used.Add(other.Translation(uiLanguage)))
                 {
+                    spellings.Add(other.LearnWord);
                     result.Add(other);
                 }
             }

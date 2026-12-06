@@ -187,6 +187,60 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Distractors_NoDuplicateThaiSpelling()
+        {
+            content.AddWord(0);
+            content.AddWord(1);
+            content.AddWord(2);
+            content.AddWord(3);
+            content.AddWord(4);
+            content.AddWord(5);
+            content.WordList[1].LearnWord = content.WordList[0].LearnWord;
+            Played(0, 0);
+            var translation = new QuestionPreset { Kind = QuestionKind.SelectWord, Prompt = PromptMode.Translation, Options = 4 };
+            for (var seed = 0; seed < 10; seed++)
+            {
+                Assert.IsTrue(Builder(0, seed).TryBuild(translation, null, "English", out var question));
+                Assert.AreEqual(TestContent.Key(0), question.Key);
+                var spellings = question.Options.Select(word => word.LearnWord).ToList();
+                Assert.AreEqual(spellings.Count, spellings.Distinct().Count());
+                Assert.IsFalse(question.Options.Any(word => word.Key == TestContent.Key(1)));
+            }
+        }
+
+        [Test]
+        public void Fill_OnlyFromBookWords()
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                content.AddWord(i, i < 5 ? "S" : null);
+            }
+
+            var pool = Builder().WordPool();
+            Assert.AreEqual(Enumerable.Range(0, 5).Select(TestContent.Key).ToArray(), pool.Select(word => word.Key).ToArray());
+            Played(7, 1);
+            Assert.IsTrue(Builder().WordPool().Any(word => word.Key == TestContent.Key(7)));
+        }
+
+        [Test]
+        public void SentenceSoundOnly_ChecksFemaleFormSound()
+        {
+            content.AddWord(0, sound: true);
+            var male = content.AddWord(1, sound: true);
+            male.Key = "x/_Polite male_";
+            var female = content.AddWord(2);
+            female.Key = "x/_Polite female_";
+            var sentence = new QuestionSentence { Key = "g" };
+            sentence.Words.Add(new SentenceWord { WordKey = TestContent.Key(0), DisplayIndex = 0 });
+            sentence.Words.Add(new SentenceWord { WordKey = male.Key, DisplayIndex = 4, Modifiers = 4 });
+            content.SentenceList.Add(sentence);
+            progress.Set(true, TestContent.Entry("g", 1));
+            Assert.AreEqual(0, Builder().SentenceCandidates(SentenceSound).Count);
+            female.SoundPath = "snd/f.mp3";
+            Assert.AreEqual(1, Builder().SentenceCandidates(SentenceSound).Count);
+        }
+
+        [Test]
         public void SoundOnly_SkipsWordsWithoutSound()
         {
             content.AddWord(0);

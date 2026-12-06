@@ -122,7 +122,7 @@ namespace MythArmy.Dev
         public void CycleLanguage()
         {
             languageIndex = (languageIndex + 1) % Languages.Length;
-            services.Texts.SetLanguage(Languages[languageIndex]);
+            services.SetLanguage(Languages[languageIndex]);
         }
 
         public void CycleAvailability(int tier)
