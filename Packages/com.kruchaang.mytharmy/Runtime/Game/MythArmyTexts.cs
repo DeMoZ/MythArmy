@@ -44,6 +44,16 @@ namespace MythArmy
         public const string Achievements = "MythArmy.Achievements";
         public const string AchievementToast = "MythArmy.Achievement.Toast";
         public const string AchievementDone = "MythArmy.Achievement.Done";
+        public const string QuestionLoading = "MythArmy.Question.Loading";
+        public const string QuestionCheck = "MythArmy.Question.Check";
+        public const string QuestionContinue = "MythArmy.Question.Continue";
+        public const string QuestionRight = "MythArmy.Question.Right";
+        public const string QuestionWrong = "MythArmy.Question.Wrong";
+        public const string KindTranslateWord = "MythArmy.Question.Kind.TranslateWord";
+        public const string KindFindThai = "MythArmy.Question.Kind.FindThai";
+        public const string KindListenChoose = "MythArmy.Question.Kind.ListenChoose";
+        public const string KindPlaceWords = "MythArmy.Question.Kind.PlaceWords";
+        public const string KindListenPlace = "MythArmy.Question.Kind.ListenPlace";
 
         static readonly Dictionary<string, string> Fallbacks = new Dictionary<string, string>
         {
@@ -114,7 +124,17 @@ namespace MythArmy
             { "MythArmy.Paywall.Failed", "Purchase failed, try again later" },
             { "MythArmy.Button.Cancel", "Cancel" },
             { "MythArmy.Button.Back", "Back" },
-            { "MythArmy.Achievement.Done", "Done" }
+            { "MythArmy.Achievement.Done", "Done" },
+            { "MythArmy.Question.Loading", "Loading..." },
+            { "MythArmy.Question.Check", "Check" },
+            { "MythArmy.Question.Continue", "Continue" },
+            { "MythArmy.Question.Right", "Correct!" },
+            { "MythArmy.Question.Wrong", "Wrong" },
+            { "MythArmy.Question.Kind.TranslateWord", "Translate the word" },
+            { "MythArmy.Question.Kind.FindThai", "Find the Thai word" },
+            { "MythArmy.Question.Kind.ListenChoose", "Listen and choose" },
+            { "MythArmy.Question.Kind.PlaceWords", "Place {0} words" },
+            { "MythArmy.Question.Kind.ListenPlace", "Listen and place the words" }
         };
 
         public static string TaskKey(int tier)
