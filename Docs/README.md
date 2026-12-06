@@ -7,7 +7,7 @@ Myth Army is a survivor-style tower-defence minigame for the KruChaang (Chang) l
 - `Packages/com.kruchaang.mytharmy/` the game: `Runtime/Core`, `Runtime/Game`, `Editor`, `Tests/Editor`, later `Content` and `Runtime/Shaders`.
 - `Assets/Dev/` `DevScene` and `DevBootstrap` for standalone play (added with the game), `Assets/Benchmarks/` the stress scene.
 - `Tools/Balance/` the balance script, see its README.
-- `Docs/` this page, `architecture.md`, `balance.md` (formulas, defaults, per-wave and run figures), `art-style.md`.
+- `Docs/` this page, `architecture.md`, `web.md` (the WebGL site), `balance.md` (formulas, defaults, per-wave and run figures), `art-style.md`.
 - `openspec/` the change `myth-army-mvp` (proposal, design, specs, tasks).
 
 Unity 6000.3.12f1, Built-in render pipeline, portrait; the uGUI CanvasScaler uses the 1080x2160 portrait reference (set in the run screen prefab, tasks 15.3/17.2). The project depends on the SDK `com.kruchaang.games.sdk` (git tag `v0.1.0` of `DeMoZ/ChangGamesSdk`, used for its localization table), uGUI, Addressables and the Test Framework.
@@ -18,8 +18,8 @@ Open the project in Unity 6000.3.12f1, open `Assets/Dev/DevScene.unity` and pres
 
 ## How Chang uses it
 
-Chang opens the Myth Army web site (a WebGL build) in its game window and talks to it over the host protocol; the game is no longer loaded as a package. The game's own services, texts and theme are described in `architecture.md` under Services. The web build is described in `Docs/web.md` (added with the site).
+Chang opens the Myth Army web site (a WebGL build) in its game window and talks to it over the host protocol; the game is no longer loaded as a package. The game's own services, texts and theme are described in `architecture.md` under Services. The web site, its build, headers, deploy and memory sizes are described in `web.md` in this folder.
 
-## Tags and versions
+## Versions
 
-The package version in `package.json` and the git tag move together (`v0.1.0`, `v0.1.1`, ...). The package's SDK dependency is pinned to an exact SDK version; raising it is a package change and a new tag. Chang pins the tag it consumes, so a tag is immutable once Chang uses it.
+The package version in `package.json` follows the game's releases. Chang does not consume the package: it opens the deployed web site, so a release is a deploy of the checked build folder (`web.md`).
