@@ -5,7 +5,7 @@
 | Assembly | Folder | References | Content |
 |---|---|---|---|
 | `MythArmy.Core` | `Runtime/Core` | none (plain C#) | battle world, systems, stats, horde, map, run and meta rules, achievements, save model |
-| `MythArmy.Game` | `Runtime/Game` | Core, `KruChaang.Games.Sdk` (its localization table), uGUI, TextMeshPro | `MythArmyGame`, `RunController`, the service seams, local services, views, renderer, paywall, camp |
+| `MythArmy.Game` | `Runtime/Game` | Core, `KruChaang.Games.Sdk` (its localization table), Newtonsoft JSON, uGUI, TextMeshPro | `MythArmyGame`, `RunController`, the service seams, local services, views, renderer, paywall, camp |
 | `MythArmy.Editor` | `Editor` | Core, Game, SDK | atlas packing, config validation, localization sheet download |
 | `MythArmy.Core.Tests` | `Tests/Editor/Core` | Core, Game (defaults), SDK, NUnit | rules and systems |
 | `MythArmy.Game.Tests` | `Tests/Editor/Game` | Core, Game, SDK, NUnit | run controller against `FakeGameServices` |
@@ -30,7 +30,7 @@ Why not Unity Entities: no Web support for Entities Graphics, it needs a scripta
 
 ## Services
 
-The game owns the seams it needs, in `Runtime/Game/Services/`, and `MythArmyGame.Launch(IGameServices, RectTransform)` receives them. `IGameServices` groups `IPlayerInfo` (guest flag, UI and learn language), `IQuestionService` / `IQuestionSession` (availability per preset, the question panel and its answers), `ISaveStore` (load, `MarkChanged`, `Flush`, `Reloaded`), `IEntitlementStore` (`UnlockOffer`, purchases with a `PurchaseOutcome`), `IGameTexts`, `IGameAudio`, plus `IsHosted`, `Exit()` and `RequestSignIn()`. The question value types (`QuestionPreset`, `QuestionKind`, `PromptMode`, `QuestionAvailability`, `AnswerResult`) live in `Runtime/Game/Questions/Model/`. Colors and fonts come from the `GameTheme` asset `Content/MythArmyTheme.asset`; the Thai fonts are in `Content/Fonts/`.
+The game owns the seams it needs, in `Runtime/Game/Services/`, and `MythArmyGame.Launch(IGameServices, RectTransform)` receives them. `IGameServices` groups `IPlayerInfo` (guest flag, UI and learn language), `IQuestionService` / `IQuestionSession` (availability per preset, the question panel and its answers), `ISaveStore` (load, `MarkChanged`, `Flush`, `Reloaded`), `IEntitlementStore` (`UnlockOffer`, purchases with a `PurchaseOutcome`), `IGameTexts`, `IGameAudio`, plus `IsHosted`, `Exit(string reason)` and `RequestSignIn()`. The question value types (`QuestionPreset`, `QuestionKind`, `PromptMode`, `QuestionAvailability`, `AnswerResult`) live in `Runtime/Game/Questions/Model/`. Colors and fonts come from the `GameTheme` asset `Content/MythArmyTheme.asset`; the Thai fonts are in `Content/Fonts/`.
 
 `LocalGameServices` (`Runtime/Game/Local/`) is the local implementation used by `DevScene`, the dev checks and standalone play: `LocalSave` over `PlayerPrefs` (key `MythArmy.LocalSave`), `LocalEntitlements` (grant, revoke, can-purchase, guest, a scripted outcome), `LocalTexts` over the shipped CSV, `LocalAudio` and `ScriptedQuestionService`, which opens a stand-in panel with Right, Wrong and Close buttons. The web implementations over the SDK will live in `Runtime/Game/Web/` and are the only code there that uses SDK v1 types. `RunController` and the views never see the SDK.
 

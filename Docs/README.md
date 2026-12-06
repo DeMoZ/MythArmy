@@ -8,9 +8,9 @@ Myth Army is a survivor-style tower-defence minigame for the KruChaang (Chang) l
 - `Assets/Dev/` `DevScene` and `DevBootstrap` for standalone play (added with the game), `Assets/Benchmarks/` the stress scene.
 - `Tools/Balance/` the balance script, see its README.
 - `Docs/` this page, `architecture.md`, `web.md` (the WebGL site), `balance.md` (formulas, defaults, per-wave and run figures), `art-style.md`.
-- `openspec/` the change `myth-army-mvp` (proposal, design, specs, tasks).
+- `openspec/` the changes `myth-army-mvp` and `myth-army-web` (proposal, design, specs, tasks).
 
-Unity 6000.3.12f1, Built-in render pipeline, portrait; the uGUI CanvasScaler uses the 1080x2160 portrait reference (set in the run screen prefab, tasks 15.3/17.2). The project depends on the SDK `com.kruchaang.games.sdk` (git tag `v0.1.0` of `DeMoZ/ChangGamesSdk`, used for its localization table), uGUI, Addressables and the Test Framework.
+Unity 6000.3.12f1, Built-in render pipeline, portrait; the uGUI CanvasScaler uses the 1080x2160 portrait reference (set in the run screen prefab, tasks 15.3/17.2). The project depends on the SDK `com.kruchaang.games.sdk` (git tag `v0.1.0` of `DeMoZ/ChangGamesSdk`, used for its localization table), uGUI, Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`), Addressables and the Test Framework.
 
 ## Run standalone
 
