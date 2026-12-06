@@ -12,6 +12,7 @@ namespace MythArmy
         public MetaSettings Meta = DefaultMeta();
         public MapSettings[] Maps = DefaultMaps();
         public QuestionPreset[] Presets = DefaultPresets();
+        public int StarterWords = 50;
 
         public static BattleSettings DefaultBattle()
         {

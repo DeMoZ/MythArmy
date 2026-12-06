@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e8cca7c2a8134bfd9c7df109ce94399, type: 3}
+  m_Name: SampleContent
+  m_EditorClassIdentifier: MythArmy.Game::MythArmy.SampleContent
+  Base: {fileID: 4900000, guid: 202b0fd5c6a5143b29669e1413b9cd3d, type: 3}
+  Progress: {fileID: 4900000, guid: 81d5be3112c144f57a0ed0463966f312, type: 3}
+  MediaPaths:
+  - SoundWords/Thai/Female/Fruits/Banana.mp3
+  - SoundWords/Thai/Female/Fruits/Fruit.mp3
+  - SoundWords/Thai/Female/Fruits/Ripe.mp3
+  - SoundWords/Thai/Female/Gender/_Polite female_.mp3
+  - SoundWords/Thai/Female/Gender/_Polite male_.mp3
+  - SoundWords/Thai/Female/Mix/Buy.mp3
+  - SoundWords/Thai/Female/Mix/Eat.mp3
+  - SoundWords/Thai/Female/Mix/Have_There is.mp3
+  - SoundWords/Thai/Female/Mix/Question particle.mp3
+  - SoundWords/Thai/Female/Mix/Very.mp3
+  - SoundWords/Thai/Female/Mix/Want.mp3
+  Clips:
+  - {fileID: 8300000, guid: 762b13853349d49149dc021c89eb4ea9, type: 3}
+  - {fileID: 8300000, guid: 0bde963847e4742b1a096260e6f36cb9, type: 3}
+  - {fileID: 8300000, guid: 73487aad9a6614ed8ae1adef961285a0, type: 3}
+  - {fileID: 8300000, guid: 06fa9a1e745aa4f6cb2b63f1fb2d03da, type: 3}
+  - {fileID: 8300000, guid: aeda24a6414fe4b7d9bf2adf09d6db50, type: 3}
+  - {fileID: 8300000, guid: 3eb85d666858b4138bb938971840f4be, type: 3}
+  - {fileID: 8300000, guid: adf412c48e6de43e29176e39bad9e8f9, type: 3}
+  - {fileID: 8300000, guid: 22ec960cd58604d29a6375d005c6acd4, type: 3}
+  - {fileID: 8300000, guid: f8f05b4899def47fca9f9d61dd55a8ba, type: 3}
+  - {fileID: 8300000, guid: 53c1cb03d10224c07bf708fcb6bdc3a7, type: 3}
+  - {fileID: 8300000, guid: 575a66a03dc6b4896822c7b7bd081844, type: 3}

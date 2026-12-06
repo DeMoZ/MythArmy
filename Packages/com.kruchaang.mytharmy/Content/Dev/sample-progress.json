@@ -1,0 +1,125 @@
+{
+  "words": [
+    {
+      "key": "Thai/Vocabulary/Mix/Want",
+      "mark": 3,
+      "successSequence": 2,
+      "utcTime": "2026-11-20T10:00:00Z",
+      "answers": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Buy",
+      "mark": 1,
+      "successSequence": 0,
+      "utcTime": "2026-11-10T10:00:00Z",
+      "answers": [
+        false
+      ]
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Eat",
+      "mark": 1,
+      "successSequence": 1,
+      "utcTime": "2026-11-15T10:00:00Z",
+      "answers": [
+        true
+      ]
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Fruit",
+      "mark": 5,
+      "successSequence": 4,
+      "utcTime": "2026-11-25T10:00:00Z",
+      "answers": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Banana",
+      "mark": 2,
+      "successSequence": 1,
+      "utcTime": "2026-11-18T10:00:00Z",
+      "answers": [
+        false,
+        true
+      ]
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Ripe",
+      "mark": 0,
+      "successSequence": 0,
+      "utcTime": "2026-11-05T10:00:00Z",
+      "answers": [
+        false,
+        false
+      ]
+    },
+    {
+      "key": "Thai/Vocabulary/Gender/_Polite male_",
+      "mark": 4,
+      "successSequence": 3,
+      "utcTime": "2026-11-22T10:00:00Z",
+      "answers": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "sentences": [
+    {
+      "key": "Thai/Sentences/Sample/I want to buy fruit",
+      "mark": 2,
+      "successSequence": 1,
+      "utcTime": "2026-11-21T10:00:00Z",
+      "answers": [
+        true
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/I want to eat fruit",
+      "mark": 1,
+      "successSequence": 0,
+      "utcTime": "2026-11-12T10:00:00Z",
+      "answers": [
+        false
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/I want to eat a mango",
+      "mark": 3,
+      "successSequence": 2,
+      "utcTime": "2026-11-24T10:00:00Z",
+      "answers": [
+        true,
+        true
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/I want to buy a banana",
+      "mark": 0,
+      "successSequence": 0,
+      "utcTime": "2026-11-06T10:00:00Z",
+      "answers": [
+        false
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/Is it ripe",
+      "mark": 2,
+      "successSequence": 1,
+      "utcTime": "2026-11-19T10:00:00Z",
+      "answers": [
+        true,
+        false
+      ]
+    }
+  ]
+}

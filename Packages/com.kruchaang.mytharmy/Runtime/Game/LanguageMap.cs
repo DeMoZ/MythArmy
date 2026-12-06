@@ -44,6 +44,28 @@ namespace MythArmy
             return language != null && Columns.TryGetValue(language.Trim(), out var column) ? column : Fallback;
         }
 
+        static readonly Dictionary<string, string> Codes = new Dictionary<string, string>
+        {
+            { "English", "en" },
+            { "Russian", "ru" },
+            { "Thai", "th" },
+            { "German", "de" },
+            { "French", "fr" },
+            { "ChineseSimplified", "zh-CN" },
+            { "ChineseTraditional", "zh-TW" },
+            { "Malay", "ms" },
+            { "Indonesian", "id" },
+            { "Korean", "ko" },
+            { "Japanese", "ja" },
+            { "Lao", "lo" },
+            { "Vietnamese", "vi" }
+        };
+
+        public static string Code(string language)
+        {
+            return Codes[ColumnName(language)];
+        }
+
         public static string ColumnName(SystemLanguage language)
         {
             return ColumnName(language.ToString());

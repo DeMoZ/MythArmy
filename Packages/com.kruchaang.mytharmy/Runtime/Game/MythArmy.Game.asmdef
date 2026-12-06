@@ -1,7 +1,7 @@
 {
   "name": "MythArmy.Game",
   "rootNamespace": "MythArmy",
-  "references": ["MythArmy.Core", "KruChaang.Games.Sdk", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "references": ["MythArmy.Core", "KruChaang.Games.Sdk", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.Nuget.Newtonsoft-Json"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

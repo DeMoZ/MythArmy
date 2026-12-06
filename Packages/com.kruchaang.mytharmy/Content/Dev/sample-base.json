@@ -1,0 +1,611 @@
+{
+  "schema": 1,
+  "contentVersion": "0123456789ab",
+  "learnLanguage": "Thai",
+  "books": {
+    "vocabulary": [
+      {
+        "key": "Mix",
+        "name": "Mix",
+        "lessons": [
+          [
+            "Thai/Vocabulary/Mix/Want",
+            "Thai/Vocabulary/Mix/Buy",
+            "Thai/Vocabulary/Mix/Eat",
+            "Thai/Vocabulary/Mix/Drink",
+            "Thai/Vocabulary/Mix/Go",
+            "Thai/Vocabulary/Mix/Have_There is"
+          ],
+          [
+            "Thai/Vocabulary/Mix/Be at_Located",
+            "Thai/Vocabulary/Mix/Question particle",
+            "Thai/Vocabulary/Mix/Very",
+            "Thai/Vocabulary/Mix/Half",
+            "Thai/Vocabulary/Mix/No_Not_Don_t",
+            "Thai/Vocabulary/Mix/Put_Add"
+          ],
+          [
+            "Thai/Vocabulary/Gender/_Polite male_",
+            "Thai/Vocabulary/Gender/_Polite female_",
+            "Thai/Vocabulary/Gender/_Man I_",
+            "Thai/Vocabulary/Gender/_Woman I_"
+          ]
+        ]
+      },
+      {
+        "key": "Fruits",
+        "name": "Fruits",
+        "lessons": [
+          [
+            "Thai/Vocabulary/Fruits/Fruit",
+            "Thai/Vocabulary/Fruits/Mango",
+            "Thai/Vocabulary/Fruits/Banana",
+            "Thai/Vocabulary/Fruits/Orange",
+            "Thai/Vocabulary/Fruits/Watermelon"
+          ],
+          [
+            "Thai/Vocabulary/Fruits/Pineapple",
+            "Thai/Vocabulary/Fruits/Papaya",
+            "Thai/Vocabulary/Fruits/Guava",
+            "Thai/Vocabulary/Fruits/Coconut",
+            "Thai/Vocabulary/Fruits/Durian",
+            "Thai/Vocabulary/Fruits/Ripe"
+          ]
+        ]
+      }
+    ],
+    "sentences": [
+      {
+        "key": "Sample",
+        "name": "Sample",
+        "lessons": [
+          [
+            "Thai/Sentences/Sample/I want to buy fruit",
+            "Thai/Sentences/Sample/I want to eat fruit",
+            "Thai/Sentences/Sample/I want to eat a mango",
+            "Thai/Sentences/Sample/I want to buy a banana",
+            "Thai/Sentences/Sample/Is it ripe",
+            "Thai/Sentences/Sample/The mango is very ripe",
+            "Thai/Sentences/Sample/Do you have fruit",
+            "Thai/Sentences/Sample/I want to eat"
+          ]
+        ]
+      }
+    ]
+  },
+  "words": [
+    {
+      "key": "Thai/Vocabulary/Mix/Want",
+      "learnWord": "อยาก",
+      "phonetics": "Yak",
+      "translations": {
+        "en": "Want",
+        "ru": "Хотеть"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Mix/Want.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Buy",
+      "learnWord": "ซื้อ",
+      "phonetics": "Sue",
+      "translations": {
+        "en": "Buy",
+        "ru": "Купить"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Mix/Buy.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Eat",
+      "learnWord": "กิน",
+      "phonetics": "Gin",
+      "translations": {
+        "en": "Eat",
+        "ru": "Есть (кушать)"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Mix/Eat.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Drink",
+      "learnWord": "ดื่ม",
+      "phonetics": "Dùem",
+      "translations": {
+        "en": "Drink",
+        "ru": "Пить"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Go",
+      "learnWord": "ไป",
+      "phonetics": "Bpai",
+      "translations": {
+        "en": "Go",
+        "ru": "Идти"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Have_There is",
+      "learnWord": "มี",
+      "phonetics": "Mii",
+      "translations": {
+        "en": "Have / There is",
+        "ru": "Иметь / есть"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Mix/Have_There is.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Be at_Located",
+      "learnWord": "อยู่",
+      "phonetics": "Yùu",
+      "translations": {
+        "en": "Be at / Located",
+        "ru": "Находиться"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Question particle",
+      "learnWord": "ไหม",
+      "phonetics": "Mǎi",
+      "translations": {
+        "en": "Question particle",
+        "ru": "Вопросительная частица"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Mix/Question particle.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Very",
+      "learnWord": "มาก",
+      "phonetics": "Mâak",
+      "translations": {
+        "en": "Very",
+        "ru": "Очень"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Mix/Very.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Half",
+      "learnWord": "ครึ่ง",
+      "phonetics": "Krêung",
+      "translations": {
+        "en": "Half",
+        "ru": "Половина"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/No_Not_Don_t",
+      "learnWord": "ไม่",
+      "phonetics": "Mai",
+      "translations": {
+        "en": "No / Not / Don't",
+        "ru": "Нет / не"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Mix/Put_Add",
+      "learnWord": "ใส่",
+      "phonetics": "Sai",
+      "translations": {
+        "en": "Put / Add",
+        "ru": "Положить / добавить"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Gender/_Polite male_",
+      "learnWord": "ครับ",
+      "phonetics": "Krap",
+      "translations": {
+        "en": "[Polite male]",
+        "ru": "[вежливая частица, муж.]"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Gender/_Polite male_.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Gender/_Polite female_",
+      "learnWord": "ค่ะ",
+      "phonetics": "Ka",
+      "translations": {
+        "en": "[Polite female]",
+        "ru": "[вежливая частица, жен.]"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Gender/_Polite female_.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Gender/_Man I_",
+      "learnWord": "ผม",
+      "phonetics": "Pǒm",
+      "translations": {
+        "en": "[Man I]",
+        "ru": "[Я (муж.)]"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Gender/_Woman I_",
+      "learnWord": "ฉัน",
+      "phonetics": "Chǎn",
+      "translations": {
+        "en": "[Woman I]",
+        "ru": "[Я (жен.)]"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Fruit",
+      "learnWord": "ผลไม้",
+      "phonetics": "Pon-la-mai",
+      "translations": {
+        "en": "Fruit",
+        "ru": "Фрукты"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Fruits/Fruit.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Mango",
+      "learnWord": "มะม่วง",
+      "phonetics": "Má-mûang",
+      "translations": {
+        "en": "Mango",
+        "ru": "Манго"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Banana",
+      "learnWord": "กล้วย",
+      "phonetics": "Glûay",
+      "translations": {
+        "en": "Banana",
+        "ru": "Банан"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Fruits/Banana.mp3"
+        }
+      }
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Orange",
+      "learnWord": "ส้ม",
+      "phonetics": "Sôm",
+      "translations": {
+        "en": "Orange",
+        "ru": "Апельсин"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Watermelon",
+      "learnWord": "แตงโม",
+      "phonetics": "Dtaaeng-moo",
+      "translations": {
+        "en": "Watermelon",
+        "ru": "Арбуз"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Pineapple",
+      "learnWord": "สับปะรด",
+      "phonetics": "Sàb-bpà-rót",
+      "translations": {
+        "en": "Pineapple",
+        "ru": "Ананас"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Papaya",
+      "learnWord": "มะละกอ",
+      "phonetics": "Má-lá-gor",
+      "translations": {
+        "en": "Papaya",
+        "ru": "Папайя"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Guava",
+      "learnWord": "ฝรั่ง",
+      "phonetics": "Fá-ràng",
+      "translations": {
+        "en": "Guava",
+        "ru": "Гуава"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Coconut",
+      "learnWord": "มะพร้าว",
+      "phonetics": "Má-práao",
+      "translations": {
+        "en": "Coconut",
+        "ru": "Кокос"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Durian",
+      "learnWord": "ทุเรียน",
+      "phonetics": "Tú-rian",
+      "translations": {
+        "en": "Durian",
+        "ru": "Дуриан"
+      },
+      "media": {}
+    },
+    {
+      "key": "Thai/Vocabulary/Fruits/Ripe",
+      "learnWord": "สุก",
+      "phonetics": "Sùk",
+      "translations": {
+        "en": "Ripe",
+        "ru": "Спелый"
+      },
+      "media": {
+        "sound": {
+          "female": "SoundWords/Thai/Female/Fruits/Ripe.mp3"
+        }
+      }
+    }
+  ],
+  "sentences": [
+    {
+      "key": "Thai/Sentences/Sample/I want to buy fruit",
+      "translations": {
+        "en": "I want to buy fruit",
+        "ru": "Я хочу купить фрукты"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Want",
+          "displayIndex": 7,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Buy",
+          "displayIndex": 5,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Fruit",
+          "displayIndex": 0,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Gender/_Polite male_",
+          "displayIndex": 4,
+          "modifiers": 4
+        }
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/I want to eat fruit",
+      "translations": {
+        "en": "I want to eat fruit",
+        "ru": "Я хочу есть фрукты"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Want",
+          "displayIndex": 7,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Eat",
+          "displayIndex": 5,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Fruit",
+          "displayIndex": 0,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Gender/_Polite male_",
+          "displayIndex": 4,
+          "modifiers": 4
+        }
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/I want to eat a mango",
+      "translations": {
+        "en": "I want to eat a mango",
+        "ru": "Я хочу съесть манго"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Want",
+          "displayIndex": 7,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Eat",
+          "displayIndex": 5,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Mango",
+          "displayIndex": 0,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Gender/_Polite male_",
+          "displayIndex": 4,
+          "modifiers": 4
+        }
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/I want to buy a banana",
+      "translations": {
+        "en": "I want to buy a banana",
+        "ru": "Я хочу купить банан"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Want",
+          "displayIndex": 7,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Buy",
+          "displayIndex": 5,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Banana",
+          "displayIndex": 0,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Gender/_Polite male_",
+          "displayIndex": 4,
+          "modifiers": 4
+        }
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/Is it ripe",
+      "translations": {
+        "en": "Is it ripe",
+        "ru": "Он спелый?"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Ripe",
+          "displayIndex": 0,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Question particle",
+          "displayIndex": 1,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Gender/_Polite male_",
+          "displayIndex": 4,
+          "modifiers": 4
+        }
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/The mango is very ripe",
+      "translations": {
+        "en": "The mango is very ripe",
+        "ru": "Манго очень спелое"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Mango",
+          "displayIndex": 0,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Ripe",
+          "displayIndex": 1,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Very",
+          "displayIndex": 2,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Gender/_Polite male_",
+          "displayIndex": 4,
+          "modifiers": 4
+        }
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/Do you have fruit",
+      "translations": {
+        "en": "Do you have fruit",
+        "ru": "У вас есть фрукты?"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Have_There is",
+          "displayIndex": 1,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Fruits/Fruit",
+          "displayIndex": 0,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Question particle",
+          "displayIndex": 2,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Gender/_Polite male_",
+          "displayIndex": 4,
+          "modifiers": 4
+        }
+      ]
+    },
+    {
+      "key": "Thai/Sentences/Sample/I want to eat",
+      "translations": {
+        "en": "I want to eat",
+        "ru": "Я хочу есть"
+      },
+      "words": [
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Want",
+          "displayIndex": 1,
+          "modifiers": 0
+        },
+        {
+          "wordKey": "Thai/Vocabulary/Mix/Eat",
+          "displayIndex": 0,
+          "modifiers": 0
+        }
+      ]
+    }
+  ]
+}

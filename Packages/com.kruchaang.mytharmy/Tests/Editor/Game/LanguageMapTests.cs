@@ -43,6 +43,15 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Code_FromColumnOrCode()
+        {
+            Assert.AreEqual("ru", LanguageMap.Code("Russian"));
+            Assert.AreEqual("ru", LanguageMap.Code("ru"));
+            Assert.AreEqual("zh-TW", LanguageMap.Code("ChineseTraditional"));
+            Assert.AreEqual("en", LanguageMap.Code("xx"));
+        }
+
+        [Test]
         public void Unknown_English()
         {
             Assert.AreEqual("English", LanguageMap.ColumnName("xx"));

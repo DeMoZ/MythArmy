@@ -2,6 +2,7 @@
   "dependencies": {
     "com.kruchaang.games.sdk": "https://github.com/DeMoZ/ChangGamesSdk.git#v0.1.0",
     "com.unity.addressables": "2.9.1",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",
