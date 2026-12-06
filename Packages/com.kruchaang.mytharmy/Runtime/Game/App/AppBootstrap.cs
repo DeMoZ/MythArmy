@@ -1,0 +1,73 @@
+using KruChaang.Games;
+using TMPro;
+using UnityEngine;
+
+namespace MythArmy
+{
+    public class AppBootstrap : MonoBehaviour
+    {
+        const float HeapLogSeconds = 10f;
+
+        [SerializeField] GameObject entryPrefab;
+        [SerializeField] RectTransform gameRoot;
+        [SerializeField] TextAsset localizationCsv;
+        [SerializeField] GameTheme theme;
+
+        LocalGameServices services;
+        GameObject instance;
+        MythArmyGame game;
+        bool logHeap;
+        float nextHeapLog;
+
+        void Start()
+        {
+            var url = Application.absoluteURL ?? string.Empty;
+            logHeap = url.Contains("localhost") || url.Contains("dev.") || url.Contains("dev-");
+            AddDefaultFallback();
+            var table = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
+            services = new LocalGameServices(table, LanguageMap.ColumnName(Application.systemLanguage));
+            services.FillCaps = url.Contains("fillcaps");
+            instance = Instantiate(entryPrefab);
+            game = instance.GetComponent<MythArmyGame>();
+            game.FillCaps = services.FillCaps;
+            game.Launch(services, gameRoot);
+        }
+
+        void Update()
+        {
+            if (logHeap && Time.unscaledTime >= nextHeapLog)
+            {
+                nextHeapLog = Time.unscaledTime + HeapLogSeconds;
+                Debug.Log($"MYTHARMY heap {MythArmyMemory.HeapBytes / 1048576f:F1} MB");
+            }
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused && services != null)
+            {
+                services.Save.Flush();
+            }
+        }
+
+        void AddDefaultFallback()
+        {
+            var fallback = TMP_Settings.defaultFontAsset;
+            if (fallback == null || theme == null)
+            {
+                return;
+            }
+
+            AddFallback(theme.Font, fallback);
+            AddFallback(theme.BoldFont, fallback);
+        }
+
+        static void AddFallback(TMP_FontAsset font, TMP_FontAsset fallback)
+        {
+            if (font != null && !font.fallbackFontAssetTable.Contains(fallback))
+            {
+                font.fallbackFontAssetTable.Add(fallback);
+            }
+        }
+    }
+}

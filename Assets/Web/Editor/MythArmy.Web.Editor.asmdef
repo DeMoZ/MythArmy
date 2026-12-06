@@ -1,0 +1,14 @@
+{
+  "name": "MythArmy.Web.Editor",
+  "rootNamespace": "MythArmy.Web",
+  "references": ["MythArmy.Core", "MythArmy.Game", "Unity.TextMeshPro", "UnityEngine.UI"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

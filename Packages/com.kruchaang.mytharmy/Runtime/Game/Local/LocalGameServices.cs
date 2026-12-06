@@ -23,6 +23,7 @@ namespace MythArmy
         public LocalAudio Audio { get; }
 
         public bool IsHosted => false;
+        public bool FillCaps { get; set; }
 
         IPlayerInfo IGameServices.Player => Player;
         IQuestionService IGameServices.Questions => Questions;

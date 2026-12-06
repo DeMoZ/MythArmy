@@ -24,6 +24,8 @@ namespace MythArmy
         int fieldWidth;
         int fieldHeight;
 
+        public bool FillCaps { get; set; }
+
         public RunController Controller
         {
             get { return controller; }
@@ -133,6 +135,11 @@ namespace MythArmy
             }
 
             var dt = Time.unscaledDeltaTime;
+            if (FillCaps)
+            {
+                TopUp();
+            }
+
             controller.Tick(dt);
             ResizeField();
             battleRenderer.Render(controller.World, dt);
@@ -146,6 +153,22 @@ namespace MythArmy
             if (controller != null)
             {
                 End();
+            }
+        }
+
+        void TopUp()
+        {
+            var world = controller.World;
+            var battle = config.Battle;
+            world.BaseHp = 1e9f;
+            for (var i = 0; world.Units.Count < battle.MaxUnits; i++)
+            {
+                world.AddUnit(i % 8, 40f + (i * 7919 % 6000) * 0.01f);
+            }
+
+            for (var i = 0; world.Enemies.Count < battle.MaxEnemies; i++)
+            {
+                world.AddEnemy(i % 4, (i * 104729 % 4000) * 0.01f);
             }
         }
 
