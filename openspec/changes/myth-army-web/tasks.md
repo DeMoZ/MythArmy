@@ -80,6 +80,7 @@ Rules for every task:
 - [x] 5.13 Fix (review 0.2 #11–14): the builder cache is rebuilt when the progress log is replaced; the pool takes only words of the vocabulary book; fixed sentence words cannot be moved to the mix; the sound-only sentence filter checks the sound of the form that is played. One test each in `QuestionServiceTests`, `QuestionBuilderTests`, `QuestionSessionTests`. Verify: tests pass.
 - [x] 5.14 Fix (review round 2 A): a capped row with no content opens the paywall, not a question (`RunController.OpenQuestion` checks `IsCapped` before `Open` for `NoContent`). Test `RunControllerTests.NoContent_Capped_OpensPaywallNotQuestion`. Verify: test passes.
 - [x] 5.15 Fix (review round 2 D): the hidden 2D sound object of `LocalAudio` is destroyed when the scene ends (`DevBootstrap` and `AppBootstrap` dispose the services' audio in `OnDestroy`). Test `LocalAudioTests.Dispose_DestroysSourceObject`. Verify: test passes.
+- [x] 5.16 Fix (review round 3 nits 1 and 2): `DevBootstrap.Restart` disposes the old services' audio before it replaces them, and a test covers the bootstrap wiring of 5.15 (the 5.15 test passes without it). Test `DevBootstrapTests.Destroy_DestroysAudioSource` (destroying the bootstrap's GameObject after a sound destroys the source object) and `DevBootstrapTests.Restart_DisposesOldAudio`, in an EditMode test assembly that can reference `MythArmy.Dev`. Verify: both tests fail without the fix and pass with it.
 
 ## 6. Spike: protocol 1 through the SDK (Chang 2.3)
 

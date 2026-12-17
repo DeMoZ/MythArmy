@@ -107,6 +107,7 @@ namespace MythArmy.Dev
             DestroyInstance();
             services.Save.Flush();
             services.ExitRequested -= OnExitRequested;
+            services.Audio.Dispose();
             services = new LocalGameServices(table, language);
             services.ExitRequested += OnExitRequested;
             Launch();
