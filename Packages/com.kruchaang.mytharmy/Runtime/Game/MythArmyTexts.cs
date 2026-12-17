@@ -50,6 +50,21 @@ namespace MythArmy
         public const string QuestionContinue = "MythArmy.Question.Continue";
         public const string QuestionRight = "MythArmy.Question.Right";
         public const string QuestionWrong = "MythArmy.Question.Wrong";
+        public const string QuestionAnswer = "MythArmy.Question.Answer";
+        public const string PaywallUnlockPlain = "MythArmy.Paywall.UnlockPlain";
+        public const string Exit = "MythArmy.Exit";
+        public const string SignOut = "MythArmy.SignOut";
+        public const string AppLoading = "MythArmy.App.Loading";
+        public const string AppWaitingHost = "MythArmy.App.WaitingHost";
+        public const string AppNoHostTitle = "MythArmy.App.NoHost.Title";
+        public const string AppNoHostText = "MythArmy.App.NoHost.Text";
+        public const string AppLoginTitle = "MythArmy.App.Login.Title";
+        public const string AppLoginGoogle = "MythArmy.App.Login.Google";
+        public const string AppLoginGuest = "MythArmy.App.Login.Guest";
+        public const string AppLoginGuestHint = "MythArmy.App.Login.GuestHint";
+        public const string AppPreview = "MythArmy.App.Preview";
+        public const string AppError = "MythArmy.App.Error";
+        public const string AppRetry = "MythArmy.App.Retry";
         public const string KindTranslateWord = "MythArmy.Question.Kind.TranslateWord";
         public const string KindFindThai = "MythArmy.Question.Kind.FindThai";
         public const string KindListenChoose = "MythArmy.Question.Kind.ListenChoose";
@@ -121,17 +136,32 @@ namespace MythArmy
             { "MythArmy.Locked.NeedsWords", "Learn a few words first" },
             { "MythArmy.Locked.NeedsSentences", "Learn sentences of {0} or more words" },
             { "MythArmy.Locked.Unsupported", "Not available yet" },
-            { "MythArmy.Locked.NoContent", "Questions are not available, tap to retry" },
+            { "MythArmy.Locked.NoContent", "Questions are not available right now" },
             { "MythArmy.Paywall.Cancelled", "Purchase cancelled" },
             { "MythArmy.Paywall.Failed", "Purchase failed, try again later" },
             { "MythArmy.Button.Cancel", "Cancel" },
             { "MythArmy.Button.Back", "Back" },
             { "MythArmy.Achievement.Done", "Done" },
-            { "MythArmy.Question.Loading", "Loading..." },
+            { "MythArmy.Question.Loading", "Preparing a question…" },
             { "MythArmy.Question.Check", "Check" },
             { "MythArmy.Question.Continue", "Continue" },
-            { "MythArmy.Question.Right", "Correct!" },
-            { "MythArmy.Question.Wrong", "Wrong" },
+            { "MythArmy.Question.Right", "Right!" },
+            { "MythArmy.Question.Wrong", "Not quite" },
+            { "MythArmy.Question.Answer", "Answer: {0}" },
+            { "MythArmy.Paywall.UnlockPlain", "Unlock forever" },
+            { "MythArmy.Exit", "Exit" },
+            { "MythArmy.SignOut", "Sign out" },
+            { "MythArmy.App.Loading", "Loading…" },
+            { "MythArmy.App.WaitingHost", "Connecting to KruChaang…" },
+            { "MythArmy.App.NoHost.Title", "KruChaang did not answer" },
+            { "MythArmy.App.NoHost.Text", "Open Myth Army from the KruChaang app, or sign in here." },
+            { "MythArmy.App.Login.Title", "Sign in to play" },
+            { "MythArmy.App.Login.Google", "Continue with Google" },
+            { "MythArmy.App.Login.Guest", "Play as guest" },
+            { "MythArmy.App.Login.GuestHint", "A guest is kept only in this browser" },
+            { "MythArmy.App.Preview", "Preview (dev)" },
+            { "MythArmy.App.Error", "Could not connect. Check the internet and try again." },
+            { "MythArmy.App.Retry", "Try again" },
             { "MythArmy.Question.Kind.TranslateWord", "Translate the word" },
             { "MythArmy.Question.Kind.FindThai", "Find the Thai word" },
             { "MythArmy.Question.Kind.ListenChoose", "Listen and choose" },
