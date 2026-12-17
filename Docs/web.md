@@ -49,13 +49,15 @@ npx wrangler pages dev Builds/WebGL/MythArmy --port 8000
 
 `curl -sI http://localhost:8000/` shows the referrer and `frame-ancestors` headers, and `curl -sI http://localhost:8000/Build/<hash>.wasm.br` shows `Content-Encoding: br` and `Content-Type: application/wasm`. Chrome does not decode `br` over plain `http://localhost` (it only accepts it over HTTPS), so the game does not start in a browser there; the checked game run is on the dev site. Opening the same files over a local HTTPS server (self-signed certificate) runs the game with no decompression warning.
 
+Wrangler 4.175 needs a Node with `zlib.createZstdDecompress` (Node 22.19 or newer, 24); on Node 23.6.1 it stops at start with `Cannot read properties of undefined (reading 'bind')`. Wrangler 4.40.0 starts on that Node (`npx -y wrangler@4.40.0 pages dev ...`), but its local server alters the Brotli framework file, so the page fails with `SyntaxError: Invalid or unexpected token`; for a game run use a plain static HTTPS server that sends `Content-Encoding: br` and the real content type for the `.br` files, as the `_headers` file says.
+
 ## Deploy
 
 ```
 bash Tools/Web/deploy.sh dev
 ```
 
-runs the check, then `npx wrangler pages deploy <folder> --project-name mytharmy --branch dev --commit-hash <HEAD sha>`; `--dry-run` prints the command instead. A folder that fails the check stops the script before wrangler. Deploying to production is Roman's step, always the same checked folder that ran on `dev`:
+runs the check, then `npx wrangler pages deploy <folder> --project-name mytharmy --branch dev --commit-hash <HEAD sha>`; `--dry-run` prints the command instead. A folder that fails the check stops the script before wrangler. `WRANGLER_VERSION=4.40.0 bash Tools/Web/deploy.sh dev` runs `npx wrangler@4.40.0` instead of the latest wrangler, for a Node that the latest one does not start on (see Serve locally); wrangler must already be logged in (`npx wrangler whoami`), the script never logs in. The 2026-12-17 deploy printed `Deployment complete`, the alias `https://dev.mytharmy.pages.dev` and `https://e541382f.mytharmy.pages.dev`; `curl -s -o /dev/null -w '%{redirect_url}\n' https://dev-mytharmy.kruchaang.win/` prints a `kruchaang.cloudflareaccess.com` login address. Deploying to production is Roman's step, always the same checked folder that ran on `dev`:
 
 ```bash
 bash Tools/Web/deploy.sh main
@@ -63,10 +65,10 @@ bash Tools/Web/deploy.sh main
 
 ## Access hostnames
 
-Every Pages deployment also gets `<hash>.mytharmy.pages.dev` and the alias `dev.mytharmy.pages.dev`, which Cloudflare Access does not cover by default. Roman adds `dev.mytharmy.pages.dev` and `*.mytharmy.pages.dev` to the Access application "KruChaang dev & staging" (Cloudflare Zero Trust, Access controls, Applications) before the first deploy.
+Every Pages deployment also gets `<hash>.mytharmy.pages.dev` and the alias `dev.mytharmy.pages.dev`, which Cloudflare Access does not cover by default. The Access application "KruChaang dev & staging" covers `dev.mytharmy.pages.dev` and `dev-mytharmy.kruchaang.win`; `*.mytharmy.pages.dev` is protected by the separate Access application "mytharmy - Cloudflare Pages" (the Pages preview protection). Checked 2026-12-17: `dev-mytharmy.kruchaang.win`, `dev.mytharmy.pages.dev` and a deployment address all answer 302 to `kruchaang.cloudflareaccess.com`.
 
 ## Memory
 
 `MythArmyMemory` reads the WebAssembly heap size (`HEAPU8.length`, through `Runtime/Game/App/Plugins/WebGL/MythArmyMemory.jslib`); `AppBootstrap` logs `MYTHARMY heap <n> MB` to the browser console every 10 s on a dev host, as `AppFlow.IsDev` decides it (the hostname starts with `dev-`, or is `localhost` or `127.0.0.1`). The local services' dev toggle `FillCaps` (page address `?fillcaps`, honored on dev hosts only) tops the battle up to the body caps (1,500 units, 1,500 enemies, base hp very large), like `StressScene`.
 
-Desktop Chrome 158 (headless, this Mac), site build with 32 MB initial memory, `?fillcaps`, 150 s: heap 46.1 MB after load, 55.4 MB from the first minute on and unchanged to the end (15 readings), no out-of-memory error. Following W13: `initialMemorySize` 64 MB (55.4 rounded up to 16), `maximumMemorySize` 128 MB (twice 64, rounded up to 64); geometric growth is kept. Rebuilt with those sizes: the heap reads 64.0 MB from the start (no growth needed) and stays there for 150 s at full caps, no out-of-memory error. The Galaxy S10e measurement and the iPhone check after Chang's spike (Chang 5.1) can still revise these.
+Desktop Chrome 158 (headless, this Mac), site build with 32 MB initial memory, `?fillcaps`, 150 s: heap 46.1 MB after load, 55.4 MB from the first minute on and unchanged to the end (15 readings), no out-of-memory error. Following W13: `initialMemorySize` 64 MB (55.4 rounded up to 16), `maximumMemorySize` 128 MB (twice 64, rounded up to 64); geometric growth is kept. Rebuilt with those sizes: the heap reads 64.0 MB from the start (no growth needed) and stays there for 150 s at full caps, no out-of-memory error. Rebuilt from HEAD on 2026-12-17 and run again in headless Chrome 159 over local HTTPS with `?fillcaps` for 150 s: 15 readings, all `64.0 MB`, no out-of-memory error or alert, so the sizes stay. The Galaxy S10e measurement was not taken: the phone was reachable over adb but locked with a PIN, so the page could not be opened on it (still open). The Galaxy S10e measurement and the iPhone check after Chang's spike (Chang 5.1) can still revise these.

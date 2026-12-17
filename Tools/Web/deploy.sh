@@ -22,7 +22,7 @@ if ! bash "$here/check-build.sh" "$folder"; then
   exit 1
 fi
 sha="$(cd "$root" && git rev-parse HEAD)"
-cmd=(npx wrangler pages deploy "$folder" --project-name mytharmy --branch "$branch" --commit-hash "$sha")
+cmd=(npx "wrangler${WRANGLER_VERSION:+@$WRANGLER_VERSION}" pages deploy "$folder" --project-name mytharmy --branch "$branch" --commit-hash "$sha")
 if [ "$dry" = 1 ]; then
   printf '%q ' "${cmd[@]}"
   echo
