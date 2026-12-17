@@ -338,6 +338,22 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void NoContent_Capped_OpensPaywallNotQuestion()
+        {
+            var content = new TestContent();
+            content.AddWords(5);
+            var progress = new ProgressLog();
+            progress.Set(false, TestContent.Entry(TestContent.Key(0), 0));
+            var source = new FakeContentSource { Progress = progress, LoadOnRetry = content };
+            host.QuestionsOverride = new QuestionService(new FakeQuestionPanel(), source, host.FakePlayer, host.FakeTexts, host.FakeAudio, 50, 1f);
+            Start(Levels(50, 50));
+            controller.OpenQuestion(0);
+            Assert.AreEqual(1, paywalls);
+            Assert.AreEqual(-1, controller.OpenTier);
+            Assert.AreEqual(0, source.RetryCount);
+        }
+
+        [Test]
         public void NoContent_LoadedEventRefreshesRows()
         {
             var source = new FakeContentSource { Progress = new ProgressLog() };

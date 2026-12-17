@@ -61,7 +61,7 @@ Rules for every task:
 - [ ] 4.6 Deploy `bash Tools/Web/deploy.sh dev`. Verify (owner, through Access): `https://dev-mytharmy.kruchaang.win/#host=chang&v=1` shows the no-host state after 5 s (Chang 2.3's verify, without the SDK). Update `Docs/web.md` → "Start-up" (states, the 5 s wait, preview on dev only).
 - [x] 4.7 Fix (review 0.2 #4): the guest sign-in request waits for the save flush like `GameExit` (at most 1.5 s) before `RequestSignIn`. Test `RunControllerTests.GuestUnlock_WaitsForFlushThenRequestsSignIn`. Verify: test passes.
 - [x] 4.8 Fix (review 0.2 #15): `GameExit` sends exit only once; the pause flush stores the run first so boss achievement points are marked changed; the per-frame `GetComponentInParent<Canvas>()` is cached. Tests `GameExitTests.Exit_Twice_SendsOnce`, `GameExitTests.Pause_StoresBeforeFlush`. Verify: tests pass.
-- [ ] 4.9 Fix (review round 2 C): a host Back while a sign-in flush is pending still exits (chained onto the pending action in `GameExit`). Test `GameExitTests.ExitDuringPendingSignIn_StillExits`. Verify: test passes.
+- [x] 4.9 Fix (review round 2 C): a host Back while a sign-in flush is pending still exits (chained onto the pending action in `GameExit`). Test `GameExitTests.ExitDuringPendingSignIn_StillExits`. Verify: test passes.
 
 ## 5. Question panel port on sample content (no SDK tag, no backend)
 
@@ -78,8 +78,8 @@ Rules for every task:
 - [x] 5.11 Fix (review 0.2 #6): the picked UI language reaches `Player.UiLanguage` as well as the texts, so question translations follow it. Test `LocalGameServicesTests.Language_ReachesPlayerAndTexts`. Verify: test passes.
 - [x] 5.12 Fix (review 0.2 #10): Select Word distractors are unique by Thai spelling too (tier 2 shows Thai). Test `QuestionBuilderTests.Distractors_NoDuplicateThaiSpelling`. Verify: test passes.
 - [x] 5.13 Fix (review 0.2 #11–14): the builder cache is rebuilt when the progress log is replaced; the pool takes only words of the vocabulary book; fixed sentence words cannot be moved to the mix; the sound-only sentence filter checks the sound of the form that is played. One test each in `QuestionServiceTests`, `QuestionBuilderTests`, `QuestionSessionTests`. Verify: tests pass.
-- [ ] 5.14 Fix (review round 2 A): a capped row with no content opens the paywall, not a question (`RunController.OpenQuestion` checks `IsCapped` before `Open` for `NoContent`). Test `RunControllerTests.NoContent_Capped_OpensPaywallNotQuestion`. Verify: test passes.
-- [ ] 5.15 Fix (review round 2 D): the hidden 2D sound object of `LocalAudio` is destroyed when the scene ends (`DevBootstrap` and `AppBootstrap` dispose the services' audio in `OnDestroy`). Test `LocalAudioTests.Dispose_DestroysSourceObject`. Verify: test passes.
+- [x] 5.14 Fix (review round 2 A): a capped row with no content opens the paywall, not a question (`RunController.OpenQuestion` checks `IsCapped` before `Open` for `NoContent`). Test `RunControllerTests.NoContent_Capped_OpensPaywallNotQuestion`. Verify: test passes.
+- [x] 5.15 Fix (review round 2 D): the hidden 2D sound object of `LocalAudio` is destroyed when the scene ends (`DevBootstrap` and `AppBootstrap` dispose the services' audio in `OnDestroy`). Test `LocalAudioTests.Dispose_DestroysSourceObject`. Verify: test passes.
 
 ## 6. Spike: protocol 1 through the SDK (Chang 2.3)
 

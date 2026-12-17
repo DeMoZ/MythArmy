@@ -15,6 +15,16 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Dispose_DestroysSourceObject()
+        {
+            var audio = new LocalAudio();
+            audio.PlayOneShot(AudioClip.Create("c", 100, 1, 8000, false));
+            var host = audio.Source.gameObject;
+            audio.Dispose();
+            Assert.IsTrue(host == null);
+        }
+
+        [Test]
         public void Muted_PlaysNothing()
         {
             var audio = new LocalAudio { Muted = true };

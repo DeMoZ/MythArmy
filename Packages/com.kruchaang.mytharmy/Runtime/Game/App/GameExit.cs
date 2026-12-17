@@ -27,14 +27,21 @@ namespace MythArmy
                 return;
             }
 
-            FlushThen(() =>
+            Action doExit = () =>
             {
                 if (!exited)
                 {
                     exited = true;
                     exit(reason);
                 }
-            });
+            };
+            if (Pending)
+            {
+                pending += doExit;
+                return;
+            }
+
+            FlushThen(doExit);
         }
 
         public void FlushThen(Action then)

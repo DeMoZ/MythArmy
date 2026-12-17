@@ -67,6 +67,14 @@ namespace MythArmy
             }
         }
 
+        void OnDestroy()
+        {
+            if (services != null)
+            {
+                services.Audio.Dispose();
+            }
+        }
+
         void AddDefaultFallback()
         {
             var fallback = TMP_Settings.defaultFontAsset;

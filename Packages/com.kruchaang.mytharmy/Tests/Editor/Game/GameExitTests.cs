@@ -107,6 +107,24 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void ExitDuringPendingSignIn_StillExits()
+        {
+            save.IsFlushing = true;
+            var exit = Exit();
+            var signIns = 0;
+            exit.FlushThen(() => signIns++);
+            exit.Request("back");
+            exit.Tick(0.5f);
+            save.IsFlushing = false;
+            exit.Tick(0.1f);
+            Assert.AreEqual(1, signIns);
+            Assert.AreEqual(new[] { "back" }, exits.ToArray());
+            exit.Tick(5f);
+            Assert.AreEqual(1, signIns);
+            Assert.AreEqual(1, exits.Count);
+        }
+
+        [Test]
         public void FlushThen_WaitsThenRuns()
         {
             save.IsFlushing = true;

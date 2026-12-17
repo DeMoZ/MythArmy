@@ -221,6 +221,12 @@ namespace MythArmy
                 return;
             }
 
+            if (row.Reason == LockReason.NoContent && IsCapped)
+            {
+                PaywallRequested?.Invoke();
+                return;
+            }
+
             var opened = services.Questions.Open(config.Presets[tier], armyArea);
             if (opened == null)
             {

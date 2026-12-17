@@ -79,6 +79,7 @@ namespace MythArmy.Dev
                 }
 
                 services.Save.Flush();
+                services.Audio.Dispose();
             }
 
             RemoveDefaultFallback();
