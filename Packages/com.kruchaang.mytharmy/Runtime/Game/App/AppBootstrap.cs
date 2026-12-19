@@ -16,7 +16,7 @@ namespace MythArmy
         LocalGameServices services;
         GameObject instance;
         MythArmyGame game;
-        IHostLink link;
+        SdkHostLink link;
         GameHostEvents hostEvents;
         bool logHeap;
         float nextHeapLog;
@@ -32,7 +32,14 @@ namespace MythArmy
             game = instance.GetComponent<MythArmyGame>();
             game.FillCaps = services.FillCaps;
             game.Launch(services, gameRoot);
-            link = new FragmentHostLink(url, Time.realtimeSinceStartup);
+            link = new SdkHostLink(url, Time.realtimeSinceStartup, services.Audio, services.SetLanguage, logTraffic: logHeap);
+            link.Started += OnHostStarted;
+            if (link.Launch.HasValue)
+            {
+                OnHostStarted(link.Launch.Value);
+            }
+
+            services.ExitRequested += OnServiceExit;
             hostEvents = new GameHostEvents(link, services.Save, game.Store, OnPaused, game.RequestExit);
         }
 
@@ -46,11 +53,25 @@ namespace MythArmy
 
         void Update()
         {
+            link?.Tick(Time.realtimeSinceStartup);
             if (logHeap && Time.unscaledTime >= nextHeapLog)
             {
                 nextHeapLog = Time.unscaledTime + HeapLogSeconds;
                 Debug.Log($"MYTHARMY heap {MythArmyMemory.HeapBytes / 1048576f:F1} MB");
             }
+        }
+
+        void OnHostStarted(HostLaunch launch)
+        {
+            services.IsHosted = true;
+            services.Player.IsGuest = launch.IsGuest;
+            services.Player.LearnLanguage = launch.LearnLang;
+            game.RefreshHosted();
+        }
+
+        void OnServiceExit()
+        {
+            link?.Exit(services.LastExitReason);
         }
 
         void OnPaused(bool paused)
@@ -69,8 +90,16 @@ namespace MythArmy
 
         void OnDestroy()
         {
+            hostEvents?.Dispose();
+            if (link != null)
+            {
+                link.Started -= OnHostStarted;
+                link.Dispose();
+            }
+
             if (services != null)
             {
+                services.ExitRequested -= OnServiceExit;
                 services.Audio.Dispose();
             }
         }

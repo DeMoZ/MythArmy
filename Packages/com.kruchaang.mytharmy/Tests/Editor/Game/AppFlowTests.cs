@@ -8,6 +8,18 @@ namespace MythArmy.Game.Tests
     {
         class FakeLink : IHostLink
         {
+            readonly float startTime;
+
+            public FakeLink()
+            {
+            }
+
+            public FakeLink(bool hostedMarker, float now)
+            {
+                startTime = now;
+                Mode = hostedMarker ? HostMode.Unknown : HostMode.Standalone;
+            }
+
             public HostMode Mode { get; set; }
 
 #pragma warning disable CS0067
@@ -19,6 +31,10 @@ namespace MythArmy.Game.Tests
 
             public void Tick(float now)
             {
+                if (Mode == HostMode.Unknown && now - startTime >= 5f)
+                {
+                    Mode = HostMode.NoHost;
+                }
             }
 
             public void Exit(string reason)
@@ -35,7 +51,7 @@ namespace MythArmy.Game.Tests
         static AppFlow Flow(string url, float now, out List<AppState> states)
         {
             var list = new List<AppState>();
-            var flow = new AppFlow(new FragmentHostLink(url, now), AppFlow.IsDev(url));
+            var flow = new AppFlow(new FakeLink(url.Contains("#host=chang&v=1"), now), AppFlow.IsDev(url));
             flow.Changed += list.Add;
             states = list;
             return flow;

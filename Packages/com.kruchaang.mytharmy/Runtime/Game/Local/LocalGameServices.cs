@@ -41,8 +41,11 @@ namespace MythArmy
             Texts.SetLanguage(language);
         }
 
+        public string LastExitReason { get; private set; }
+
         public void Exit(string reason)
         {
+            LastExitReason = reason;
             ExitRequested?.Invoke();
         }
 

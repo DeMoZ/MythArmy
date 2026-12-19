@@ -1,20 +1,22 @@
 {
   "dependencies": {
     "com.kruchaang.games.sdk": {
-      "version": "https://github.com/DeMoZ/ChangGamesSdk.git#v0.1.0",
+      "version": "https://github.com/DeMoZ/ChangGamesSdk.git#v1.0.0-spike",
       "depth": 0,
       "source": "git",
       "dependencies": {
-        "com.unity.ugui": "2.0.0"
+        "com.unity.ugui": "2.0.0",
+        "com.unity.nuget.newtonsoft-json": "3.2.2",
+        "com.unity.modules.unitywebrequest": "1.0.0"
       },
-      "hash": "0ec26b7e64b68afdf6a3fc080804e95b6e35f1c5"
+      "hash": "f7ec2873035db48f9069b7b0f9f9f6b473c00ee1"
     },
     "com.kruchaang.mytharmy": {
       "version": "file:com.kruchaang.mytharmy",
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.kruchaang.games.sdk": "0.1.0"
+        "com.kruchaang.games.sdk": "1.0.0-spike"
       }
     },
     "com.unity.addressables": {
