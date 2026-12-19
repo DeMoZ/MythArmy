@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using KruChaang.Games;
 using UnityEngine;
 
 namespace MythArmy
@@ -24,6 +25,7 @@ namespace MythArmy
         readonly IPlayerInfo player;
         readonly IGameTexts texts;
         readonly IGameAudio audio;
+        readonly IProgressRecorder recorder;
         readonly float correctFeedbackSeconds;
         readonly Func<float, CancellationToken, Awaitable> delay;
         readonly Dictionary<string, QuestionWord> words;
@@ -41,7 +43,7 @@ namespace MythArmy
 
         public QuestionSession(QuestionPreset preset, RectTransform area, IQuestionPanel panel, QuestionBuilder builder,
             IQuestionContent content, IPlayerInfo player, IGameTexts texts, IGameAudio audio, float correctFeedbackSeconds,
-            Func<float, CancellationToken, Awaitable> delay = null)
+            Func<float, CancellationToken, Awaitable> delay = null, IProgressRecorder recorder = null)
         {
             this.preset = preset;
             this.area = area;
@@ -51,6 +53,7 @@ namespace MythArmy
             this.player = player;
             this.texts = texts;
             this.audio = audio;
+            this.recorder = recorder;
             this.correctFeedbackSeconds = correctFeedbackSeconds;
             this.delay = delay ?? ((seconds, token) => Awaitable.WaitForSecondsAsync(seconds, token));
             words = content.Words.ToDictionary(word => word.Key);
@@ -263,12 +266,17 @@ namespace MythArmy
                 isCorrect = selectedIndex == question.CorrectIndex;
                 panel.MarkOptions(question.CorrectIndex, selectedIndex);
                 answer = $"{question.Word.LearnWord}\n{question.Word.Translation(player.UiLanguage)}";
+                recorder?.RecordWordAnswer(question.Word.Key, isCorrect);
             }
             else
             {
-                isCorrect = SentenceAnswerChecker.Check(compare, display.Select(chip => chip.Word).ToList(), out _);
+                var expected = compare.Select(word => new SentenceCheckWord { Key = word.Key, LearnWord = word.LearnWord }).ToList();
+                var placed = display.Select(chip => new SentenceCheckWord { Key = chip.Word.Key, LearnWord = chip.Word.LearnWord }).ToList();
+                var check = LearningRules.CheckSentence(expected, placed);
+                isCorrect = check.IsCorrect;
                 panel.LockSentence();
                 answer = $"{string.Join(string.Empty, compare.Select(word => word.LearnWord))}\n{question.Sentence.Translation(player.UiLanguage)}";
+                recorder?.RecordSentenceAnswer(question.Sentence.Key, isCorrect, check.WrongWordKeys);
             }
 
             Answered?.Invoke(new AnswerResult(isCorrect, preset.Kind));

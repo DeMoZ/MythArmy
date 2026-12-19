@@ -66,7 +66,7 @@ namespace MythArmy
 
             session?.Close();
             var opened = new QuestionSession(preset, area, panel, Builder(), source.Content, player, texts, audio,
-                correctFeedbackSeconds, delay);
+                correctFeedbackSeconds, delay, source.Progress as IProgressRecorder);
             opened.Closed += () =>
             {
                 if (session == opened)
