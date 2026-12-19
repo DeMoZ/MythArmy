@@ -1,0 +1,14 @@
+{
+  "name": "MythArmy.Benchmarks.Editor",
+  "rootNamespace": "MythArmy.Benchmarks",
+  "references": ["MythArmy.Benchmarks"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b405e1d83abb84f0f8e38cfff6aae8c5, type: 3}
+  m_Name: MythArmyAtlasRects
+  m_EditorClassIdentifier: MythArmy.Game::MythArmy.MythArmyAtlasRects
+  Atlas: {fileID: 2800000, guid: e496d12b877bc4f02ad84dceed486588, type: 3}
+  GrassTile: {fileID: 6192944022281365145, guid: cc46ad1ffb554ca9be63df6086607e0c, type: 3}
+  RoadTile: {fileID: 6192944022281365145, guid: 80a6797dffeb411aaed0746975b2037c, type: 3}
+  Units:
+  - serializedVersion: 2
+    x: 0.8203125
+    y: 0.0078125
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.5390625
+    y: 0.0078125
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.8515625
+    y: 0.4140625
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.7109375
+    y: 0.4140625
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.1484375
+    y: 0.2734375
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.6796875
+    y: 0.0078125
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.0078125
+    y: 0.5546875
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.5703125
+    y: 0.4140625
+    width: 0.125
+    height: 0.125
+  Enemies:
+  - serializedVersion: 2
+    x: 0.1484375
+    y: 0.5546875
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.0078125
+    y: 0.2734375
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.2890625
+    y: 0.2734375
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.4296875
+    y: 0.2734375
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.4296875
+    y: 0.5546875
+    width: 0.125
+    height: 0.125
+  Projectiles:
+  - serializedVersion: 2
+    x: 0.5703125
+    y: 0.5546875
+    width: 0.0625
+    height: 0.0625
+  - serializedVersion: 2
+    x: 0.8828125
+    y: 0.5546875
+    width: 0.0625
+    height: 0.0625
+  - serializedVersion: 2
+    x: 0.7265625
+    y: 0.5546875
+    width: 0.0625
+    height: 0.0625
+  - serializedVersion: 2
+    x: 0.6484375
+    y: 0.5546875
+    width: 0.0625
+    height: 0.0625
+  - serializedVersion: 2
+    x: 0.8046875
+    y: 0.5546875
+    width: 0.0625
+    height: 0.0625
+  Star:
+    serializedVersion: 2
+    x: 0.0078125
+    y: 0.6953125
+    width: 0.0625
+    height: 0.0625
+  Pip:
+    serializedVersion: 2
+    x: 0.0859375
+    y: 0.6953125
+    width: 0.03125
+    height: 0.03125
+  Puff:
+    serializedVersion: 2
+    x: 0.2890625
+    y: 0.4140625
+    width: 0.125
+    height: 0.125
+  Wisp:
+    serializedVersion: 2
+    x: 0.2890625
+    y: 0.5546875
+    width: 0.125
+    height: 0.125
+  RoadJoint:
+    serializedVersion: 2
+    x: 0.4296875
+    y: 0.4140625
+    width: 0.125
+    height: 0.125
+  Hut:
+    serializedVersion: 2
+    x: 0.2734375
+    y: 0.0078125
+    width: 0.25
+    height: 0.25
+  Gate:
+    serializedVersion: 2
+    x: 0.0078125
+    y: 0.0078125
+    width: 0.25
+    height: 0.25
+  Props:
+  - serializedVersion: 2
+    x: 0.7109375
+    y: 0.2734375
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.8515625
+    y: 0.2734375
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.1484375
+    y: 0.4140625
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.0078125
+    y: 0.4140625
+    width: 0.125
+    height: 0.125
+  - serializedVersion: 2
+    x: 0.5703125
+    y: 0.2734375
+    width: 0.125
+    height: 0.125

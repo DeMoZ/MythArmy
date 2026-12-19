@@ -1,0 +1,10 @@
+{
+  "name": "com.kruchaang.mytharmy",
+  "version": "0.1.0",
+  "displayName": "Myth Army",
+  "description": "The Myth Army minigame for the Chang host app: a lane-defense battle where the army grows from correct answers.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.kruchaang.games.sdk": "0.1.0"
+  }
+}

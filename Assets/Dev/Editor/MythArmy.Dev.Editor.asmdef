@@ -1,0 +1,25 @@
+{
+  "name": "MythArmy.Dev.Editor",
+  "rootNamespace": "MythArmy.Dev",
+  "references": [
+    "MythArmy.Core",
+    "MythArmy.Game",
+    "MythArmy.Editor",
+    "MythArmy.Dev",
+    "KruChaang.Games.Sdk",
+    "KruChaang.Games.Sdk.Testing",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

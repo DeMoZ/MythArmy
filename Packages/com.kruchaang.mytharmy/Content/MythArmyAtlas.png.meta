@@ -1,0 +1,702 @@
+fileFormatVersion: 2
+guid: e496d12b877bc4f02ad84dceed486588
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4660320066872826067
+    second: MythArmyAtlas_0
+  - first:
+      213: 1576118730472172037
+    second: MythArmyAtlas_1
+  - first:
+      213: -456168262193915878
+    second: MythArmyAtlas_2
+  - first:
+      213: 3550354055560238720
+    second: MythArmyAtlas_3
+  - first:
+      213: -6736702666527241454
+    second: MythArmyAtlas_4
+  - first:
+      213: 149571682542669500
+    second: MythArmyAtlas_5
+  - first:
+      213: -8085691994433004367
+    second: MythArmyAtlas_6
+  - first:
+      213: 1377474334825884032
+    second: MythArmyAtlas_7
+  - first:
+      213: 500739936338222164
+    second: MythArmyAtlas_8
+  - first:
+      213: 1705355517939070259
+    second: MythArmyAtlas_9
+  - first:
+      213: 8998152279886261388
+    second: MythArmyAtlas_10
+  - first:
+      213: -4620255779519496459
+    second: MythArmyAtlas_11
+  - first:
+      213: 8718953742398688536
+    second: MythArmyAtlas_12
+  - first:
+      213: -3877853407953918966
+    second: MythArmyAtlas_13
+  - first:
+      213: -3054255855724983122
+    second: MythArmyAtlas_14
+  - first:
+      213: 7520065156235337014
+    second: MythArmyAtlas_15
+  - first:
+      213: 1138301924532006164
+    second: MythArmyAtlas_16
+  - first:
+      213: -8977220025538095425
+    second: MythArmyAtlas_17
+  - first:
+      213: -8596944736793070260
+    second: MythArmyAtlas_18
+  - first:
+      213: 5039785774431952495
+    second: MythArmyAtlas_19
+  - first:
+      213: -3203411405749738306
+    second: MythArmyAtlas_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MythArmyAtlas_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 199
+        width: 201
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27ab623797335fb0800000000000000
+      internalID: -4660320066872826067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 270
+        width: 54
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50a22ad72af7fd510800000000000000
+      internalID: 1576118730472172037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 267
+        width: 50
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a18df16e16d5ba9f0800000000000000
+      internalID: -456168262193915878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_3
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 270
+        width: 62
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0861984f334654130800000000000000
+      internalID: 3550354055560238720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_4
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 199
+        width: 62
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21b873c0e9c6282a0800000000000000
+      internalID: -6736702666527241454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_5
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 270
+        width: 18
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbec96e17a2631200800000000000000
+      internalID: 149571682542669500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_6
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 207
+        width: 60
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bcd99c88f9d9cf80800000000000000
+      internalID: -8085691994433004367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_7
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 203
+        width: 62
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 089a38efb95cd1310800000000000000
+      internalID: 1377474334825884032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_8
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 202
+        width: 65
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45c9a4ea15cf2f600800000000000000
+      internalID: 500739936338222164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_9
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 137
+        width: 64
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 335b286eec3aaa710800000000000000
+      internalID: 1705355517939070259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_10
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 143
+        width: 53
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8ced7503dbdfdc70800000000000000
+      internalID: 8998152279886261388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_11
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 145
+        width: 58
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fe7b4209dd81efb0800000000000000
+      internalID: -4620255779519496459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_12
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 139
+        width: 54
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81d8cb4db32fff870800000000000000
+      internalID: 8718953742398688536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_13
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 149
+        width: 70
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a046ed70fd81f2ac0800000000000000
+      internalID: -3877853407953918966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_14
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 139
+        width: 40
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eac0b5a3b7a1d95d0800000000000000
+      internalID: -3054255855724983122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_15
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 165
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63d1335aa63ac5860800000000000000
+      internalID: 7520065156235337014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_16
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 167
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41dafd2c19f0ccf00800000000000000
+      internalID: 1138301924532006164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_17
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 0
+        width: 116
+        height: 133
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb6574b33f18a6380800000000000000
+      internalID: -8977220025538095425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_18
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 2
+        width: 44
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c45f8c97f4481b880800000000000000
+      internalID: -8596944736793070260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_19
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 0
+        width: 70
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6e551db57ae0f540800000000000000
+      internalID: 5039785774431952495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythArmyAtlas_20
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 0
+        width: 206
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb42ad28c423b83d0800000000000000
+      internalID: -3203411405749738306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MythArmyAtlas_0: -4660320066872826067
+      MythArmyAtlas_1: 1576118730472172037
+      MythArmyAtlas_10: 8998152279886261388
+      MythArmyAtlas_11: -4620255779519496459
+      MythArmyAtlas_12: 8718953742398688536
+      MythArmyAtlas_13: -3877853407953918966
+      MythArmyAtlas_14: -3054255855724983122
+      MythArmyAtlas_15: 7520065156235337014
+      MythArmyAtlas_16: 1138301924532006164
+      MythArmyAtlas_17: -8977220025538095425
+      MythArmyAtlas_18: -8596944736793070260
+      MythArmyAtlas_19: 5039785774431952495
+      MythArmyAtlas_2: -456168262193915878
+      MythArmyAtlas_20: -3203411405749738306
+      MythArmyAtlas_3: 3550354055560238720
+      MythArmyAtlas_4: -6736702666527241454
+      MythArmyAtlas_5: 149571682542669500
+      MythArmyAtlas_6: -8085691994433004367
+      MythArmyAtlas_7: 1377474334825884032
+      MythArmyAtlas_8: 500739936338222164
+      MythArmyAtlas_9: 1705355517939070259
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
