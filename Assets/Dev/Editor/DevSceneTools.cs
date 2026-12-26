@@ -12,6 +12,9 @@ namespace MythArmy.Dev
     {
         const string ScenePath = "Assets/Dev/DevScene.unity";
         const string EntryPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyEntry.prefab";
+        const string QuestionPanelPath = "Packages/com.kruchaang.mytharmy/Content/QuestionPanel.prefab";
+        const string SamplePath = "Packages/com.kruchaang.mytharmy/Content/Dev/SampleContent.asset";
+        const string ThemePath = "Packages/com.kruchaang.mytharmy/Content/MythArmyTheme.asset";
         const string CsvPath = "Packages/com.kruchaang.mytharmy/Content/Localization/MythArmy.csv";
         const string ConfigPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyConfig.asset";
         const string RegularFont = "Packages/com.kruchaang.mytharmy/Content/Fonts/NotoSansThaiLooped-Regular.ttf";
@@ -90,6 +93,9 @@ namespace MythArmy.Dev
             var bootstrap = new GameObject("DevBootstrap").AddComponent<DevBootstrap>();
             var so = new SerializedObject(bootstrap);
             so.FindProperty("entryPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EntryPath);
+            so.FindProperty("questionPanelPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(QuestionPanelPath);
+            so.FindProperty("sampleContent").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SampleContent>(SamplePath);
+            so.FindProperty("theme").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameTheme>(ThemePath);
             so.FindProperty("gameRoot").objectReferenceValue = rootRect;
             so.FindProperty("localizationCsv").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(CsvPath);
             so.FindProperty("config").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MythArmyConfig>(ConfigPath);

@@ -11,6 +11,8 @@ namespace MythArmy
         const string Root = "Packages/com.kruchaang.mytharmy/Content";
         const string RowPath = Root + "/UnitRow.prefab";
         const string EntryPath = Root + "/MythArmyEntry.prefab";
+        const string QuestionPanelPath = Root + "/QuestionPanel.prefab";
+        const string AppPath = Root + "/MythArmyApp.prefab";
         const string ConfigPath = Root + "/MythArmyConfig.asset";
         const string MaterialPath = Root + "/MythArmyBatch.mat";
         const string ArtPath = Root + "/Art";
@@ -38,6 +40,8 @@ namespace MythArmy
             LoadSprites();
             var row = BuildRow();
             BuildEntry(row);
+            BuildQuestionPanel();
+            BuildApp();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
@@ -406,6 +410,7 @@ namespace MythArmy
 
             var gameSo = new SerializedObject(game);
             gameSo.FindProperty("config").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MythArmyConfig>(ConfigPath);
+            gameSo.FindProperty("theme").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameTheme>($"{Root}/MythArmyTheme.asset");
             gameSo.FindProperty("batchMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             gameSo.FindProperty("atlasRects").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<MythArmyAtlasRects>($"{Root}/MythArmyAtlasRects.asset");
@@ -924,6 +929,277 @@ namespace MythArmy
             if (prefH >= 0f) element.preferredHeight = prefH;
             if (flexW >= 0f) element.flexibleWidth = flexW;
             if (flexH >= 0f) element.flexibleHeight = flexH;
+        }
+
+        static void BuildQuestionPanel()
+        {
+            var root = Node("QuestionPanel", null);
+            Stretch(root, 0f, 0f);
+            var bg = root.AddComponent<Image>();
+            bg.sprite = pixel;
+            Theme(root, ThemeRole.Surface, 0.98f);
+            Vlg(root, 20f, new RectOffset(28, 28, 24, 24), TextAnchor.UpperCenter, true, true, true, false);
+            var view = root.AddComponent<QuestionPanelView>();
+
+            var header = Node("Header", root.transform);
+            Hlg(header, 16f, new RectOffset(0, 0, 0, 0), TextAnchor.MiddleLeft);
+            Le(header, minH: 88f, prefH: 88f);
+            var kindText = Label(header.transform, "Kind", "Translate the word", 38f, true, ThemeRole.Text, 1f, 22f, 64f, true);
+            Le(kindText.gameObject, minW: 0f, flexW: 1f);
+            var playButton = Pill(header.transform, "PlayButton", ">", out var playLabel);
+            Le(playButton.gameObject, minW: 96f, prefW: 96f, minH: 80f, prefH: 80f);
+            var closeButton = Pill(header.transform, "CloseButton", "X", out _);
+            Le(closeButton.gameObject, minW: 88f, prefW: 88f, minH: 80f, prefH: 80f);
+
+            var loadingGroup = Node("Loading", root.transform);
+            Vlg(loadingGroup, 16f, new RectOffset(0, 0, 40, 40), TextAnchor.MiddleCenter);
+            Le(loadingGroup, minH: 200f, flexH: 1f);
+            var loadingText = Label(loadingGroup.transform, "LoadingText", "Preparing a question...", 38f, false, ThemeRole.Text, 0.7f, 24f);
+
+            var selectWordGroup = Node("SelectWord", root.transform);
+            Vlg(selectWordGroup, 20f, new RectOffset(0, 0, 0, 0), TextAnchor.UpperCenter, true, true, true, false);
+            Le(selectWordGroup, minH: 300f, flexH: 1f);
+
+            var promptGroup = Node("Prompt", selectWordGroup.transform);
+            Card(promptGroup, 32f);
+            Vlg(promptGroup, 8f, new RectOffset(24, 24, 20, 20), TextAnchor.MiddleCenter, true, true, true, false);
+            Le(promptGroup, minH: 140f, prefH: 156f);
+            var promptText = Label(promptGroup.transform, "PromptText", "Thai", 54f, true, ThemeRole.Text, 1f, 28f, 70f);
+            var promptPhonetics = Label(promptGroup.transform, "PromptPhonetics", "phonetics", 30f, false, ThemeRole.Text, 0.65f, 20f, 40f);
+
+            var optionsRoot = Node("Options", selectWordGroup.transform);
+            Vlg(optionsRoot, 16f, new RectOffset(0, 0, 0, 0), TextAnchor.UpperCenter, true, true, true, true);
+            Le(optionsRoot, minH: 240f, flexH: 1f);
+            var optionButtons = new Button[6];
+            var optionTexts = new TMP_Text[6];
+            var optionPhonetics = new TMP_Text[6];
+            var optionBgs = new Image[6];
+            for (var r = 0; r < 3; r++)
+            {
+                var row = Node($"OptionRow{r}", optionsRoot.transform);
+                Hlg(row, 16f, new RectOffset(0, 0, 0, 0), TextAnchor.MiddleCenter, true, true, true, true);
+                Le(row, minH: 108f, flexH: 1f);
+                for (var c = 0; c < 2; c++)
+                {
+                    var idx = r * 2 + c;
+                    var go = Node($"Option{idx}", row.transform);
+                    Card(go, 28f);
+                    Vlg(go, 4f, new RectOffset(16, 16, 12, 12), TextAnchor.MiddleCenter, true, true, true, false);
+                    Le(go, minW: 0f, minH: 104f, flexW: 1f, flexH: 1f);
+                    optionBgs[idx] = go.GetComponent<Image>();
+                    optionButtons[idx] = Btn(go);
+                    optionTexts[idx] = Label(go.transform, "Text", $"Option {idx + 1}", 36f, true, ThemeRole.Text, 1f, 20f, 46f);
+                    optionPhonetics[idx] = Label(go.transform, "Phonetics", string.Empty, 24f, false, ThemeRole.Text, 0.6f, 16f, 30f);
+                    optionPhonetics[idx].gameObject.SetActive(false);
+                }
+            }
+
+            var sentenceGroup = Node("Sentence", root.transform);
+            Vlg(sentenceGroup, 20f, new RectOffset(0, 0, 0, 0), TextAnchor.UpperCenter, true, true, true, false);
+            Le(sentenceGroup, minH: 300f, flexH: 1f);
+            var sentenceTranslation = Label(sentenceGroup.transform, "Translation", "Translation", 36f, false, ThemeRole.Text, 0.85f, 22f, 56f);
+
+            var displayRow = Node("DisplayRow", sentenceGroup.transform);
+            Hlg(displayRow, 12f, new RectOffset(0, 0, 0, 0), TextAnchor.MiddleCenter, true, true, true, true);
+            Le(displayRow, minH: 112f, prefH: 120f);
+            var displayButtons = new Button[6];
+            var displayTexts = new TMP_Text[6];
+            var displayPhonetics = new TMP_Text[6];
+            var displayBgs = new Image[6];
+            for (var i = 0; i < 6; i++)
+            {
+                var go = Node($"Display{i}", displayRow.transform);
+                Card(go, 22f);
+                Vlg(go, 2f, new RectOffset(8, 8, 8, 8), TextAnchor.MiddleCenter, true, true, true, false);
+                Le(go, minW: 0f, minH: 96f, flexW: 1f, flexH: 1f);
+                displayBgs[i] = go.GetComponent<Image>();
+                displayButtons[i] = Btn(go);
+                displayTexts[i] = Label(go.transform, "Text", "___", 32f, true, ThemeRole.Text, 1f, 18f, 44f);
+                displayPhonetics[i] = Label(go.transform, "Phonetics", string.Empty, 20f, false, ThemeRole.Text, 0.6f, 14f, 26f);
+                displayPhonetics[i].gameObject.SetActive(false);
+            }
+
+            var mixRoot = Node("Mix", sentenceGroup.transform);
+            Vlg(mixRoot, 14f, new RectOffset(0, 0, 0, 0), TextAnchor.UpperCenter, true, true, true, true);
+            Le(mixRoot, minH: 200f, flexH: 1f);
+            var mixButtons = new Button[8];
+            var mixTexts = new TMP_Text[8];
+            var mixPhonetics = new TMP_Text[8];
+            var mixBgs = new Image[8];
+            for (var r = 0; r < 2; r++)
+            {
+                var row = Node($"MixRow{r}", mixRoot.transform);
+                Hlg(row, 12f, new RectOffset(0, 0, 0, 0), TextAnchor.MiddleCenter, true, true, true, true);
+                Le(row, minH: 96f, flexH: 1f);
+                for (var c = 0; c < 4; c++)
+                {
+                    var idx = r * 4 + c;
+                    var go = Node($"Mix{idx}", row.transform);
+                    Card(go, 22f);
+                    Vlg(go, 2f, new RectOffset(8, 8, 8, 8), TextAnchor.MiddleCenter, true, true, true, false);
+                    Le(go, minW: 0f, minH: 92f, flexW: 1f, flexH: 1f);
+                    mixBgs[idx] = go.GetComponent<Image>();
+                    mixButtons[idx] = Btn(go);
+                    mixTexts[idx] = Label(go.transform, "Text", $"Word {idx + 1}", 32f, true, ThemeRole.Text, 1f, 18f, 44f);
+                    mixPhonetics[idx] = Label(go.transform, "Phonetics", string.Empty, 20f, false, ThemeRole.Text, 0.6f, 14f, 26f);
+                    mixPhonetics[idx].gameObject.SetActive(false);
+                }
+            }
+
+            var checkButton = WideButton(root.transform, "CheckButton", "Check", ButtonStyle.Primary, out var checkLabel);
+
+            var feedbackGroup = Node("Feedback", root.transform);
+            Round(feedbackGroup, 28f, ThemeRole.Positive, 0.2f);
+            Vlg(feedbackGroup, 10f, new RectOffset(24, 24, 18, 18), TextAnchor.MiddleCenter, true, true, true, false);
+            Le(feedbackGroup, minH: 140f);
+            var feedbackBg = feedbackGroup.GetComponent<Image>();
+            var feedbackTitle = Label(feedbackGroup.transform, "Title", "Right!", 38f, true, ThemeRole.Text, 1f, 24f, 48f);
+            var feedbackAnswer = Label(feedbackGroup.transform, "Answer", string.Empty, 30f, false, ThemeRole.Text, 0.8f, 20f);
+            var continueButton = WideButton(feedbackGroup.transform, "ContinueButton", "Continue", ButtonStyle.Primary, out var continueLabel);
+
+            var so = new SerializedObject(view);
+            so.FindProperty("kindText").objectReferenceValue = kindText;
+            so.FindProperty("playButton").objectReferenceValue = playButton;
+            so.FindProperty("playLabel").objectReferenceValue = playLabel;
+            so.FindProperty("closeButton").objectReferenceValue = closeButton;
+            so.FindProperty("loadingGroup").objectReferenceValue = loadingGroup;
+            so.FindProperty("loadingText").objectReferenceValue = loadingText;
+            so.FindProperty("selectWordGroup").objectReferenceValue = selectWordGroup;
+            so.FindProperty("promptGroup").objectReferenceValue = promptGroup;
+            so.FindProperty("promptText").objectReferenceValue = promptText;
+            so.FindProperty("promptPhoneticsText").objectReferenceValue = promptPhonetics;
+            SetArray(so.FindProperty("optionButtons"), optionButtons);
+            SetArray(so.FindProperty("optionTexts"), optionTexts);
+            SetArray(so.FindProperty("optionPhonetics"), optionPhonetics);
+            SetArray(so.FindProperty("optionBackgrounds"), optionBgs);
+            so.FindProperty("sentenceGroup").objectReferenceValue = sentenceGroup;
+            so.FindProperty("sentenceTranslationText").objectReferenceValue = sentenceTranslation;
+            SetArray(so.FindProperty("displayButtons"), displayButtons);
+            SetArray(so.FindProperty("displayTexts"), displayTexts);
+            SetArray(so.FindProperty("displayPhonetics"), displayPhonetics);
+            SetArray(so.FindProperty("displayBackgrounds"), displayBgs);
+            SetArray(so.FindProperty("mixButtons"), mixButtons);
+            SetArray(so.FindProperty("mixTexts"), mixTexts);
+            SetArray(so.FindProperty("mixPhonetics"), mixPhonetics);
+            SetArray(so.FindProperty("mixBackgrounds"), mixBgs);
+            so.FindProperty("checkButton").objectReferenceValue = checkButton;
+            so.FindProperty("checkLabel").objectReferenceValue = checkLabel;
+            so.FindProperty("feedbackGroup").objectReferenceValue = feedbackGroup;
+            so.FindProperty("feedbackBackground").objectReferenceValue = feedbackBg;
+            so.FindProperty("feedbackTitleText").objectReferenceValue = feedbackTitle;
+            so.FindProperty("feedbackAnswerText").objectReferenceValue = feedbackAnswer;
+            so.FindProperty("continueButton").objectReferenceValue = continueButton;
+            so.FindProperty("continueLabel").objectReferenceValue = continueLabel;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, QuestionPanelPath);
+            Object.DestroyImmediate(root);
+        }
+
+        static void BuildApp()
+        {
+            var root = Node("MythArmyApp", null);
+            Stretch(root, 0f, 0f);
+            var view = root.AddComponent<MythArmyAppView>();
+
+            var overlay = Node("Overlay", root.transform);
+            Stretch(overlay, 0f, 0f);
+            var overlayBg = overlay.AddComponent<Image>();
+            overlayBg.sprite = pixel;
+            Theme(overlay, ThemeRole.Surface, 1f);
+            Hlg(overlay, 0f, new RectOffset(40, 40, 40, 40), TextAnchor.MiddleCenter, true, true, false, false);
+
+            var column = Node("Column", overlay.transform);
+            Vlg(column, 24f, new RectOffset(0, 0, 0, 0), TextAnchor.MiddleCenter, true, true, true, false);
+            Le(column, minW: 0f, prefW: 880f, flexW: 0f);
+
+            var splash = AppCard(column.transform, "SplashPanel");
+            AddAppIcon(splash.transform);
+            var splashTitle = Label(splash.transform, "Title", "Myth Army", 56f, true, ThemeRole.Text, 1f, 32f, 72f);
+            var splashStatus = Label(splash.transform, "Status", "Loading...", 34f, false, ThemeRole.Text, 0.7f, 22f, 48f);
+
+            var waiting = AppCard(column.transform, "WaitingPanel");
+            AddAppIcon(waiting.transform);
+            var waitingText = Label(waiting.transform, "Text", "Connecting to KruChaang...", 38f, true, ThemeRole.Text, 1f, 24f);
+
+            var noHost = AppCard(column.transform, "NoHostPanel");
+            var noHostTitle = Label(noHost.transform, "Title", "KruChaang did not answer", 46f, true, ThemeRole.Text, 1f, 28f);
+            var noHostText = Label(noHost.transform, "Text", "Open Myth Army from the KruChaang app, or sign in here.", 32f, false, ThemeRole.Text, 0.75f);
+            var noHostPreview = WideButton(noHost.transform, "PreviewButton", "Preview (dev)", ButtonStyle.Primary, out var noHostPreviewLabel);
+
+            var login = AppCard(column.transform, "LoginPanel");
+            var loginTitle = Label(login.transform, "Title", "Sign in to play", 48f, true, ThemeRole.Text, 1f, 28f);
+            var loginPreview = WideButton(login.transform, "PreviewButton", "Preview (dev)", ButtonStyle.Primary, out var loginPreviewLabel);
+
+            var loading = AppCard(column.transform, "LoadingPanel");
+            var loadingText = Label(loading.transform, "Text", "Loading...", 40f, true, ThemeRole.Text, 1f, 24f);
+
+            var error = AppCard(column.transform, "ErrorPanel");
+            var errorText = Label(error.transform, "Text", "Could not connect. Check the internet and try again.", 34f, false, ThemeRole.Text, 0.85f);
+            var retryButton = WideButton(error.transform, "RetryButton", "Try again", ButtonStyle.Primary, out var retryLabel);
+
+            var debugRoot = Node("DebugLabel", root.transform);
+            var debugRect = (RectTransform)debugRoot.transform;
+            debugRect.anchorMin = Vector2.zero;
+            debugRect.anchorMax = new Vector2(1f, 0f);
+            debugRect.pivot = new Vector2(0f, 0f);
+            debugRect.offsetMin = new Vector2(16f, 16f);
+            debugRect.offsetMax = new Vector2(-16f, 64f);
+            var debugBg = debugRoot.AddComponent<Image>();
+            debugBg.sprite = pixel;
+            debugBg.raycastTarget = false;
+            Fixed(debugRoot, new Color(0.08f, 0.08f, 0.12f, 0.78f));
+            var debugText = Label(debugRoot.transform, "Text", string.Empty, 24f, false, ThemeRole.Fixed, 1f, 14f, 0f, true);
+            debugText.GetComponent<ThemeColor>().Tint = Color.white;
+            Stretch(debugText.gameObject, 12f, 0f);
+            debugRoot.SetActive(false);
+
+            var so = new SerializedObject(view);
+            so.FindProperty("overlayRoot").objectReferenceValue = overlay;
+            so.FindProperty("splashPanel").objectReferenceValue = splash;
+            so.FindProperty("splashTitle").objectReferenceValue = splashTitle;
+            so.FindProperty("splashStatus").objectReferenceValue = splashStatus;
+            so.FindProperty("waitingPanel").objectReferenceValue = waiting;
+            so.FindProperty("waitingText").objectReferenceValue = waitingText;
+            so.FindProperty("noHostPanel").objectReferenceValue = noHost;
+            so.FindProperty("noHostTitle").objectReferenceValue = noHostTitle;
+            so.FindProperty("noHostText").objectReferenceValue = noHostText;
+            so.FindProperty("noHostPreviewButton").objectReferenceValue = noHostPreview;
+            so.FindProperty("noHostPreviewLabel").objectReferenceValue = noHostPreviewLabel;
+            so.FindProperty("loginPanel").objectReferenceValue = login;
+            so.FindProperty("loginTitle").objectReferenceValue = loginTitle;
+            so.FindProperty("loginPreviewButton").objectReferenceValue = loginPreview;
+            so.FindProperty("loginPreviewLabel").objectReferenceValue = loginPreviewLabel;
+            so.FindProperty("loadingPanel").objectReferenceValue = loading;
+            so.FindProperty("loadingText").objectReferenceValue = loadingText;
+            so.FindProperty("errorPanel").objectReferenceValue = error;
+            so.FindProperty("errorText").objectReferenceValue = errorText;
+            so.FindProperty("retryButton").objectReferenceValue = retryButton;
+            so.FindProperty("retryLabel").objectReferenceValue = retryLabel;
+            so.FindProperty("debugLabelRoot").objectReferenceValue = debugRoot;
+            so.FindProperty("debugLabelText").objectReferenceValue = debugText;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, AppPath);
+            Object.DestroyImmediate(root);
+        }
+
+        static GameObject AppCard(Transform parent, string name)
+        {
+            var card = Node(name, parent);
+            Card(card, 40f, 0.96f);
+            Vlg(card, 24f, new RectOffset(40, 40, 44, 44), TextAnchor.MiddleCenter, true, true, true, false);
+            return card;
+        }
+
+        static void AddAppIcon(Transform parent)
+        {
+            var icon = Node("Icon", parent);
+            Le(icon, minW: 160f, minH: 160f, prefW: 160f, prefH: 160f);
+            var image = icon.AddComponent<Image>();
+            image.sprite = hutSprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
         }
     }
 }

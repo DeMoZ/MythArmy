@@ -19,6 +19,9 @@ namespace MythArmy.Dev
         };
 
         [SerializeField] GameObject entryPrefab;
+        [SerializeField] GameObject questionPanelPrefab;
+        [SerializeField] SampleContent sampleContent;
+        [SerializeField] GameTheme theme;
         [SerializeField] RectTransform gameRoot;
         [SerializeField] TextAsset localizationCsv;
         [SerializeField] MythArmyConfig config;
@@ -26,6 +29,7 @@ namespace MythArmy.Dev
         [SerializeField] TMP_FontAsset thaiBold;
 
         LocalGameServices services;
+        QuestionPanelView questionPanel;
         GameObject instance;
         MythArmyGame game;
         TMP_FontAsset defaultFont;
@@ -45,6 +49,11 @@ namespace MythArmy.Dev
             get { return game; }
         }
 
+        public QuestionPanelView QuestionPanel
+        {
+            get { return questionPanel; }
+        }
+
         public bool Exited
         {
             get { return exited; }
@@ -60,6 +69,7 @@ namespace MythArmy.Dev
             var table = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
             services = new LocalGameServices(table, Languages[0]);
             AddDefaultFallback();
+            ConfigureQuestionPanel();
             services.ExitRequested += OnExitRequested;
         }
 
@@ -109,8 +119,27 @@ namespace MythArmy.Dev
             services.ExitRequested -= OnExitRequested;
             services.Audio.Dispose();
             services = new LocalGameServices(table, language);
+            ConfigureQuestionPanel();
             services.ExitRequested += OnExitRequested;
             Launch();
+        }
+
+        void ConfigureQuestionPanel()
+        {
+            if (questionPanelPrefab == null || sampleContent == null)
+            {
+                return;
+            }
+
+            if (questionPanel == null)
+            {
+                var panelObject = Instantiate(questionPanelPrefab, gameRoot, false);
+                questionPanel = panelObject.GetComponent<QuestionPanelView>();
+                questionPanel.ApplyTheme(theme);
+                questionPanel.Hide();
+            }
+
+            services.ConfigurePanel(questionPanel, sampleContent, config);
         }
 
         public void ResetSave()
@@ -284,6 +313,12 @@ namespace MythArmy.Dev
             if (GUILayout.Button($"Language: {Languages[languageIndex]}"))
             {
                 CycleLanguage();
+            }
+
+            if (questionPanel != null && GUILayout.Button($"Questions: {(services.UsePanel ? "Panel" : "Scripted")}"))
+            {
+                services.UsePanel = !services.UsePanel;
+                RefreshPanels();
             }
 
             GUILayout.Label("Availability by preset (tap to cycle)");

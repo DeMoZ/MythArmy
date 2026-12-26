@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Myth Army — Local Host Test</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; font-family: system-ui, sans-serif; background: #141326; color: #f2f2f7; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #1e1c38; border-bottom: 1px solid #322f5c; }
+    button { padding: 6px 14px; border: 0; border-radius: 6px; background: #4a6cf7; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { background: #3b5ae0; }
+    main { flex: 1; display: flex; min-height: 0; }
+    iframe { flex: 1; border: 0; background: #000; }
+    aside { width: 260px; padding: 10px; overflow: auto; background: #18162e; border-left: 1px solid #322f5c; font-size: 13px; }
+    #log { margin: 0; padding: 0; list-style: none; font-family: ui-monospace, monospace; }
+    #log li { padding: 3px 0; border-bottom: 1px solid #262348; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Host Test (8001)</strong>
+    <button id="btn-pause" type="button">Pause</button>
+    <button id="btn-resume" type="button">Resume</button>
+    <button id="btn-back" type="button">Back</button>
+  </header>
+  <main>
+    <iframe id="game" src="http://localhost:8000/#host=chang&v=1" allow="autoplay"></iframe>
+    <aside>
+      <div><strong>Received types</strong></div>
+      <ul id="log"></ul>
+    </aside>
+  </main>
+  <script>
+    (function () {
+      var GAME_ORIGIN = "http://localhost:8000";
+      var frame = document.getElementById("game");
+      var logEl = document.getElementById("log");
+      var refreshCount = 0;
+
+      function base64Url(text) {
+        return btoa(text).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+      }
+
+      function makeFakeJwt(sub) {
+        var header = base64Url(JSON.stringify({ alg: "none", typ: "JWT" }));
+        var exp = Math.floor(Date.now() / 1000) + 3600;
+        var payload = base64Url(JSON.stringify({ sub: sub, exp: exp }));
+        return header + "." + payload + ".unsigned";
+      }
+
+      function appendLog(line) {
+        var li = document.createElement("li");
+        li.textContent = line;
+        logEl.appendChild(li);
+      }
+
+      function sendToGame(msg) {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage(msg, GAME_ORIGIN);
+        }
+      }
+
+      window.addEventListener("message", function (event) {
+        if (event.origin !== GAME_ORIGIN) {
+          return;
+        }
+        var msg = event.data;
+        if (typeof msg === "string") {
+          try { msg = JSON.parse(msg); } catch (e) { return; }
+        }
+        if (!msg || typeof msg.type !== "string") {
+          return;
+        }
+
+        if (msg.type === "exit") {
+          var reason = msg.payload && typeof msg.payload.reason === "string" ? " (" + msg.payload.reason + ")" : "";
+          appendLog("exit" + reason);
+        } else {
+          appendLog(msg.type);
+        }
+
+        if (msg.type === "ready") {
+          sendToGame({
+            v: 1,
+            type: "launch",
+            payload: {
+              token: makeFakeJwt("local-test-player"),
+              env: "dev",
+              apiUrl: "https://dev-api.kruchaang.win",
+              contentUrl: "https://content.kruchaang.win/dev/",
+              uiLang: "en",
+              learnLang: "th",
+              platform: "webgl",
+              muted: false,
+              isGuest: false
+            }
+          });
+        } else if (msg.type === "auth.refresh" && msg.id) {
+          refreshCount += 1;
+          sendToGame({
+            v: 1,
+            id: msg.id,
+            type: "auth.token",
+            payload: {
+              token: makeFakeJwt("local-test-player-" + refreshCount)
+            }
+          });
+        }
+      });
+
+      document.getElementById("btn-pause").addEventListener("click", function () {
+        sendToGame({ v: 1, type: "pause", payload: {} });
+      });
+      document.getElementById("btn-resume").addEventListener("click", function () {
+        sendToGame({ v: 1, type: "resume", payload: {} });
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        sendToGame({ v: 1, type: "back", payload: {} });
+      });
+    })();
+  </script>
+</body>
+</html>

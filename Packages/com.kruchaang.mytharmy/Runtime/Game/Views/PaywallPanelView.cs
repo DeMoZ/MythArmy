@@ -26,7 +26,7 @@ namespace MythArmy
             {
                 case UnlockMode.ComingSoon: return ui.Text(MythArmyTexts.PaywallComingSoon);
                 case UnlockMode.SignIn: return ui.Text(MythArmyTexts.PaywallSignIn, string.Empty).TrimEnd(' ', '\u2014');
-                default: return ui.Text(MythArmyTexts.PaywallUnlock, string.Empty).TrimEnd(' ', '\u2014');
+                default: return ui.Text(MythArmyTexts.PaywallUnlockPlain);
             }
         }
 

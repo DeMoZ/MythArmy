@@ -67,6 +67,15 @@ bash Tools/Web/deploy.sh main
 
 Every Pages deployment also gets `<hash>.mytharmy.pages.dev` and the alias `dev.mytharmy.pages.dev`, which Cloudflare Access does not cover by default. The Access application "KruChaang dev & staging" covers `dev.mytharmy.pages.dev` and `dev-mytharmy.kruchaang.win`; `*.mytharmy.pages.dev` is protected by the separate Access application "mytharmy - Cloudflare Pages" (the Pages preview protection). Checked 2026-12-17: `dev-mytharmy.kruchaang.win`, `dev.mytharmy.pages.dev` and a deployment address all answer 302 to `kruchaang.cloudflareaccess.com`.
 
+## Start-up
+
+`AppBootstrap` drives `MythArmyAppView` (`Content/MythArmyApp.prefab`) through `AppFlow` over `SdkHostLink` (`HostBridge`):
+
+- `Splash` → `WaitingForHost` when the page fragment has `#host=chang&v=1` (`HostMode.Unknown`), waiting up to 5 s of real time for a valid `launch` message from an allowed host origin (`http://localhost:8001` is added to `ExtraHostOrigins` only when the page hostname is `localhost`).
+- If a valid `launch` arrives within 5 s, `AppFlow` enters `Loading` → `Run`, skips the login panel, sets `IsHosted = true` (showing the header Back button), applies UI language through `LanguageMap`, sets `IGameAudio.Muted`, and on `env == "dev"` runs `DevProbe` (`GetMeAsync`, `GetProgressAsync("Thai")`, `RequestTokenAsync`) to populate the bottom-left debug label (`player ... · env dev · words ... · refresh ... · heap ... MB`, never printing tokens). Production hides the debug label and runs no probe.
+- If 5 s pass without a host launch, `AppFlow` enters `NoHost`. Without the `#host=chang&v=1` fragment, `AppFlow` enters `Login` immediately.
+- On dev hosts (`AppFlow.IsDev`: `dev-*`, `localhost`, `127.0.0.1`), `NoHost` and `Login` offer **Preview (dev)** (`AppFlow.StartPreview()`), which starts `MythArmyGame` on `LocalGameServices` (`LocalSave` in `PlayerPrefs` and the game's own `QuestionPanelView` over `LocalQuestionContent` / `SampleContent.asset`). Production hosts never offer Preview.
+
 ## Memory
 
 `MythArmyMemory` reads the WebAssembly heap size (`HEAPU8.length`, through `Runtime/Game/App/Plugins/WebGL/MythArmyMemory.jslib`); `AppBootstrap` logs `MYTHARMY heap <n> MB` to the browser console every 10 s on a dev host, as `AppFlow.IsDev` decides it (the hostname starts with `dev-`, or is `localhost` or `127.0.0.1`). The local services' dev toggle `FillCaps` (page address `?fillcaps`, honored on dev hosts only) tops the battle up to the body caps (1,500 units, 1,500 enemies, base hp very large), like `StressScene`.

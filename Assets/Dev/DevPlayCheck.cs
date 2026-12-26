@@ -31,12 +31,13 @@ namespace MythArmy.Dev
         const string Toasts = "Achievement toasts";
         const string SaveRelaunch = "Saved game across a relaunch";
         const string Back = "Back";
+        const string Panel = "Question panel";
         const string SaveRestart = "Saved game across Play-mode restarts";
 
         static readonly string[] Order =
         {
             Standalone, FirstEntry, WaveOne, Texts, Mechanics, Spawn, Waves, Fell, Tiers, Running, Answers, Cap, Soon,
-            SignIn, Unlock, Points, Camp, Toasts, SaveRelaunch, Back, SaveRestart, "Exceptions"
+            SignIn, Unlock, Points, Camp, Toasts, SaveRelaunch, Panel, Back, SaveRestart, "Exceptions"
         };
 
         const float Dt = 0.125f;
@@ -902,6 +903,8 @@ namespace MythArmy.Dev
                 c.World.EnemiesLeft >= Stats.HordeBodies(config.Waves, SavedWave) - 20,
                 $"wave {c.Wave} time {c.World.Time} left {c.World.EnemiesLeft}");
 
+            yield return RunPanelCheck();
+
             Check(Back, "standalone hides the Back button", !Rel(game.RunScreen.transform, "Header/BackButton").gameObject.activeSelf);
             host.IsHosted = true;
             game.RefreshHosted();
@@ -922,6 +925,120 @@ namespace MythArmy.Dev
             Check(SaveRestart, "state written for the cold start of phase 2", PlayerPrefs.GetString(LocalSave.Key).Length > 0);
 
             Finish();
+        }
+
+        IEnumerator RunPanelCheck()
+        {
+            var host = bootstrap.Services;
+            var panel = bootstrap.QuestionPanel;
+            Check(Panel, "question panel prefab is wired", panel != null && host.SampleSource != null);
+            if (panel == null || host.SampleSource == null)
+            {
+                yield break;
+            }
+
+            host.UsePanel = true;
+            var savedGuard = C.Save.Run.UnitLevels[0];
+            var savedLevels = (int[])C.Save.Run.UnitLevels.Clone();
+            G.RunScreen.RefreshRows();
+
+            Press(Row(0, "AnswerButton"));
+            yield return Frames(2);
+            Check(Panel, "tier 1 opens real question panel with 4 options", panel.IsShown && panel.VisibleOptionCount == 4,
+                $"shown {panel.IsShown} options {panel.VisibleOptionCount}");
+
+            var prompt = panel.PromptText;
+            var matchedWord = System.Linq.Enumerable.FirstOrDefault(host.SampleSource.Words, w => w.LearnWord == prompt);
+            var expectedText = matchedWord != null ? matchedWord.Translation(host.Player.UiLanguage) : string.Empty;
+            var correctIdx = -1;
+            for (var i = 0; i < panel.VisibleOptionCount; i++)
+            {
+                if (panel.OptionText(i) == expectedText)
+                {
+                    correctIdx = i;
+                    break;
+                }
+            }
+
+            Check(Panel, "tier 1 shows the right translation among options", correctIdx >= 0, $"prompt '{prompt}' expected '{expectedText}'");
+            if (correctIdx >= 0)
+            {
+                Rel(panel.transform, $"Option{correctIdx}").GetComponent<Button>().onClick.Invoke();
+                Rel(panel.transform, "CheckButton").GetComponent<Button>().onClick.Invoke();
+                yield return Frames(2);
+                Check(Panel, "tier 1 right answer raises Guard", C.Save.Run.UnitLevels[0] == savedGuard + 1,
+                    $"{savedGuard} -> {C.Save.Run.UnitLevels[0]}");
+            }
+
+            Rel(panel.transform, "CloseButton").GetComponent<Button>().onClick.Invoke();
+            yield return Frames(2);
+            Check(Panel, "closing panel hides it", !panel.IsShown);
+
+            for (var t = 0; t < 3; t++)
+            {
+                SetLevel(t, Mathf.Max(C.Save.Run.UnitLevels[t], 3));
+            }
+
+            var spearBefore = C.Save.Run.UnitLevels[3];
+            G.RunScreen.RefreshRows();
+            Press(Row(3, "AnswerButton"));
+            yield return Frames(2);
+            Check(Panel, "tier 4 opens sentence question on panel", panel.IsShown && panel.VisibleDisplayCount >= 2 && panel.VisibleMixCount >= 2,
+                $"display {panel.VisibleDisplayCount} mix {panel.VisibleMixCount}");
+
+            var sentenceTranslation = panel.SentenceTranslation;
+            var matchedSentence = System.Linq.Enumerable.FirstOrDefault(host.SampleSource.Sentences,
+                s => s.Translation(host.Player.UiLanguage) == sentenceTranslation);
+            var placedAll = false;
+            if (matchedSentence != null)
+            {
+                var wordMap = new Dictionary<string, QuestionWord>();
+                foreach (var w in host.SampleSource.Words)
+                {
+                    wordMap[w.Key] = w;
+                }
+
+                for (var slot = 0; slot < matchedSentence.Words.Count && slot < panel.VisibleDisplayCount; slot++)
+                {
+                    var displayText = Rel(panel.transform, $"Display{slot}/Text").GetComponent<TMP_Text>().text;
+                    if (displayText != "___")
+                    {
+                        continue;
+                    }
+
+                    var neededKey = SentenceQuestionPreparer.FormKey(matchedSentence.Words[slot], wordMap);
+                    var needed = wordMap[neededKey].LearnWord;
+                    for (var m = 0; m < panel.VisibleMixCount; m++)
+                    {
+                        if (panel.MixText(m) == needed)
+                        {
+                            Rel(panel.transform, $"Mix{m}").GetComponent<Button>().onClick.Invoke();
+                            break;
+                        }
+                    }
+                }
+
+                placedAll = panel.CheckInteractable;
+                if (placedAll)
+                {
+                    Rel(panel.transform, "CheckButton").GetComponent<Button>().onClick.Invoke();
+                    yield return Frames(2);
+                }
+            }
+
+            Check(Panel, "tier 4 sentence answer raises Spear Thrower", placedAll && C.Save.Run.UnitLevels[3] == spearBefore + 1,
+                $"placed {placedAll} level {spearBefore} -> {C.Save.Run.UnitLevels[3]}");
+            Rel(panel.transform, "CloseButton").GetComponent<Button>().onClick.Invoke();
+            yield return Frames(2);
+
+            Array.Copy(savedLevels, C.Save.Run.UnitLevels, savedLevels.Length);
+            for (var t = 0; t < 8; t++)
+            {
+                C.World.SetUnit(t, savedLevels[t], C.Save.Meta.Ranks[t]);
+            }
+
+            host.UsePanel = false;
+            G.RunScreen.RefreshRows();
         }
 
         IEnumerator RunRestart()

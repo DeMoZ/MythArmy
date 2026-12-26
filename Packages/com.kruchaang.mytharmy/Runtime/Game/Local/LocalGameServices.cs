@@ -24,9 +24,12 @@ namespace MythArmy
 
         public bool IsHosted { get; set; }
         public bool FillCaps { get; set; }
+        public bool UsePanel { get; set; }
+        public LocalQuestionContent SampleSource { get; private set; }
+        public QuestionService PanelQuestions { get; private set; }
 
         IPlayerInfo IGameServices.Player => Player;
-        IQuestionService IGameServices.Questions => Questions;
+        IQuestionService IGameServices.Questions => UsePanel && PanelQuestions != null ? (IQuestionService)PanelQuestions : Questions;
         ISaveStore IGameServices.Save => Save;
         IEntitlementStore IGameServices.Entitlements => Entitlements;
         IGameTexts IGameServices.Texts => Texts;
@@ -34,6 +37,13 @@ namespace MythArmy
 
         public event Action ExitRequested;
         public event Action SignInRequested;
+
+        public void ConfigurePanel(IQuestionPanel panel, SampleContent sample, MythArmyConfig config)
+        {
+            SampleSource = new LocalQuestionContent(sample);
+            var starterWords = config != null ? config.StarterWords : 50;
+            PanelQuestions = new QuestionService(panel, SampleSource, Player, Texts, Audio, starterWords, 0.8f);
+        }
 
         public void SetLanguage(string language)
         {

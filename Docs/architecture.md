@@ -32,9 +32,24 @@ Why not Unity Entities: no Web support for Entities Graphics, it needs a scripta
 
 The game owns the seams it needs, in `Runtime/Game/Services/`, and `MythArmyGame.Launch(IGameServices, RectTransform)` receives them. `IGameServices` groups `IPlayerInfo` (guest flag, UI and learn language), `IQuestionService` / `IQuestionSession` (availability per preset, the question panel and its answers), `ISaveStore` (load, `MarkChanged`, `Flush`, `Reloaded`), `IEntitlementStore` (`UnlockOffer`, purchases with a `PurchaseOutcome`), `IGameTexts`, `IGameAudio`, plus `IsHosted`, `Exit(string reason)` and `RequestSignIn()`. The question value types (`QuestionPreset`, `QuestionKind`, `PromptMode`, `QuestionAvailability`, `AnswerResult`) live in `Runtime/Game/Questions/Model/`. Colors and fonts come from the `GameTheme` asset `Content/MythArmyTheme.asset`; the Thai fonts are in `Content/Fonts/`.
 
-`LocalGameServices` (`Runtime/Game/Local/`) is the local implementation used by `DevScene`, the dev checks and standalone play: `LocalSave` over `PlayerPrefs` (key `MythArmy.LocalSave`), `LocalEntitlements` (grant, revoke, can-purchase, guest, a scripted outcome), `LocalTexts` over the shipped CSV, `LocalAudio` and `ScriptedQuestionService`, which opens a stand-in panel with Right, Wrong and Close buttons. The web implementations over the SDK will live in `Runtime/Game/Web/` and are the only code there that uses SDK v1 types. `RunController` and the views never see the SDK.
+`LocalGameServices` (`Runtime/Game/Local/`) is the local implementation used by `DevScene`, the dev checks and standalone play: `LocalSave` over `PlayerPrefs` (key `MythArmy.LocalSave`), `LocalEntitlements` (grant, revoke, can-purchase, guest, a scripted outcome), `LocalTexts` over the shipped CSV, `LocalAudio`, `LocalQuestionContent` + `LocalProgress` over `SampleContent`, and `ScriptedQuestionService` (with a runtime toggle between scripted answers and the real `QuestionPanelView`). The web implementations over the SDK live in `Runtime/Game/Web/` (`SdkGameServices`, `ContentQuestionSource`, `ProgressStore`, `BackendSaveStore`, `BackendEntitlements`) and are the only code there that uses SDK v1 types besides `SdkHostLink` and `DevProbe` in `Runtime/Game/App/`. `RunController` and the views never see the SDK.
 
 `LanguageMap` turns a host language (a sheet column name or a code such as `ru` or `zh-CN`) or a `SystemLanguage` into the CSV column, English when unknown.
+
+## Questions
+
+`Runtime/Game/Questions/` owns the question flow, panel and builder:
+
+| File | Role |
+|---|---|
+| `QuestionPanelView` + `Content/QuestionPanel.prefab` | Plain uGUI + TMP implementation of `IQuestionPanel`, styled with `GameTheme` (header with kind/sound/close, loading, Select Word with 4–6 options, Build Sentence with display/mix chips, Check, feedback with Continue) |
+| `QuestionSession` | Async question flow over `IQuestionPanel`, `IQuestionContent`, `IGameAudio` and `IProgressRecorder`; sentence answers checked with SDK `LearningRules.CheckSentence`; word and sentence sounds played in order |
+| `BlurSnapshot` | Background blur capture using `Awaitable.EndOfFrameAsync` |
+| `QuestionBuilder` + `PresetRules` | Preset validation, availability, candidate selection and Select Word distractor generation |
+| `SentenceQuestionPreparer` | Hidden word selection (`PresetRules.SelectHiddenIndices`) and mix chip preparation |
+| `QuestionService` | Implements `IQuestionService` over one `IQuestionPanel` and `IQuestionContentSource` (retrying missing content on `Open`) |
+
+**Pick rule:** Select Word candidates are the player's played words present in the content base, filled up to `MythArmyConfig.StarterWords` (50) with the first unplayed words in vocabulary book order (sections → lessons → keys); unplayed words count as mark 0 and never answered. Sentence tiers use only played sentences with at least `WordsToPlace` words (and for `SoundOnly`, every word having a sound). Candidates are ordered by mark ascending, then oldest answer time ascending, skipping the previous key when another exists. Select Word distractors come from the same vocabulary section first, then any, with unique translation text and unique Thai spelling.
 
 ## Measurements
 

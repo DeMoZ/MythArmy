@@ -9,7 +9,11 @@ namespace MythArmy.Web
     public static class WebSceneTools
     {
         const string ScenePath = "Assets/Web/Main.unity";
+        const string AppPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyApp.prefab";
         const string EntryPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyEntry.prefab";
+        const string QuestionPanelPath = "Packages/com.kruchaang.mytharmy/Content/QuestionPanel.prefab";
+        const string SamplePath = "Packages/com.kruchaang.mytharmy/Content/Dev/SampleContent.asset";
+        const string ConfigPath = "Packages/com.kruchaang.mytharmy/Content/MythArmyConfig.asset";
         const string CsvPath = "Packages/com.kruchaang.mytharmy/Content/Localization/MythArmy.csv";
         const string ThemePath = "Packages/com.kruchaang.mytharmy/Content/MythArmyTheme.asset";
 
@@ -39,7 +43,11 @@ namespace MythArmy.Web
             rootRect.offsetMax = Vector2.zero;
             var bootstrap = new GameObject("AppBootstrap").AddComponent<AppBootstrap>();
             var so = new SerializedObject(bootstrap);
+            so.FindProperty("appPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(AppPath);
             so.FindProperty("entryPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EntryPath);
+            so.FindProperty("questionPanelPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(QuestionPanelPath);
+            so.FindProperty("sampleContent").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SampleContent>(SamplePath);
+            so.FindProperty("config").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MythArmyConfig>(ConfigPath);
             so.FindProperty("gameRoot").objectReferenceValue = rootRect;
             so.FindProperty("localizationCsv").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(CsvPath);
             so.FindProperty("theme").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameTheme>(ThemePath);
