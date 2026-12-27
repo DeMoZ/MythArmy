@@ -17,6 +17,7 @@ namespace MythArmy
         readonly Dictionary<string, ProgressEntry> sentences = new Dictionary<string, ProgressEntry>(StringComparer.Ordinal);
         readonly HashSet<string> pendingWords = new HashSet<string>(StringComparer.Ordinal);
         readonly HashSet<string> pendingSentences = new HashSet<string>(StringComparer.Ordinal);
+        bool abandoned;
         Task inFlight;
 
         public ProgressStore(BackendClient backend, string language = "Thai", Func<DateTimeOffset> utcNow = null)
@@ -42,9 +43,16 @@ namespace MythArmy
             StoreAll(loaded.Sentences, sentenceLogs, sentences);
         }
 
+        public void Abandon()
+        {
+            abandoned = true;
+            pendingWords.Clear();
+            pendingSentences.Clear();
+        }
+
         public void RecordWordAnswer(string key, bool isCorrect)
         {
-            if (string.IsNullOrEmpty(key))
+            if (abandoned || string.IsNullOrEmpty(key))
             {
                 return;
             }
@@ -56,7 +64,7 @@ namespace MythArmy
 
         public void RecordSentenceAnswer(string key, bool isCorrect, IReadOnlyList<string> wrongWordKeys)
         {
-            if (string.IsNullOrEmpty(key))
+            if (abandoned || string.IsNullOrEmpty(key))
             {
                 return;
             }
@@ -83,11 +91,21 @@ namespace MythArmy
 
         public void Flush()
         {
+            if (abandoned)
+            {
+                return;
+            }
+
             _ = FlushAsync();
         }
 
         public async Task FlushAsync()
         {
+            if (abandoned)
+            {
+                return;
+            }
+
             if (inFlight != null && !inFlight.IsCompleted)
             {
                 await inFlight;

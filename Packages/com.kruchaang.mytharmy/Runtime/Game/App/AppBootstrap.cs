@@ -2,6 +2,7 @@ using System;
 using KruChaang.Games;
 using TMPro;
 using UnityEngine;
+using SdkHostMode = KruChaang.Games.HostMode;
 
 namespace MythArmy
 {
@@ -9,6 +10,7 @@ namespace MythArmy
     {
         const float HeapLogSeconds = 10f;
         const float DebugRefreshSeconds = 1f;
+        const string DefaultGoogleClientId = "461225971806-k8i5gv2rl3nn4f4nq9imqgem09j8nn5k.apps.googleusercontent.com";
 
         [SerializeField] GameObject appPrefab;
         [SerializeField] GameObject entryPrefab;
@@ -18,67 +20,78 @@ namespace MythArmy
         [SerializeField] RectTransform gameRoot;
         [SerializeField] TextAsset localizationCsv;
         [SerializeField] GameTheme theme;
+        [SerializeField] string googleWebClientId = DefaultGoogleClientId;
         [SerializeField] string editorUrlOverride;
 
-        LocalGameServices services;
+        LocalizationTable localizationTable;
+        LocalTexts texts;
+        LocalAudio audio;
         GameUi appUi;
         MythArmyAppView appView;
         QuestionPanelView questionPanel;
         GameObject instance;
         MythArmyGame game;
         SdkHostLink link;
-        AppFlow flow;
+        AppSessionController sessionController;
         GameHostEvents hostEvents;
-        DevProbe probe;
         bool isDev;
-        bool hosted;
-        bool launched;
+        string url;
         float nextHeapLog;
         float nextDebugRefresh;
 
         void Start()
         {
-            var url = ResolveUrl();
+            url = ResolveUrl();
             isDev = AppFlow.IsDev(url);
             AddDefaultFallback();
-            var table = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
-            services = CreateServices(url, table, LanguageMap.ColumnName(Application.systemLanguage));
-            appUi = new GameUi(services.Texts, theme);
+            localizationTable = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
+            var initialLanguage = LanguageMap.ColumnName(Application.systemLanguage);
+            texts = new LocalTexts(localizationTable, initialLanguage);
+            audio = new LocalAudio();
+            appUi = new GameUi(texts, theme);
 
             if (appPrefab != null && gameRoot != null)
             {
                 var appObject = Instantiate(appPrefab, gameRoot.parent != null ? gameRoot.parent : gameRoot, false);
                 appView = appObject.GetComponent<MythArmyAppView>();
                 appView.Bind(appUi);
+                appView.GoogleClicked += OnGoogleClicked;
+                appView.GuestClicked += OnGuestClicked;
                 appView.PreviewClicked += OnPreviewClicked;
                 appView.RetryClicked += OnRetryClicked;
                 appView.SetDebugLabel(string.Empty);
                 appView.transform.SetAsLastSibling();
             }
 
-            if (questionPanelPrefab != null && sampleContent != null)
+            if (questionPanelPrefab != null)
             {
                 var panelObject = Instantiate(questionPanelPrefab, gameRoot, false);
                 questionPanel = panelObject.GetComponent<QuestionPanelView>();
                 questionPanel.ApplyTheme(theme);
                 questionPanel.Hide();
-                services.ConfigurePanel(questionPanel, sampleContent, config);
-                services.UsePanel = true;
             }
 
-            link = new SdkHostLink(url, Time.realtimeSinceStartup, services.Audio, OnLanguageFromHost, logTraffic: isDev);
-            link.Started += OnHostStarted;
-            flow = new AppFlow(link, isDev);
-            flow.Changed += OnFlowChanged;
-            services.ExitRequested += OnServiceExit;
-            hostEvents = new GameHostEvents(link, services.Save, StoreGame, OnPaused, RequestGameExit);
-
-            if (link.Launch.HasValue)
+            link = new SdkHostLink(url, Time.realtimeSinceStartup, audio, OnLanguageFromHost, logTraffic: isDev);
+            var options = new PlayerSessionOptions
             {
-                OnHostStarted(link.Launch.Value);
-            }
-
-            flow.Tick(Time.realtimeSinceStartup);
+                GameId = BackendSaveStore.DefaultGameId,
+                GoogleWebClientId = googleWebClientId,
+                EditorEnvironment = isDev ? GameEnvironment.Dev : GameEnvironment.Production
+            };
+            sessionController = new AppSessionController(
+                link,
+                isDev,
+                options,
+                CreateSdkServices,
+                CreatePreviewServices,
+                () => Time.unscaledTime,
+                LaunchGame,
+                TeardownGame,
+                StoreGame,
+                RefreshAccount);
+            sessionController.StateChanged += OnStateChanged;
+            sessionController.UiChanged += OnUiChanged;
+            sessionController.Start(Time.realtimeSinceStartup);
             SyncView();
         }
 
@@ -92,13 +105,14 @@ namespace MythArmy
 
         void Update()
         {
-            flow?.Tick(Time.realtimeSinceStartup);
+            sessionController?.Tick(Time.realtimeSinceStartup);
             if (isDev && Time.unscaledTime >= nextHeapLog)
             {
                 nextHeapLog = Time.unscaledTime + HeapLogSeconds;
                 Debug.Log($"MYTHARMY heap {MythArmyMemory.HeapBytes / 1048576f:F1} MB");
             }
 
+            var probe = sessionController?.Probe;
             if (probe != null && probe.IsActive && appView != null && Time.unscaledTime >= nextDebugRefresh)
             {
                 nextDebugRefresh = Time.unscaledTime + DebugRefreshSeconds;
@@ -117,96 +131,138 @@ namespace MythArmy
             return Application.absoluteURL ?? string.Empty;
         }
 
+        SdkGameServices CreateSdkServices(PlayerSession session, SdkHostMode hostMode)
+        {
+            if (!string.IsNullOrEmpty(session.UiLanguage))
+            {
+                texts.SetLanguage(LanguageMap.ColumnName(session.UiLanguage));
+            }
+
+            var starterWords = config != null ? config.StarterWords : 50;
+            return new SdkGameServices(
+                session,
+                hostMode,
+                questionPanel,
+                texts,
+                audio,
+                () => Time.unscaledTime,
+                reason => link?.Exit(reason),
+                starterWords,
+                0.8f,
+                BackendSaveStore.DefaultGameId,
+                onContinueWithGoogle: () => _ = sessionController.ContinueWithGoogleFromCampAsync(),
+                onSignOut: () => _ = sessionController.SignOutFromCampAsync());
+        }
+
+        LocalGameServices CreatePreviewServices()
+        {
+            var local = CreateServices(url, localizationTable, LanguageMap.ColumnName(Application.systemLanguage));
+            if (questionPanel != null && sampleContent != null)
+            {
+                local.ConfigurePanel(questionPanel, sampleContent, config);
+                local.UsePanel = true;
+            }
+
+            local.ExitRequested += () => link?.Exit(local.LastExitReason);
+            return local;
+        }
+
         void OnLanguageFromHost(string language)
         {
-            services.SetLanguage(language);
+            texts.SetLanguage(language);
             if (appView != null && appUi != null)
             {
                 appView.RefreshTexts(appUi);
             }
         }
 
-        void OnHostStarted(HostLaunch launch)
+        void OnGoogleClicked()
         {
-            hosted = true;
-            services.IsHosted = true;
-            services.Player.IsGuest = launch.IsGuest;
-            services.Player.LearnLanguage = launch.LearnLang;
-            game?.RefreshHosted();
-            if (string.Equals(launch.Env, "dev", StringComparison.Ordinal))
-            {
-                RunDevProbeAsync(launch);
-            }
-            else
-            {
-                probe = null;
-                appView?.SetDebugLabel(string.Empty);
-            }
+            _ = sessionController?.SignInWithGoogleAsync();
         }
 
-        async void RunDevProbeAsync(HostLaunch launch)
+        void OnGuestClicked()
         {
-            probe = new DevProbe();
-            var apiUrl = link.Bridge != null ? link.Bridge.Launch?.ApiUrl : null;
-            await probe.RunAsync(link.Mode, launch, link.Bridge?.Protocol, apiUrl);
-            if (this != null && appView != null && probe != null && probe.IsActive)
-            {
-                appView.SetDebugLabel(probe.FormatLabel(MythArmyMemory.HeapBytes / 1048576f));
-            }
+            _ = sessionController?.SignInAsGuestAsync();
         }
 
         void OnPreviewClicked()
         {
-            if (flow != null && flow.StartPreview())
-            {
-                if (isDev)
-                {
-                    probe = DevProbe.CreatePreview();
-                    appView?.SetDebugLabel(probe.FormatLabel(MythArmyMemory.HeapBytes / 1048576f));
-                }
-            }
+            sessionController?.StartPreview();
         }
 
         void OnRetryClicked()
         {
-            flow?.Retry();
+            _ = sessionController?.RetryAsync();
         }
 
-        void OnFlowChanged(AppState state)
+        void OnStateChanged(AppState state)
         {
             SyncView();
-            if (state == AppState.Loading)
-            {
-                LaunchGame();
-                flow.LoadFinished(true);
-            }
+        }
+
+        void OnUiChanged()
+        {
+            SyncView();
         }
 
         void SyncView()
         {
-            if (appView != null && flow != null)
-            {
-                appView.ShowState(flow.State, flow.PreviewAvailable);
-                appView.transform.SetAsLastSibling();
-            }
-        }
-
-        void LaunchGame()
-        {
-            if (launched)
+            if (appView == null || sessionController == null)
             {
                 return;
             }
 
-            launched = true;
+            appView.ShowState(sessionController.State, sessionController.PreviewAvailable);
+            appView.SetAuthState(sessionController.AuthBusy, sessionController.AuthError);
+            var probe = sessionController.Probe;
+            appView.SetDebugLabel(probe != null && probe.IsActive
+                ? probe.FormatLabel(MythArmyMemory.HeapBytes / 1048576f)
+                : string.Empty);
+            appView.transform.SetAsLastSibling();
+        }
+
+        void LaunchGame(IGameServices activeServices)
+        {
+            TeardownGame();
             instance = Instantiate(entryPrefab);
             game = instance.GetComponent<MythArmyGame>();
-            game.FillCaps = services.FillCaps;
-            game.Launch(services, gameRoot);
-            if (hosted)
+            if (activeServices is LocalGameServices local)
             {
-                game.RefreshHosted();
+                game.FillCaps = local.FillCaps;
             }
+
+            game.Launch(activeServices, gameRoot);
+            hostEvents = new GameHostEvents(link, activeServices.Save, StoreGame, OnPaused, RequestGameExit);
+            appView?.transform.SetAsLastSibling();
+        }
+
+        void TeardownGame()
+        {
+            hostEvents?.Dispose();
+            hostEvents = null;
+            if (questionPanel != null)
+            {
+                questionPanel.Hide();
+                questionPanel.transform.SetParent(gameRoot, false);
+            }
+
+            if (game != null)
+            {
+                game.End();
+                game = null;
+            }
+
+            if (instance != null)
+            {
+                Destroy(instance);
+                instance = null;
+            }
+        }
+
+        void RefreshAccount()
+        {
+            game?.Controller?.RefreshAccount();
         }
 
         void StoreGame()
@@ -226,11 +282,6 @@ namespace MythArmy
             }
         }
 
-        void OnServiceExit()
-        {
-            link?.Exit(services.LastExitReason);
-        }
-
         void OnPaused(bool paused)
         {
             game?.SetPaused(paused);
@@ -239,37 +290,33 @@ namespace MythArmy
 
         void OnApplicationPause(bool paused)
         {
-            if (paused && services != null)
+            if (paused && sessionController?.ActiveServices != null)
             {
-                services.Save.Flush();
+                StoreGame();
+                sessionController.ActiveServices.Save.Flush();
             }
         }
 
         void OnDestroy()
         {
-            hostEvents?.Dispose();
+            TeardownGame();
             if (appView != null)
             {
+                appView.GoogleClicked -= OnGoogleClicked;
+                appView.GuestClicked -= OnGuestClicked;
                 appView.PreviewClicked -= OnPreviewClicked;
                 appView.RetryClicked -= OnRetryClicked;
             }
 
-            if (flow != null)
+            if (sessionController != null)
             {
-                flow.Changed -= OnFlowChanged;
+                sessionController.StateChanged -= OnStateChanged;
+                sessionController.UiChanged -= OnUiChanged;
+                sessionController.Dispose();
             }
 
-            if (link != null)
-            {
-                link.Started -= OnHostStarted;
-                link.Dispose();
-            }
-
-            if (services != null)
-            {
-                services.ExitRequested -= OnServiceExit;
-                services.Audio.Dispose();
-            }
+            link?.Dispose();
+            audio?.Dispose();
         }
 
         void AddDefaultFallback()

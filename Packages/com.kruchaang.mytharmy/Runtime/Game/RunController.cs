@@ -302,6 +302,24 @@ namespace MythArmy
             return true;
         }
 
+        public bool HasStandaloneAccount => services.HasStandaloneAccount;
+        public bool IsGuest => services.Player.IsGuest;
+
+        public void ContinueWithGoogle()
+        {
+            services.ContinueWithGoogle();
+        }
+
+        public void SignOut()
+        {
+            services.SignOut();
+        }
+
+        public void RefreshAccount()
+        {
+            Changed?.Invoke();
+        }
+
         public void Store()
         {
             services.Save.MarkChanged(save);

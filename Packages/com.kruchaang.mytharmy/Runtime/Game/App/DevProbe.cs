@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using KruChaang.Games;
+using SdkHostMode = KruChaang.Games.HostMode;
 
 namespace MythArmy
 {
@@ -17,6 +18,7 @@ namespace MythArmy
         public string Env => env;
         public string WordsPart => wordsPart;
         public string RefreshPart => refreshPart;
+        public string ContentVersion { get; set; }
 
         public static DevProbe CreatePreview()
         {
@@ -37,35 +39,28 @@ namespace MythArmy
                 return string.Empty;
             }
 
-            return $"player {playerPart} \u00b7 env {env} \u00b7 words {wordsPart} \u00b7 refresh {refreshPart} \u00b7 heap {heapMb:F1} MB";
+            var contentPart = string.IsNullOrEmpty(ContentVersion) ? string.Empty : $" \u00b7 content {ContentVersion}";
+            return $"player {playerPart} \u00b7 env {env} \u00b7 words {wordsPart} \u00b7 refresh {refreshPart}{contentPart} \u00b7 heap {heapMb:F1} MB";
         }
 
-        public async Task RunAsync(
-            HostMode mode,
-            HostLaunch launch,
-            ProtocolBridge protocol,
-            string apiUrl,
-            IHttpTransport httpTransport = null,
-            IRealtimeDelay delay = null)
+        public async Task RunAsync(PlayerSession session, SdkHostMode hostMode, ProtocolBridge protocol = null)
         {
-            if (!string.Equals(launch.Env, "dev", StringComparison.Ordinal))
+            if (session == null || session.Environment != GameEnvironment.Dev)
             {
                 active = false;
                 return;
             }
 
             active = true;
-            env = launch.Env;
-            if (protocol == null || string.IsNullOrEmpty(apiUrl))
+            env = EnvironmentTable.ToWireName(session.Environment);
+            if (session.Backend == null)
             {
                 return;
             }
 
-            var tokens = new HostTokenSource(protocol);
-            var client = new BackendClient(apiUrl, httpTransport ?? new UnityWebRequestTransport(), tokens, delay: delay);
             try
             {
-                var me = await client.GetMeAsync();
+                var me = await session.Backend.GetMeAsync();
                 playerPart = string.IsNullOrEmpty(me.PlayerId) ? "-" : me.PlayerId;
             }
             catch (BackendException exception)
@@ -79,7 +74,7 @@ namespace MythArmy
 
             try
             {
-                var progress = await client.GetProgressAsync("Thai");
+                var progress = await session.Backend.GetProgressAsync("Thai");
                 wordsPart = $"{progress.Words.Count}";
             }
             catch (BackendException exception)
@@ -91,7 +86,7 @@ namespace MythArmy
                 wordsPart = "err";
             }
 
-            if (mode == HostMode.Hosted)
+            if (hostMode == SdkHostMode.Bridge && protocol != null)
             {
                 try
                 {

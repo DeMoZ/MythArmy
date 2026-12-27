@@ -17,6 +17,9 @@ namespace MythArmy
         [SerializeField] TMP_Text achievementsTitle;
         [SerializeField] Transform achievementsRoot;
         [SerializeField] CampAchievementRowView achievementTemplate;
+        [SerializeField] GameObject footerRoot;
+        [SerializeField] Button accountButton;
+        [SerializeField] TMP_Text accountLabel;
 
         CampRankRowView[] rankRows;
         CampAchievementRowView[] achievementRows;
@@ -44,6 +47,11 @@ namespace MythArmy
             base.Bind(controller, ui);
             backButton.onClick.RemoveAllListeners();
             backButton.onClick.AddListener(() => onBack());
+            if (accountButton != null)
+            {
+                accountButton.onClick.RemoveAllListeners();
+                accountButton.onClick.AddListener(OnAccountClicked);
+            }
         }
 
         public override void Refresh()
@@ -60,6 +68,28 @@ namespace MythArmy
             for (var i = 0; i < achievementRows.Length; i++)
             {
                 achievementRows[i].Refresh(Controller, Ui, Achievements.Ids[i]);
+            }
+
+            if (footerRoot != null)
+            {
+                var show = Controller.HasStandaloneAccount;
+                footerRoot.SetActive(show);
+                if (show && accountLabel != null)
+                {
+                    accountLabel.text = Ui.Text(Controller.IsGuest ? MythArmyTexts.AppLoginGoogle : MythArmyTexts.SignOut);
+                }
+            }
+        }
+
+        void OnAccountClicked()
+        {
+            if (Controller.IsGuest)
+            {
+                Controller.ContinueWithGoogle();
+            }
+            else
+            {
+                Controller.SignOut();
             }
         }
     }

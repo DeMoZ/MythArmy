@@ -31,6 +31,9 @@ namespace MythArmy
     {
         readonly PlayerSession session;
         readonly Action<string> onExit;
+        readonly Action onContinueWithGoogle;
+        readonly Action onSignOut;
+        bool abandoned;
 
         public SdkGameServices(
             PlayerSession session,
@@ -43,10 +46,14 @@ namespace MythArmy
             int starterWords = 50,
             float correctFeedbackSeconds = 0.8f,
             string gameId = BackendSaveStore.DefaultGameId,
-            Func<DateTimeOffset> utcNow = null)
+            Func<DateTimeOffset> utcNow = null,
+            Action onContinueWithGoogle = null,
+            Action onSignOut = null)
         {
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onExit = onExit;
+            this.onContinueWithGoogle = onContinueWithGoogle;
+            this.onSignOut = onSignOut;
             Player = new SdkPlayerInfo(session);
             Texts = texts ?? throw new ArgumentNullException(nameof(texts));
             Audio = audio ?? throw new ArgumentNullException(nameof(audio));
@@ -64,10 +71,18 @@ namespace MythArmy
         public IGameTexts Texts { get; }
         public IGameAudio Audio { get; }
         public bool IsHosted => session.IsHosted;
+        public bool HasStandaloneAccount => !session.IsHosted;
         public ContentQuestionSource ContentSource { get; }
         public ProgressStore Progress { get; }
         public BackendSaveStore SaveStore { get; }
         public BackendEntitlements EntitlementStore { get; }
+
+        public void Abandon()
+        {
+            abandoned = true;
+            SaveStore.Abandon();
+            Progress.Abandon();
+        }
 
         public async Task LoadAsync()
         {
@@ -79,19 +94,40 @@ namespace MythArmy
 
         public void Tick(float now)
         {
-            SaveStore.Tick(now);
+            if (!abandoned)
+            {
+                SaveStore.Tick(now);
+            }
         }
 
         public void Exit(string reason)
         {
-            Progress.Flush();
+            if (!abandoned)
+            {
+                Progress.Flush();
+            }
+
             onExit?.Invoke(reason);
         }
 
         public void RequestSignIn()
         {
-            Progress.Flush();
+            if (!abandoned)
+            {
+                Progress.Flush();
+            }
+
             session.RequestSignIn();
+        }
+
+        public void ContinueWithGoogle()
+        {
+            onContinueWithGoogle?.Invoke();
+        }
+
+        public void SignOut()
+        {
+            onSignOut?.Invoke();
         }
     }
 }

@@ -1,9 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using KruChaang.Games;
 using KruChaang.Games.Testing;
-using Newtonsoft.Json;
 using NUnit.Framework;
 using SdkProgressLog = KruChaang.Games.ProgressLog;
 
@@ -11,7 +9,6 @@ namespace MythArmy.Game.Tests
 {
     public class DevProbeTests
     {
-        const string LaunchToken = "secret-launch-token-123";
         const string RefreshedToken = "secret-refreshed-token-456";
 
         class RecordingHttp : IHttpTransport
@@ -40,15 +37,16 @@ namespace MythArmy.Game.Tests
             activeLink = null;
         }
 
-        (SdkHostLink Link, FakeHost Host, FakeBackend Backend, RecordingHttp Http) StartHosted(string env)
+        (SdkHostLink Link, PlayerSession Session, FakeHost Host, FakeBackend Backend, RecordingHttp Http, string LaunchToken) StartHosted(string env)
         {
             var gameEnv = env == "dev" ? GameEnvironment.Dev : GameEnvironment.Production;
-            var fakeBackend = new FakeBackend(LaunchToken, playerId: "player-abc", env: env);
+            var launchToken = FakeHost.CreateFakeJwt(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600, "player-abc");
+            var fakeBackend = new FakeBackend(launchToken, playerId: "player-abc", env: env);
             var fakeHost = new FakeHost
             {
                 Origin = env == "dev" ? "https://dev.kruchaang.win" : "https://kruchaang.win",
                 Hostname = env == "dev" ? "dev-mytharmy.kruchaang.win" : "mytharmy.kruchaang.win",
-                Launch = FakeHost.BuildLaunchInfo(LaunchToken, gameEnv, false, "en", "Thai"),
+                Launch = FakeHost.BuildLaunchInfo(launchToken, gameEnv, false, "en", "Thai"),
                 NextToken = RefreshedToken,
                 Backend = fakeBackend
             };
@@ -58,22 +56,27 @@ namespace MythArmy.Game.Tests
                 0f,
                 transport: fakeHost);
             fakeHost.Flush();
-            return (activeLink, fakeHost, fakeBackend, http);
+            var session = PlayerSession.CreateAsync(activeLink.Bridge, new PlayerSessionOptions
+            {
+                GameId = BackendSaveStore.DefaultGameId,
+                HttpTransport = http,
+                Delay = new ImmediateDelay()
+            }).GetAwaiter().GetResult();
+            return (activeLink, session, fakeHost, fakeBackend, http, launchToken);
         }
 
         [Test]
         public void Probe_FillsLabelFields()
         {
-            var (link, fakeHost, fakeBackend, http) = StartHosted("dev");
-            var seedClient = new BackendClient(link.Bridge.Launch.ApiUrl, fakeBackend, new HostTokenSource(link.Bridge.Protocol), delay: new ImmediateDelay());
-            seedClient.PostChangedLogsAsync("Thai", new[]
+            var (link, session, fakeHost, _, _, launchToken) = StartHosted("dev");
+            session.Backend.PostChangedLogsAsync("Thai", new[]
             {
                 new SdkProgressLog { Key = "w1", Mark = 2, SuccessSequence = 2, UtcTime = "2026-12-19T00:00:00.000Z" },
                 new SdkProgressLog { Key = "w2", Mark = 3, SuccessSequence = 3, UtcTime = "2026-12-19T00:00:00.000Z" }
             }, null).GetAwaiter().GetResult();
 
-            var probe = new DevProbe();
-            var task = probe.RunAsync(link.Mode, link.Launch.Value, link.Bridge.Protocol, link.Bridge.Launch.ApiUrl, http, new ImmediateDelay());
+            var probe = new DevProbe { ContentVersion = "v1" };
+            var task = probe.RunAsync(session, link.Bridge.Mode, link.Bridge.Protocol);
             fakeHost.Flush();
             task.GetAwaiter().GetResult();
 
@@ -83,20 +86,21 @@ namespace MythArmy.Game.Tests
             Assert.IsTrue(label.Contains("env dev"), label);
             Assert.IsTrue(label.Contains("words 2"), label);
             Assert.IsTrue(label.Contains("refresh ok"), label);
+            Assert.IsTrue(label.Contains("content v1"), label);
             Assert.IsTrue(label.Contains("heap 64.5 MB"), label);
-            Assert.IsFalse(label.Contains(LaunchToken), label);
+            Assert.IsFalse(label.Contains(launchToken), label);
             Assert.IsFalse(label.Contains(RefreshedToken), label);
         }
 
         [Test]
         public void Probe_BackendError_ShowsError()
         {
-            var (link, fakeHost, fakeBackend, http) = StartHosted("dev");
+            var (link, session, fakeHost, fakeBackend, _, launchToken) = StartHosted("dev");
             fakeBackend.FailNext(403);
             fakeBackend.FailNext(403);
 
             var probe = new DevProbe();
-            var task = probe.RunAsync(link.Mode, link.Launch.Value, link.Bridge.Protocol, link.Bridge.Launch.ApiUrl, http, new ImmediateDelay());
+            var task = probe.RunAsync(session, link.Bridge.Mode, link.Bridge.Protocol);
             fakeHost.Flush();
             task.GetAwaiter().GetResult();
 
@@ -105,19 +109,18 @@ namespace MythArmy.Game.Tests
             Assert.IsTrue(label.Contains("player err 403"), label);
             Assert.IsTrue(label.Contains("words err 403"), label);
             Assert.IsTrue(label.Contains("refresh ok"), label);
-            Assert.IsFalse(label.Contains(LaunchToken), label);
+            Assert.IsFalse(label.Contains(launchToken), label);
             Assert.IsFalse(label.Contains(RefreshedToken), label);
         }
 
         [Test]
         public void Production_NoProbe()
         {
-            var (link, fakeHost, _, http) = StartHosted("production");
+            var (link, session, fakeHost, _, http, _) = StartHosted("production");
             fakeHost.ReceivedTypes.Clear();
 
             var probe = new DevProbe();
-            probe.RunAsync(link.Mode, link.Launch.Value, link.Bridge.Protocol, link.Bridge.Launch.ApiUrl, http, new ImmediateDelay())
-                .GetAwaiter().GetResult();
+            probe.RunAsync(session, link.Bridge.Mode, link.Bridge.Protocol).GetAwaiter().GetResult();
 
             Assert.IsFalse(probe.IsActive);
             Assert.AreEqual(string.Empty, probe.FormatLabel(64.0f));

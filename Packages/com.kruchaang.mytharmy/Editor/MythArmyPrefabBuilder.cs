@@ -587,6 +587,11 @@ namespace MythArmy
             rankTemplate.gameObject.SetActive(false);
             achievementTemplate.gameObject.SetActive(false);
 
+            var footer = Node("Footer", column.transform);
+            Vlg(footer, 12f, new RectOffset(32, 32, 16, 28), TextAnchor.MiddleCenter, true, true, true, false);
+            var accountButton = WideButton(footer.transform, "AccountButton", "Sign out", ButtonStyle.Outline, out var accountLabel);
+            footer.SetActive(false);
+
             var so = new SerializedObject(view);
             so.FindProperty("titleText").objectReferenceValue = title;
             so.FindProperty("pointsText").objectReferenceValue = points;
@@ -597,6 +602,9 @@ namespace MythArmy
             so.FindProperty("achievementsTitle").objectReferenceValue = achievementsTitle;
             so.FindProperty("achievementsRoot").objectReferenceValue = achievements.transform;
             so.FindProperty("achievementTemplate").objectReferenceValue = achievementTemplate;
+            so.FindProperty("footerRoot").objectReferenceValue = footer;
+            so.FindProperty("accountButton").objectReferenceValue = accountButton;
+            so.FindProperty("accountLabel").objectReferenceValue = accountLabel;
             SetArray(so.FindProperty("unitIcons"), units);
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
@@ -1125,11 +1133,21 @@ namespace MythArmy
             var noHost = AppCard(column.transform, "NoHostPanel");
             var noHostTitle = Label(noHost.transform, "Title", "KruChaang did not answer", 46f, true, ThemeRole.Text, 1f, 28f);
             var noHostText = Label(noHost.transform, "Text", "Open Myth Army from the KruChaang app, or sign in here.", 32f, false, ThemeRole.Text, 0.75f);
-            var noHostPreview = WideButton(noHost.transform, "PreviewButton", "Preview (dev)", ButtonStyle.Primary, out var noHostPreviewLabel);
+            var noHostGoogle = WideButton(noHost.transform, "GoogleButton", "Continue with Google", ButtonStyle.Primary, out var noHostGoogleLabel);
+            var noHostGuest = WideButton(noHost.transform, "GuestButton", "Play as guest", ButtonStyle.Outline, out var noHostGuestLabel);
+            var noHostGuestHint = Label(noHost.transform, "GuestHint", "A guest is kept only in this browser", 26f, false, ThemeRole.Text, 0.6f);
+            var noHostAuthError = Label(noHost.transform, "AuthError", string.Empty, 28f, false, ThemeRole.Negative, 1f);
+            noHostAuthError.gameObject.SetActive(false);
+            var noHostPreview = WideButton(noHost.transform, "PreviewButton", "Preview (dev)", ButtonStyle.Text, out var noHostPreviewLabel);
 
             var login = AppCard(column.transform, "LoginPanel");
             var loginTitle = Label(login.transform, "Title", "Sign in to play", 48f, true, ThemeRole.Text, 1f, 28f);
-            var loginPreview = WideButton(login.transform, "PreviewButton", "Preview (dev)", ButtonStyle.Primary, out var loginPreviewLabel);
+            var loginGoogle = WideButton(login.transform, "GoogleButton", "Continue with Google", ButtonStyle.Primary, out var loginGoogleLabel);
+            var loginGuest = WideButton(login.transform, "GuestButton", "Play as guest", ButtonStyle.Outline, out var loginGuestLabel);
+            var loginGuestHint = Label(login.transform, "GuestHint", "A guest is kept only in this browser", 26f, false, ThemeRole.Text, 0.6f);
+            var loginAuthError = Label(login.transform, "AuthError", string.Empty, 28f, false, ThemeRole.Negative, 1f);
+            loginAuthError.gameObject.SetActive(false);
+            var loginPreview = WideButton(login.transform, "PreviewButton", "Preview (dev)", ButtonStyle.Text, out var loginPreviewLabel);
 
             var loading = AppCard(column.transform, "LoadingPanel");
             var loadingText = Label(loading.transform, "Text", "Loading...", 40f, true, ThemeRole.Text, 1f, 24f);
@@ -1164,10 +1182,22 @@ namespace MythArmy
             so.FindProperty("noHostPanel").objectReferenceValue = noHost;
             so.FindProperty("noHostTitle").objectReferenceValue = noHostTitle;
             so.FindProperty("noHostText").objectReferenceValue = noHostText;
+            so.FindProperty("noHostGoogleButton").objectReferenceValue = noHostGoogle;
+            so.FindProperty("noHostGoogleLabel").objectReferenceValue = noHostGoogleLabel;
+            so.FindProperty("noHostGuestButton").objectReferenceValue = noHostGuest;
+            so.FindProperty("noHostGuestLabel").objectReferenceValue = noHostGuestLabel;
+            so.FindProperty("noHostGuestHint").objectReferenceValue = noHostGuestHint;
+            so.FindProperty("noHostAuthError").objectReferenceValue = noHostAuthError;
             so.FindProperty("noHostPreviewButton").objectReferenceValue = noHostPreview;
             so.FindProperty("noHostPreviewLabel").objectReferenceValue = noHostPreviewLabel;
             so.FindProperty("loginPanel").objectReferenceValue = login;
             so.FindProperty("loginTitle").objectReferenceValue = loginTitle;
+            so.FindProperty("loginGoogleButton").objectReferenceValue = loginGoogle;
+            so.FindProperty("loginGoogleLabel").objectReferenceValue = loginGoogleLabel;
+            so.FindProperty("loginGuestButton").objectReferenceValue = loginGuest;
+            so.FindProperty("loginGuestLabel").objectReferenceValue = loginGuestLabel;
+            so.FindProperty("loginGuestHint").objectReferenceValue = loginGuestHint;
+            so.FindProperty("loginAuthError").objectReferenceValue = loginAuthError;
             so.FindProperty("loginPreviewButton").objectReferenceValue = loginPreview;
             so.FindProperty("loginPreviewLabel").objectReferenceValue = loginPreviewLabel;
             so.FindProperty("loadingPanel").objectReferenceValue = loading;

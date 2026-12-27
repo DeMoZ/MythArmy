@@ -17,6 +17,7 @@ namespace MythArmy
         bool dirty;
         float dirtySince;
         bool flushing;
+        bool abandoned;
         Task writeTask;
 
         public BackendSaveStore(BackendClient backend, Func<float> clock, string gameId = DefaultGameId)
@@ -53,8 +54,19 @@ namespace MythArmy
             return MythArmySave.FromJson(current.ToJson());
         }
 
+        public void Abandon()
+        {
+            abandoned = true;
+            dirty = false;
+        }
+
         public void MarkChanged(MythArmySave save)
         {
+            if (abandoned)
+            {
+                return;
+            }
+
             current = save ?? new MythArmySave();
             if (!dirty)
             {
@@ -70,6 +82,11 @@ namespace MythArmy
 
         public void Tick(float now)
         {
+            if (abandoned)
+            {
+                return;
+            }
+
             if (dirty && (writeTask == null || writeTask.IsCompleted) && now - dirtySince >= DebounceSeconds)
             {
                 var task = WriteLoopAsync(false);
@@ -82,11 +99,21 @@ namespace MythArmy
 
         public void Flush()
         {
+            if (abandoned)
+            {
+                return;
+            }
+
             _ = FlushAsync();
         }
 
         public async Task FlushAsync()
         {
+            if (abandoned)
+            {
+                return;
+            }
+
             if (writeTask != null && !writeTask.IsCompleted)
             {
                 flushing = true;

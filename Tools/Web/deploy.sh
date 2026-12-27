@@ -17,7 +17,7 @@ if [ -z "$branch" ]; then
   exit 2
 fi
 folder="${folder:-$root/Builds/WebGL/MythArmy}"
-if ! bash "$here/check-build.sh" "$folder"; then
+if ! bash "$here/check-build.sh" --with-login "$folder"; then
   echo "deploy stopped: the build check failed" >&2
   exit 1
 fi

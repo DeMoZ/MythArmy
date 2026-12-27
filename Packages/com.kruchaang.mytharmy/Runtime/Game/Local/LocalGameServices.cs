@@ -23,6 +23,7 @@ namespace MythArmy
         public LocalAudio Audio { get; }
 
         public bool IsHosted { get; set; }
+        public bool HasStandaloneAccount => false;
         public bool FillCaps { get; set; }
         public bool UsePanel { get; set; }
         public LocalQuestionContent SampleSource { get; private set; }
@@ -69,6 +70,14 @@ namespace MythArmy
             Player.IsGuest = false;
             SignInRequested?.Invoke();
             Exit("signin");
+        }
+
+        public void ContinueWithGoogle()
+        {
+        }
+
+        public void SignOut()
+        {
         }
     }
 }
