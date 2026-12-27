@@ -27,5 +27,11 @@ namespace MythArmy.Game.Tests
                 EditorSceneManager.CloseScene(scene, true);
             }
         }
+        [Test]
+        public void UnitySplashScreen_IsDisabled()
+        {
+            Assert.IsFalse(PlayerSettings.SplashScreen.show);
+            Assert.IsFalse(PlayerSettings.SplashScreen.showUnityLogo);
+        }
     }
 }

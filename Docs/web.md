@@ -32,7 +32,7 @@ Unity 6000.3.12f1, the Editor closed, no `-nographics`:
 /Applications/Unity/Hub/Editor/6000.3.12f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath <project> -executeMethod MythArmy.Web.WebSiteBuild.BuildFromCommandLine -quit -logFile <log>
 ```
 
-or the menu **MythArmy/Build/WebGL Site**. It builds `Assets/Web/Main.unity` (the only scene in the build settings; `AppBootstrap` starts the game on the local services for now), Brotli, no decompression fallback, hashed names, release, into `Builds/WebGL/MythArmy` (cleaned first). The scene is created by **MythArmy/Create Web Scene**.
+or the menu **MythArmy/Build/WebGL Site**. It builds `Assets/Web/Main.unity` (the only scene in the build settings; `AppBootstrap` starts the game on the local services for now), Brotli, no decompression fallback, hashed names, release, into `Builds/WebGL/MythArmy` (cleaned first). Unity's built-in splash screen and logo are disabled (`PlayerSettings.SplashScreen.show = false`, `PlayerSettings.SplashScreen.showUnityLogo = false`) so the HTML splash transitions directly to `Main.unity`. The scene is created by **MythArmy/Create Web Scene**.
 
 ## Check
 
