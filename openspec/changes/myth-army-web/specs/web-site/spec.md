@@ -59,5 +59,12 @@ The dev address SHALL stay behind Cloudflare Access; the production address SHAL
 #### Scenario: Stranger on dev
 - **WHEN** someone who is not a tester opens `https://dev-mytharmy.kruchaang.win`
 - **THEN** Cloudflare Access asks for an email code and the game is not shown
+
+### Requirement: No Unity engine splash screen
+The WebGL site build SHALL disable Unity's built-in engine splash screen and Unity logo so that launch transitions directly from the template's HTML splash (game icon and progress bar on `#15122e`) to `Main.unity`.
+
+#### Scenario: Launching the site
+- **WHEN** a browser loads the WebGL build and starts the Unity runtime
+- **THEN** no "Made with Unity" logo or dark engine splash screen is shown before the game's first scene
 </content>
 </invoke>

@@ -64,7 +64,7 @@ Splash ──host marker──> WaitingForHost ──launch──> Hosted ──
                                 └── failure: save/me → retry panel; content → rows "not available"
 ```
 
-The HTML splash of the template shows while Unity loads; the Unity splash takes over with the same look until `Run`. `Run` launches `MythArmyGame` with the services.
+The HTML splash of the template shows while Unity loads; Unity's built-in engine splash screen is disabled, so the in-game `Splash` panel (`MythArmyApp.prefab`) takes over directly until `Run`. `Run` launches `MythArmyGame` with the services.
 
 ### W3. Host link before and after the SDK spike
 
@@ -160,7 +160,7 @@ Only standalone or after `NoHost`; never while waiting for a host. Buttons: **Co
   /, /index.html    Cache-Control: no-cache
   ```
   `frame-ancestors` is checked against every ancestor, so Chang inside Telegram Web needs `https://web.telegram.org` too; Telegram's native clients and Chang's Android WebView open the game with no frame ancestor. No `X-Frame-Options`: it cannot list several allowed origins.
-- **Build:** `Assets/Web/Editor/WebSiteBuild.cs` (asmdef `MythArmy.Web.Editor`), menu **MythArmy/Build/WebGL Site** and `-executeMethod MythArmy.Web.WebSiteBuild.BuildFromCommandLine`: scene `Assets/Web/Main.unity`, Brotli, no decompression fallback, hashed names, release (not Development), output `Builds/WebGL/MythArmy`. Batch runs never use `-nographics`. The existing local uncompressed builds of `WebGLBuildTools` stay for `StressScene`/`DevScene`.
+- **Build:** `Assets/Web/Editor/WebSiteBuild.cs` (asmdef `MythArmy.Web.Editor`), menu **MythArmy/Build/WebGL Site** and `-executeMethod MythArmy.Web.WebSiteBuild.BuildFromCommandLine`: scene `Assets/Web/Main.unity`, Brotli, no decompression fallback, hashed names, release (not Development), output `Builds/WebGL/MythArmy`. Unity's built-in splash screen and Unity logo are disabled (`PlayerSettings.SplashScreen.show = false`, `PlayerSettings.SplashScreen.showUnityLogo = false`, supported on Unity 6 Personal, with `m_SplashScreenBackgroundColor` matching `#15122e` in `ProjectSettings/ProjectSettings.asset`, and enforced in `WebSiteBuild.cs`). Batch runs never use `-nographics`. The existing local uncompressed builds of `WebGLBuildTools` stay for `StressScene`/`DevScene`.
 - **Check:** `Tools/Web/check-build.sh <folder>`: `index.html` and `_headers` present, `_headers` has the referrer and `frame-ancestors` lines, `Build/` holds only `*.br` loader/framework/wasm/data files with hash names, no `*.unityweb` or uncompressed `.wasm`, `google-auth/index.html` present once §8 adds it (flag `--with-login`).
 - **Access for Pages addresses:** every Pages deployment also gets `<hash>.mytharmy.pages.dev` and the branch alias `dev.mytharmy.pages.dev`, which the Access app does not cover today (Chang 2.2 added only `dev-mytharmy.kruchaang.win`). Roman adds `dev.mytharmy.pages.dev` and `*.mytharmy.pages.dev` to the Access app "KruChaang dev & staging" before the first deploy, as Chang did for `dev.kruchaang.pages.dev`.
 - **Deploy:** `Tools/Web/deploy.sh <dev|main> [folder]` runs the check, then `npx wrangler pages deploy <folder> --project-name mytharmy --branch <dev|main> --commit-hash <git HEAD sha>`. `main` is always Roman's command block; promotion = deploying the same folder that was checked on `dev`.
