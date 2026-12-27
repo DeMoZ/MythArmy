@@ -588,7 +588,7 @@ namespace MythArmy
             achievementTemplate.gameObject.SetActive(false);
 
             var footer = Node("Footer", column.transform);
-            Vlg(footer, 12f, new RectOffset(32, 32, 16, 28), TextAnchor.MiddleCenter, true, true, true, false);
+            Vlg(footer, 12f, new RectOffset(32, 32, 16, 36), TextAnchor.MiddleCenter, true, true, true, false);
             var accountButton = WideButton(footer.transform, "AccountButton", "Sign out", ButtonStyle.Outline, out var accountLabel);
             footer.SetActive(false);
 
@@ -946,7 +946,7 @@ namespace MythArmy
             var bg = root.AddComponent<Image>();
             bg.sprite = pixel;
             Theme(root, ThemeRole.Surface, 0.98f);
-            Vlg(root, 20f, new RectOffset(28, 28, 24, 24), TextAnchor.UpperCenter, true, true, true, false);
+            Vlg(root, 20f, new RectOffset(28, 28, 24, 36), TextAnchor.UpperCenter, true, true, true, false);
             var view = root.AddComponent<QuestionPanelView>();
 
             var header = Node("Header", root.transform);
@@ -1161,13 +1161,13 @@ namespace MythArmy
             debugRect.anchorMin = Vector2.zero;
             debugRect.anchorMax = new Vector2(1f, 0f);
             debugRect.pivot = new Vector2(0f, 0f);
-            debugRect.offsetMin = new Vector2(16f, 16f);
-            debugRect.offsetMax = new Vector2(-16f, 64f);
+            debugRect.offsetMin = new Vector2(8f, 2f);
+            debugRect.offsetMax = new Vector2(-8f, 28f);
             var debugBg = debugRoot.AddComponent<Image>();
             debugBg.sprite = pixel;
             debugBg.raycastTarget = false;
-            Fixed(debugRoot, new Color(0.08f, 0.08f, 0.12f, 0.78f));
-            var debugText = Label(debugRoot.transform, "Text", string.Empty, 24f, false, ThemeRole.Fixed, 1f, 14f, 0f, true);
+            Fixed(debugRoot, new Color(0.08f, 0.08f, 0.12f, 0.65f));
+            var debugText = Label(debugRoot.transform, "Text", string.Empty, 18f, false, ThemeRole.Fixed, 1f, 11f, 0f, true);
             debugText.GetComponent<ThemeColor>().Tint = Color.white;
             Stretch(debugText.gameObject, 12f, 0f);
             debugRoot.SetActive(false);
