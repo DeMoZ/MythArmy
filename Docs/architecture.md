@@ -4,11 +4,16 @@
 
 | Assembly | Folder | References | Content |
 |---|---|---|---|
-| `MythArmy.Core` | `Runtime/Core` | none (plain C#) | battle world, systems, stats, horde, map, run and meta rules, achievements, save model |
-| `MythArmy.Game` | `Runtime/Game` | Core, `KruChaang.Games.Sdk` (its localization table), Newtonsoft JSON, uGUI, TextMeshPro | `MythArmyGame`, `RunController`, the service seams, local services, views, renderer, paywall, camp |
-| `MythArmy.Editor` | `Editor` | Core, Game, SDK | atlas packing, config validation, localization sheet download |
-| `MythArmy.Core.Tests` | `Tests/Editor/Core` | Core, Game (defaults), SDK, NUnit | rules and systems |
-| `MythArmy.Game.Tests` | `Tests/Editor/Game` | Core, Game, SDK, NUnit | run controller against `FakeGameServices` |
+| `MythArmy.Core` | `Packages/com.kruchaang.mytharmy/Runtime/Core` | none (plain C#) | battle world, systems, stats, horde, map, run and meta rules, achievements, save model |
+| `MythArmy.Game` | `Packages/com.kruchaang.mytharmy/Runtime/Game` | Core, `KruChaang.Games.Sdk` (host bridge, player session, backend/content clients, learning rules, localization table), Newtonsoft JSON, uGUI, TextMeshPro | `MythArmyGame`, `RunController`, service seams, local services, questions, web adapters, app startup/session flow, views, renderer, paywall, camp |
+| `MythArmy.Editor` | `Packages/com.kruchaang.mytharmy/Editor` | Core, Game, SDK, uGUI, TMP | prefab builder, atlas packing, config validation, localization sheet download |
+| `MythArmy.Core.Tests` | `Packages/com.kruchaang.mytharmy/Tests/Editor/Core` | Core, Game, SDK, NUnit | rules and systems |
+| `MythArmy.Game.Tests` | `Packages/com.kruchaang.mytharmy/Tests/Editor/Game` | Core, Game, SDK, `KruChaang.Games.Sdk.Testing`, uGUI, TMP, Newtonsoft JSON, NUnit | run controller (`FakeGameServices`), questions, app/session flow, web adapters |
+| `MythArmy.Dev` | `Assets/Dev` | Core, Game, SDK, uGUI, TMP | `DevBootstrap`, `DevPlayCheck`, `DevLayoutCheck`, `DevRenderCheck` (`UNITY_EDITOR \|\| KRUCHAANG_GAMES_FAKE_HOST`) |
+| `MythArmy.Dev.Editor` | `Assets/Dev/Editor` | Core, Game, Editor, Dev, SDK, uGUI, TMP | `DevSceneTools`, `DevPlayCheckTools` |
+| `MythArmy.Dev.Tests` | `Assets/Dev/Tests/Editor` | Core, Game, Dev, SDK, NUnit | dev bootstrap and scene setup tests |
+| `MythArmy.Benchmarks` / `MythArmy.Benchmarks.Editor` | `Assets/Benchmarks` | Core, Game / Benchmarks | `StressBench`, `StressSceneTools`, `WebGLBuildTools` |
+| `MythArmy.Web.Editor` | `Assets/Web/Editor` | Core, Game, TMP, uGUI | `WebSceneTools`, `WebSiteBuild` |
 
 Core never depends on Unity rendering or the SDK, so its tests run without a scene.
 
@@ -26,13 +31,13 @@ Why not Unity Entities: no Web support for Entities Graphics, it needs a scripta
 
 ## Run and meta
 
-`RunState` (wave, best wave in the run, eight unit levels, correct count, streak) and `MetaState` (points, ranks, achievements, lifetime counters) form `MythArmySave` (version 1, JSON in the host slot). A correct answer raises a unit level and heals the base; a wrong one damages it. Start over converts the run into points, which buy permanent unit ranks in the Camp. The free version caps the sum of run levels at 100; the product `mytharmy.full` removes it.
+`RunState` (wave, best wave in the run, eight unit levels, correct count, streak) and `MetaState` (points, ranks, achievements, lifetime counters) form `MythArmySave` (version 1, JSON in `PlayerPrefs` locally or the backend game save on the web). A correct answer raises a unit level and heals the base; a wrong one damages it. Start over converts the run into points, which buy permanent unit ranks in the Camp. The free version caps the sum of run levels at 100; the product `mytharmy.full` removes it.
 
 ## Services
 
 The game owns the seams it needs, in `Runtime/Game/Services/`, and `MythArmyGame.Launch(IGameServices, RectTransform)` receives them. `IGameServices` groups `IPlayerInfo` (guest flag, UI and learn language), `IQuestionService` / `IQuestionSession` (availability per preset, the question panel and its answers), `ISaveStore` (load, `MarkChanged`, `Flush`, `Reloaded`), `IEntitlementStore` (`UnlockOffer`, purchases with a `PurchaseOutcome`), `IGameTexts`, `IGameAudio`, plus `IsHosted`, `HasStandaloneAccount`, `Exit(string reason)`, `RequestSignIn()`, `ContinueWithGoogle()` and `SignOut()`. The question value types (`QuestionPreset`, `QuestionKind`, `PromptMode`, `QuestionAvailability`, `AnswerResult`) live in `Runtime/Game/Questions/Model/`. Colors and fonts come from the `GameTheme` asset `Content/MythArmyTheme.asset`; the Thai fonts are in `Content/Fonts/`.
 
-`LocalGameServices` (`Runtime/Game/Local/`) is the local implementation used by `DevScene`, the dev checks and standalone play: `LocalSave` over `PlayerPrefs` (key `MythArmy.LocalSave`), `LocalEntitlements` (grant, revoke, can-purchase, guest, a scripted outcome), `LocalTexts` over the shipped CSV, `LocalAudio`, `LocalQuestionContent` + `LocalProgress` over `SampleContent`, and `ScriptedQuestionService` (with a runtime toggle between scripted answers and the real `QuestionPanelView`). The web implementations over the SDK live in `Runtime/Game/Web/` (`SdkGameServices`, `ContentQuestionSource`, `ProgressStore`, `BackendSaveStore`, `BackendEntitlements`) and are the only code there that uses SDK v1 types besides `SdkHostLink`, `AppSessionController` and `DevProbe` in `Runtime/Game/App/`. `RunController` and the views never see the SDK.
+`LocalGameServices` (`Runtime/Game/Local/`) is the local implementation used by `DevScene`, the dev checks and the dev preview (standalone web play uses `SdkGameServices` over `PlayerSession`): `LocalSave` over `PlayerPrefs` (key `MythArmy.LocalSave`), `LocalEntitlements` (grant, revoke, can-purchase, guest, a scripted outcome), `LocalTexts` over the shipped CSV, `LocalAudio`, `LocalQuestionContent` + `LocalProgress` over `SampleContent`, and `ScriptedQuestionService` (with a runtime toggle between scripted answers and the real `QuestionPanelView`). The web implementations over the SDK live in `Runtime/Game/Web/` (`SdkGameServices`, `ContentQuestionSource`, `ProgressStore`, `BackendSaveStore`, `BackendEntitlements`) and are the only code there that uses SDK v1 types besides `SdkHostLink`, `AppSessionController` and `DevProbe` in `Runtime/Game/App/`. `RunController` and the views never see the SDK.
 
 `LanguageMap` turns a host language (a sheet column name or a code such as `ru` or `zh-CN`) or a `SystemLanguage` into the CSV column, English when unknown.
 
@@ -53,14 +58,14 @@ The game owns the seams it needs, in `Runtime/Game/Services/`, and `MythArmyGame
 
 ## Measurements
 
-Editor numbers come from `Assets/Benchmarks/StressScene.unity` (task 14.4); on-device numbers are filled in by task 18.2. Batch run: `Unity -batchmode -projectPath <project> -executeMethod MythArmy.Benchmarks.StressSceneTools.RunBatch -stressOut <file> -stressFrames 600` (no `-quit`, no `-nographics`); the scene exits the Editor when done.
+Editor numbers come from `Assets/Benchmarks/StressScene.unity` (task 14.4); on-device phone measurements are in the Galaxy S10e table below. Batch run: `Unity -batchmode -projectPath <project> -executeMethod MythArmy.Benchmarks.StressSceneTools.RunBatch -stressOut <file> -stressFrames 600` (no `-quit`, no `-nographics`); the scene exits the Editor when done.
 
 | Measurement | Budget | Result |
 |---|---|---|
-| Simulation per frame at full caps (WebGL, mid phone) | 3 ms | Editor, batch, this Mac: avg 0.21 ms, p95 0.28 ms, max 0.40 ms per fixed step (600 frames, 1,500 units + 1,500 enemies, wave 30). Device: pending |
-| Mesh fill per frame at full caps | 2 ms | Editor, batch, this Mac: avg 1.44 ms, p95 1.47 ms, max 1.61 ms (about 3,000 body quads, effects, upload). Device: pending |
-| GC allocations per frame | 0 | Editor, batch, this Mac: 0 bytes over 600 frames (simulation and render). Device: pending |
-| Peak bodies on screen | about 3000 | Editor, batch, this Mac: 2,999 |
+| Simulation per frame at full caps (WebGL, mid phone) | 3 ms | Editor, batch, this Mac: avg 0.21 ms, p95 0.28 ms, max 0.40 ms per fixed step (600 frames, 1,500 units + 1,500 enemies, wave 30); phone: see S10e table below |
+| Mesh fill per frame at full caps | 2 ms | Editor, batch, this Mac: avg 1.44 ms, p95 1.47 ms, max 1.61 ms (about 3,000 body quads, effects, upload); phone: see S10e table below |
+| GC allocations per frame | 0 | Editor, batch, this Mac: 0 bytes over 600 frames (simulation and render) |
+| Peak bodies on screen | about 3000 | Editor, batch, this Mac: 2,999; phone: 3,000 (see S10e table below) |
 
 WebGL, desktop Chrome, this Mac (task 18.2): local IL2CPP builds from the menu `MythArmy/Build WebGL Stress` and `MythArmy/Build WebGL Dev` (or `-executeMethod MythArmy.Benchmarks.WebGLBuildTools.BuildAll`) go to the git-ignored `Builds/WebGL-Stress` and `Builds/WebGL-Dev`. The build script switches compression to Disabled for the local build only (so any static server works) and restores the committed Brotli settings afterwards. `StressBench` logs a `STRESS ...` readout to the browser console every 3 s.
 

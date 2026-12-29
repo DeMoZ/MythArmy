@@ -109,3 +109,22 @@ Spike measurements across both engines (Chang 5.1 / gate 5.3, `webLaunchMode: if
 - **iPhone Safari (`iframe`):** owner confirmed working with no tab reload.
 
 Revised sizes after gate 5.3 (W13, 2026-12-29): `initialMemorySize` raised to `80 MB` (`76.8 MB` steady heap rounded up to `16 MB`, avoiding a startup `memory.grow` step), `maximumMemorySize` kept at `128 MB` (`+48 MB` headroom while keeping Myth Army's WASM ceiling bounded next to Chang under `iframe`), geometric growth (`webGLMemoryGrowthMode: 2`) kept, and `Content/MythArmyConfig.asset` body caps kept unchanged at `1,500` units / `1,500` enemies.
+
+## Release
+
+Production promotion is the owner's step once the production backend (`https://api.kruchaang.win/health`) and production R2 content (`https://content.kruchaang.win/production/manifest.json`) are live:
+
+1. Promote the exact checked `Builds/WebGL/MythArmy` folder that was verified on `dev` (no rebuild between `dev` and `main`):
+
+```bash
+bash Tools/Web/deploy.sh main
+```
+
+(On Node 23.6.1 where latest wrangler does not start, prefix `WRANGLER_VERSION=4.40.0`.)
+
+2. Post-deploy checks:
+   - Open `https://mytharmy.kruchaang.win` in a private window: shows standalone Login (`Continue with Google`, `Play as guest`) with no dev debug label and no **Preview (dev)** button.
+   - Sign in with Google: shares the same Thai learning progress as Chang production.
+   - `curl -sI https://mytharmy.kruchaang.win/` returns `HTTP/2 200` with `Referrer-Policy: no-referrer` and the `Content-Security-Policy: frame-ancestors` line.
+
+3. Rollback: use Cloudflare Pages **"Rollback to this deployment"** on the previous production deployment, or redeploy the previous checked build folder. `MythArmySave` version 1 stays compatible across rollbacks.

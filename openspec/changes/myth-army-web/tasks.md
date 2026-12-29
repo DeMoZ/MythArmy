@@ -107,7 +107,7 @@ Rules for every task:
 ## 7. After Chang's spike gate
 
 - [x] 7.1 Read Chang's `Docs/games.md` → "Spike results" and the gate's decisions (launch mode per platform, Access on dev game sites); revise the memory sizes (and, if Safari reloads the tab, lower caps in `Content/MythArmyConfig.asset`) per W13; rebuild and deploy to `dev`. Verify: `Docs/web.md` → "Memory" names the spike numbers, the new sizes and the gate's launch mode; `check-build.sh` passes. **Needs:** gate.
-  - Done 2026-12-29 after Chang gate 5.3 (`webLaunchMode: iframe` for web with `navigate` fallback and `webview` on Android; Access disabled on `dev-mytharmy.kruchaang.win`): raised `webGLInitialMemorySize` `64 → 80 MB`, kept `webGLMaximumMemorySize: 128 MB` and `Content/MythArmyConfig.asset` caps (`1,500`/`1,500`), updated `Docs/web.md`, rebuilt and checked (`check-build.sh --with-login`), and deployed to `dev`.
+  - Done 2026-12-29 after Chang gate 5.3 (`webLaunchMode: iframe` for web with `navigate` fallback and `webview` on Android; Access disabled on `dev-mytharmy.kruchaang.win`): raised `webGLInitialMemorySize` `64 → 80 MB`, kept `webGLMaximumMemorySize: 128 MB` and `Content/MythArmyConfig.asset` caps (`1,500`/`1,500`), updated `Docs/web.md`, rebuilt and checked (`check-build.sh --with-login`), and deployed to `dev` (`https://225db978.mytharmy.pages.dev`, `MYTHARMY heap 80.0 MB` verified in browser with 0 errors).
 
 ## 8. Session and standalone login (SDK v1.0.0)
 
@@ -157,7 +157,8 @@ Rules for every task:
 ## 13. Integration and production
 
 - [ ] 13.1 On the dev site, walk every scenario of this change's specs that does not need production (hosted through Chang dev and standalone) and note each result here; each failure gets a fix task in its section. Verify: the list with results is in this task's notes.
-- [ ] 13.2 Final `Docs` pass: `Docs/web.md` complete (site, start-up, questions source, saves, paywall, spike, memory, release), `Docs/architecture.md` and `Docs/README.md` match the code. Verify: every class, menu and command named in the three pages exists (`git grep`, the commands run).
+- [x] 13.2 Final `Docs` pass: `Docs/web.md` complete (site, start-up, questions source, saves, paywall, spike, memory, release), `Docs/architecture.md` and `Docs/README.md` match the code. Verify: every class, menu and command named in the three pages exists (`git grep`, the commands run).
+  - Verified 2026-12-29: every class, menu item, path, and script/command named across `Docs/web.md`, `Docs/architecture.md`, and `Docs/README.md` checked against the codebase (`grep`/`test -e`), `bash Tools/Web/check-build.sh --with-login Builds/WebGL/MythArmy` passed, and `bash Tools/Web/deploy.sh dev --dry-run` passed.
 - [ ] 13.3 **(owner)** Production: after Chang 11.1 (production backend) and production content, deploy the folder checked on dev with the command block `bash Tools/Web/deploy.sh main`. Verify (Chang 11.3): `https://mytharmy.kruchaang.win` in a private window shows the login; signing in with Roman's Google account shows the same Thai progress as Chang production; `curl -sI https://mytharmy.kruchaang.win/` shows the referrer and `frame-ancestors` headers.
 
 ## 14. Review (OpsX phase 3)

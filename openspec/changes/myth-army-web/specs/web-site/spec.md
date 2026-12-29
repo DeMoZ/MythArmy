@@ -47,17 +47,17 @@ A script SHALL deploy a checked build folder to the Pages project `mytharmy`: br
 
 #### Scenario: Deploy to dev
 - **WHEN** the deploy script runs for `dev` with a checked build
-- **THEN** `https://dev-mytharmy.kruchaang.win` serves the new build after the Cloudflare Access sign-in
+- **THEN** `https://dev-mytharmy.kruchaang.win` serves the new build directly (`HTTP 200`, relying on dev-only tokens) while `https://dev.mytharmy.pages.dev` stays behind Cloudflare Access
 
 #### Scenario: Broken folder
 - **WHEN** the deploy script is given a folder without the headers file or with uncompressed build files
 - **THEN** it stops before uploading and names what is missing
 
-### Requirement: Dev site is private
-The dev address SHALL stay behind Cloudflare Access; the production address SHALL be public.
+### Requirement: Dev Pages addresses stay behind Access
+Per the spike gate decision, `https://dev-mytharmy.kruchaang.win` SHALL serve without Cloudflare Access so cross-origin host iframes and Android WebViews load without Access cookies (relying on dev-only backend tokens and hostname-gated dev UI), while the Pages preview addresses (`dev.mytharmy.pages.dev` and `*.mytharmy.pages.dev`) SHALL stay behind Cloudflare Access; `https://mytharmy.kruchaang.win` SHALL be public.
 
-#### Scenario: Stranger on dev
-- **WHEN** someone who is not a tester opens `https://dev-mytharmy.kruchaang.win`
+#### Scenario: Stranger on dev Pages alias
+- **WHEN** someone who is not a tester opens `https://dev.mytharmy.pages.dev`
 - **THEN** Cloudflare Access asks for an email code and the game is not shown
 
 ### Requirement: No Unity engine splash screen

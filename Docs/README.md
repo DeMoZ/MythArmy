@@ -1,12 +1,12 @@
 # Myth Army
 
-Myth Army is a survivor-style tower-defence minigame for the KruChaang (Chang) language-learning app. The player's army of eight Thai-folk units holds a road against waves of folk-tale ghosts; the only way to grow the army is to answer the host's Thai learning questions. It is a Unity package, `com.kruchaang.mytharmy`, plus a small dev project around it.
+Myth Army is a survivor-style tower-defence minigame for the KruChaang (Chang) language-learning app. The player's army of eight Thai-folk units holds a road against waves of folk-tale ghosts; the only way to grow the army is to answer Thai learning questions. It is a Unity package, `com.kruchaang.mytharmy`, plus a small dev project around it.
 
 ## Layout
 
-- `Packages/com.kruchaang.mytharmy/` the game: `Runtime/Core`, `Runtime/Game`, `Editor`, `Tests/Editor`, later `Content` and `Runtime/Shaders`.
-- `Assets/Dev/` `DevScene` and `DevBootstrap` for standalone play (added with the game), `Assets/Benchmarks/` the stress scene.
-- `Tools/Balance/` the balance script, see its README.
+- `Packages/com.kruchaang.mytharmy/` the game: `Runtime/Core`, `Runtime/Game`, `Editor`, `Tests/Editor`, `Content` and `Runtime/Shaders`.
+- `Assets/Dev/` `DevScene` and `DevBootstrap` for local play and checks, `Assets/Benchmarks/` the stress scene, `Assets/Web/` (`Main.unity`, `Editor/WebSiteBuild.cs`), and `Assets/WebGLTemplates/MythArmy/` (HTML template, `_headers`, `google-auth/index.html`).
+- `Tools/Balance/` the balance script (see its README), `Tools/Web/` (`check-build.sh`, `deploy.sh`, `host-test/`).
 - `Docs/` this page, `architecture.md`, `web.md` (the WebGL site), `balance.md` (formulas, defaults, per-wave and run figures), `art-style.md`.
 - `openspec/` the active change `myth-army-web` and the archived `myth-army-mvp` under `openspec/changes/archive/` (proposal, design, specs, tasks).
 
