@@ -1,6 +1,6 @@
 # Web site
 
-Myth Army is a Unity WebGL release build served by its own Cloudflare Pages project, `mytharmy`: branch `dev` is `https://dev-mytharmy.kruchaang.win` (behind Cloudflare Access), branch `main` is `https://mytharmy.kruchaang.win` (public). One build serves both addresses; the environment comes from the page address or the host's launch message, not from the build.
+Myth Army is a Unity WebGL release build served by its own Cloudflare Pages project, `mytharmy`: branch `dev` is `https://dev-mytharmy.kruchaang.win` (Access disabled on the custom dev host per gate 5.3; Pages aliases stay behind Access), branch `main` is `https://mytharmy.kruchaang.win` (public). One build serves both addresses; the environment comes from the page address or the host's launch message, not from the build.
 
 ## Site layout
 
@@ -32,7 +32,7 @@ Unity 6000.3.12f1, the Editor closed, no `-nographics`:
 /Applications/Unity/Hub/Editor/6000.3.12f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath <project> -executeMethod MythArmy.Web.WebSiteBuild.BuildFromCommandLine -quit -logFile <log>
 ```
 
-or the menu **MythArmy/Build/WebGL Site**. It builds `Assets/Web/Main.unity` (the only scene in the build settings; `AppBootstrap` starts the game on the local services for now), Brotli, no decompression fallback, hashed names, release, into `Builds/WebGL/MythArmy` (cleaned first). Unity's built-in splash screen and logo are disabled (`PlayerSettings.SplashScreen.show = false`, `PlayerSettings.SplashScreen.showUnityLogo = false`) so the HTML splash transitions directly to `Main.unity`. The scene is created by **MythArmy/Create Web Scene**.
+or the menu **MythArmy/Build/WebGL Site**. It builds `Assets/Web/Main.unity` (the only scene in the build settings; `AppBootstrap` runs the hosted and standalone session flow), Brotli, no decompression fallback, hashed names, release, into `Builds/WebGL/MythArmy` (cleaned first). Unity's built-in splash screen and logo are disabled (`PlayerSettings.SplashScreen.show = false`, `PlayerSettings.SplashScreen.showUnityLogo = false`) so the HTML splash transitions directly to `Main.unity`. The scene is created by **MythArmy/Create Web Scene**.
 
 ## Check
 
@@ -58,7 +58,7 @@ Wrangler 4.175 needs a Node with `zlib.createZstdDecompress` (Node 22.19 or newe
 bash Tools/Web/deploy.sh dev
 ```
 
-runs `check-build.sh --with-login`, then `npx wrangler pages deploy <folder> --project-name mytharmy --branch dev --commit-hash <HEAD sha>`; `--dry-run` prints the command instead. A folder that fails the check stops the script before wrangler. `WRANGLER_VERSION=4.40.0 bash Tools/Web/deploy.sh dev` runs `npx wrangler@4.40.0` instead of the latest wrangler, for a Node that the latest one does not start on (see Serve locally); wrangler must already be logged in (`npx wrangler whoami`), the script never logs in. The 2026-12-17 deploy printed `Deployment complete`, the alias `https://dev.mytharmy.pages.dev` and `https://e541382f.mytharmy.pages.dev`; `curl -s -o /dev/null -w '%{redirect_url}\n' https://dev-mytharmy.kruchaang.win/` prints a `kruchaang.cloudflareaccess.com` login address. Deploying to production is Roman's step, always the same checked folder that ran on `dev`:
+runs `check-build.sh --with-login`, then `npx wrangler pages deploy <folder> --project-name mytharmy --branch dev --commit-hash <HEAD sha>`; `--dry-run` prints the command instead. A folder that fails the check stops the script before wrangler. `WRANGLER_VERSION=4.40.0 bash Tools/Web/deploy.sh dev` runs `npx wrangler@4.40.0` instead of the latest wrangler, for a Node that the latest one does not start on (see Serve locally); wrangler must already be logged in (`npx wrangler whoami`), the script never logs in. After the 2026-12-29 gate 5.3 change, `curl -sI https://dev-mytharmy.kruchaang.win/` returns `HTTP/2 200` with `Referrer-Policy: no-referrer` and the `frame-ancestors` CSP header, while `dev.mytharmy.pages.dev` and `<hash>.mytharmy.pages.dev` redirect (`302`) to `kruchaang.cloudflareaccess.com`. Deploying to production is Roman's step, always the same checked folder that ran on `dev`:
 
 ```bash
 bash Tools/Web/deploy.sh main
@@ -66,7 +66,7 @@ bash Tools/Web/deploy.sh main
 
 ## Access hostnames
 
-Every Pages deployment also gets `<hash>.mytharmy.pages.dev` and the alias `dev.mytharmy.pages.dev`, which Cloudflare Access does not cover by default. The Access application "KruChaang dev & staging" covers `dev.mytharmy.pages.dev` and `dev-mytharmy.kruchaang.win`; `*.mytharmy.pages.dev` is protected by the separate Access application "mytharmy - Cloudflare Pages" (the Pages preview protection). Checked 2026-12-17: `dev-mytharmy.kruchaang.win`, `dev.mytharmy.pages.dev` and a deployment address all answer 302 to `kruchaang.cloudflareaccess.com`.
+Every Pages deployment also gets `<hash>.mytharmy.pages.dev` and the alias `dev.mytharmy.pages.dev`, which Cloudflare Access does not cover by default. Per the 2026-12-29 gate 5.3 decision, Cloudflare Access is disabled on `dev-mytharmy.kruchaang.win` (`HTTP 200`, relying on `noindex` and dev-only tokens so cross-origin `iframe` and Android `WebView` load without Access cookies), while `dev.mytharmy.pages.dev` (in `"KruChaang dev & staging"`) and `*.mytharmy.pages.dev` (in `"mytharmy - Cloudflare Pages"`) stay behind Cloudflare Access (`HTTP 302`).
 
 ## Hosted and standalone start
 
@@ -88,13 +88,24 @@ Every Pages deployment also gets `<hash>.mytharmy.pages.dev` and the alias `dev.
 
 ## Spike
 
-Verified live on 2026-12-27 with `https://dev-mytharmy.kruchaang.win/#host=chang&v=1` hosted inside `https://dev.kruchaang.win/`:
+Verified live on 2026-12-27 and 2026-12-29 with `https://dev-mytharmy.kruchaang.win/#host=chang&v=1` hosted inside Chang dev:
 
-- **Desktop Chrome / Orca Chromium (`481×767`, iframe):** opened with no Cloudflare Access block or ready timeout; debug label matched Chang's `PlayerId` (`QtXTI6akvjTV24a2hnXxTfpiXHGN`), `env dev`, `words 0`, `refresh ok`, `content 0d2ffd44d72c`; header `Back` closed the iframe and returned to Chang's Games tab with 0 console errors and no logged tokens.
-- **Galaxy S10e (`SM-G970F`, Android 12 Chrome, `360×650`, iframe):** cold `ready` in 4.6 s and `auth.token` in 8.0 s; debug label matched Chang's `PlayerId` (`mccsTGqK8dWIvubE4YgTlCKNhhV9`), `env dev`, `words 0`, `refresh ok`; header `Back` returned cleanly to Chang's Games tab; Chrome active PSS went `894 → 1,135 MB` (`+241 MB`) with Myth Army WASM heap at `64.0 MB`.
+- **Desktop Chrome / Orca Chromium (`481×767`, `iframe`):** opened with no Cloudflare Access block or ready timeout; debug label matched Chang's `PlayerId` (`QtXTI6akvjTV24a2hnXxTfpiXHGN`), `env dev`, `words 0`, `refresh ok`, `content 0d2ffd44d72c`; header `Back` closed the iframe and returned to Chang's Games tab with 0 console errors and no logged tokens.
+- **Galaxy S10e (`SM-G970F`, Android 12 Chrome, `360×650`, `iframe`):** cold `ready` in 4.6 s and `auth.token` in 8.0 s; debug label matched Chang's `PlayerId` (`mccsTGqK8dWIvubE4YgTlCKNhhV9`), `env dev`, `words 0`, `refresh ok`; header `Back` returned cleanly to Chang's Games tab; Chrome active PSS went `894 → 1,135 MB` (`+241 MB`) with Myth Army WASM heap at `64.0 MB`.
+- **Galaxy Tab A9 (`SM-X115`, Android 16 API 36, `800×1340`, `webview` in `Chang-0.1.2-dev.apk` with Myth Army `0f8f181`):** `3.9 s` to `ready`, `4.2 s` to `launch`, `11.7 s` to `auth.token`; debug label matched Chang's `PlayerId` (`ts5lsMvK5MmpOIzKFoa2YnOcK1MZ`), `env dev`, `words 0`, `refresh ok`, `content 0d2ffd44d72c`; `Api33Back` exited cleanly to the Games tab and renderer crash recovery closed the WebView without crashing Chang.
+- **iPhone Safari (`iframe`):** owner confirmed working (no tab reload observed; detailed 10-min metrics and `navigate` comparison deferred by owner until iOS build work starts).
+- **Gate 5.3 decisions (2026-12-29):** `webLaunchMode: iframe` for web (`navigate` kept implemented as fallback; Android uses `webview`); Cloudflare Access disabled on `dev-mytharmy.kruchaang.win` (`HTTP 200`), kept on `dev.kruchaang.win`, `staging.*`, `dev.mytharmy.pages.dev`, and `*.mytharmy.pages.dev` (`HTTP 302`).
 
 ## Memory
 
 `MythArmyMemory` reads the WebAssembly heap size (`HEAPU8.length`, through `Runtime/Game/App/Plugins/WebGL/MythArmyMemory.jslib`); `AppBootstrap` logs `MYTHARMY heap <n> MB` to the browser console every 10 s on a dev host, as `AppFlow.IsDev` decides it (the hostname starts with `dev-`, or is `localhost` or `127.0.0.1`). The local services' dev toggle `FillCaps` (page address `?fillcaps`, honored on dev hosts only) tops the battle up to the body caps (1,500 units, 1,500 enemies, base hp very large), like `StressScene`.
 
-Desktop Chrome 158 (headless, this Mac), site build with 32 MB initial memory, `?fillcaps`, 150 s: heap 46.1 MB after load, 55.4 MB from the first minute on and unchanged to the end (15 readings), no out-of-memory error. Following W13: `initialMemorySize` 64 MB (55.4 rounded up to 16), `maximumMemorySize` 128 MB (twice 64, rounded up to 64); geometric growth is kept. Rebuilt with those sizes: the heap reads 64.0 MB from the start (no growth needed) and stays there for 150 s at full caps, no out-of-memory error. Rebuilt from HEAD on 2026-12-17 and run again in headless Chrome 159 over local HTTPS with `?fillcaps` for 150 s: 15 readings, all `64.0 MB`, no out-of-memory error or alert, so the sizes stay. On 2026-12-19 the same build ran on a Galaxy S10e (`SM-G970F`, Android Chrome 159.0.8154.107, `http://localhost:8787/?fillcaps` via `adb reverse`) for 145+ s at full caps: 18 readings (3 startup + 15 live over 141.7 s), all `64.0 MB`, 0 console errors and no out-of-memory error, so 64/128 MB hold on Android as well. On the full SDK v1 build (`5d29a69f`, 2026-12-27) with Unity Gaming Services and the published R2 Thai content base (`0d2ffd44d72c`), the WASM heap starts at `64.0 MB` and grows geometrically to `76.8 MB` steady (within the `128 MB` maximum, 0 errors); Chang's iPhone spike gate (Chang 5.3) can still revise these.
+Baseline full-caps checks (`?fillcaps`, 150 s, pre-UGS build): desktop Chrome 158 started at `46.1 MB` and steadied at `55.4 MB`, so `initialMemorySize` was set to `64 MB` and `maximumMemorySize` to `128 MB` (geometric growth); rebuilt and verified at a steady `64.0 MB` on desktop Chrome 159 (150 s, 15 readings) and Galaxy S10e Android Chrome 159 (145+ s, 18 readings, 0 errors).
+
+Spike measurements across both engines (Chang 5.1 / gate 5.3, `webLaunchMode: iframe` for web with `navigate` fallback and `webview` on Android):
+- **Desktop Chrome (`481×767`, `iframe`):** Chang JS heap `33.0 → 51.3 MB` (`51.5 MB` post-exit); Myth Army WASM heap `64.0 MB` on spike, `76.8 MB` steady on SDK `v1.0.0` + UGS + R2 Thai content base `0d2ffd44d72c`.
+- **Galaxy S10e (`SM-G970F`, Android 12 Chrome, `360×650`, `iframe`):** Chrome active PSS `894 → 1,135 MB` (`+241 MB`: renderer `421.7 → 604.0 MB`, GPU `295.5 → 357.3 MB`, browser `177.0 → 173.7 MB`); Chang JS heap `9.5 MB`; Myth Army WASM heap `64.0 MB`.
+- **Galaxy Tab A9 (`SM-X115`, Android 16 `webview`):** Chang PSS `656.6 → 789.0 MB` (`+132.4 MB`, `768.4 MB` post-exit), WebView renderer PSS `234.0 MB` (`RSS 318.9 MB`, `229.0 MB` warmed post-exit); Myth Army WASM heap `64.0 → 76.8 MB` steady.
+- **iPhone Safari (`iframe`):** owner confirmed working with no tab reload.
+
+Revised sizes after gate 5.3 (W13, 2026-12-29): `initialMemorySize` raised to `80 MB` (`76.8 MB` steady heap rounded up to `16 MB`, avoiding a startup `memory.grow` step), `maximumMemorySize` kept at `128 MB` (`+48 MB` headroom while keeping Myth Army's WASM ceiling bounded next to Chang under `iframe`), geometric growth (`webGLMemoryGrowthMode: 2`) kept, and `Content/MythArmyConfig.asset` body caps kept unchanged at `1,500` units / `1,500` enemies.

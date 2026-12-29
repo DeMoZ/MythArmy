@@ -106,7 +106,8 @@ Rules for every task:
 
 ## 7. After Chang's spike gate
 
-- [ ] 7.1 Read Chang's `Docs/games.md` → "Spike results" and the gate's decisions (launch mode per platform, Access on dev game sites); revise the memory sizes (and, if Safari reloads the tab, lower caps in `Content/MythArmyConfig.asset`) per W13; rebuild and deploy to `dev`. Verify: `Docs/web.md` → "Memory" names the spike numbers, the new sizes and the gate's launch mode; `check-build.sh` passes. **Needs:** gate.
+- [x] 7.1 Read Chang's `Docs/games.md` → "Spike results" and the gate's decisions (launch mode per platform, Access on dev game sites); revise the memory sizes (and, if Safari reloads the tab, lower caps in `Content/MythArmyConfig.asset`) per W13; rebuild and deploy to `dev`. Verify: `Docs/web.md` → "Memory" names the spike numbers, the new sizes and the gate's launch mode; `check-build.sh` passes. **Needs:** gate.
+  - Done 2026-12-29 after Chang gate 5.3 (`webLaunchMode: iframe` for web with `navigate` fallback and `webview` on Android; Access disabled on `dev-mytharmy.kruchaang.win`): raised `webGLInitialMemorySize` `64 → 80 MB`, kept `webGLMaximumMemorySize: 128 MB` and `Content/MythArmyConfig.asset` caps (`1,500`/`1,500`), updated `Docs/web.md`, rebuilt and checked (`check-build.sh --with-login`), and deployed to `dev`.
 
 ## 8. Session and standalone login (SDK v1.0.0)
 
