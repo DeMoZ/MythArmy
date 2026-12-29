@@ -187,9 +187,23 @@ namespace MythArmy.Dev
 
         void DestroyInstance()
         {
+            if (questionPanel != null)
+            {
+                questionPanel.Hide();
+                questionPanel.transform.SetParent(gameRoot != null ? gameRoot : transform, false);
+            }
+
             if (instance != null)
             {
-                Destroy(instance);
+                if (Application.isPlaying)
+                {
+                    Destroy(instance);
+                }
+                else
+                {
+                    DestroyImmediate(instance);
+                }
+
                 instance = null;
             }
 

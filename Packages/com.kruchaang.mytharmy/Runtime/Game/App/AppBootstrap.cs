@@ -36,6 +36,7 @@ namespace MythArmy
         GameHostEvents hostEvents;
         bool isDev;
         string url;
+        string initialLanguage;
         float nextHeapLog;
         float nextDebugRefresh;
 
@@ -45,7 +46,7 @@ namespace MythArmy
             isDev = AppFlow.IsDev(url);
             AddDefaultFallback();
             localizationTable = localizationCsv != null ? LocalizationTable.Parse(localizationCsv.text) : null;
-            var initialLanguage = LanguageMap.ColumnName(Application.systemLanguage);
+            initialLanguage = LanguageMap.ColumnName(Application.systemLanguage);
             texts = new LocalTexts(localizationTable, initialLanguage);
             audio = new LocalAudio();
             appUi = new GameUi(texts, theme);
@@ -84,7 +85,7 @@ namespace MythArmy
                 options,
                 CreateSdkServices,
                 CreatePreviewServices,
-                () => Time.unscaledTime,
+                () => Time.realtimeSinceStartup,
                 LaunchGame,
                 TeardownGame,
                 StoreGame,
@@ -145,13 +146,14 @@ namespace MythArmy
                 questionPanel,
                 texts,
                 audio,
-                () => Time.unscaledTime,
+                () => Time.realtimeSinceStartup,
                 reason => link?.Exit(reason),
                 starterWords,
                 0.8f,
                 BackendSaveStore.DefaultGameId,
                 onContinueWithGoogle: () => _ = sessionController.ContinueWithGoogleFromCampAsync(),
-                onSignOut: () => _ = sessionController.SignOutFromCampAsync());
+                onSignOut: () => _ = sessionController.SignOutFromCampAsync(),
+                defaultUiLanguage: initialLanguage);
         }
 
         LocalGameServices CreatePreviewServices()
@@ -233,12 +235,14 @@ namespace MythArmy
             }
 
             game.Launch(activeServices, gameRoot);
-            hostEvents = new GameHostEvents(link, activeServices.Save, StoreGame, OnPaused, RequestGameExit);
+            hostEvents = new GameHostEvents(link, activeServices.Save, StoreGame, OnPaused, RequestGameExit, activeServices.FlushProgress);
             appView?.transform.SetAsLastSibling();
         }
 
         void TeardownGame()
         {
+            AudioListener.pause = false;
+            Time.timeScale = 1f;
             hostEvents?.Dispose();
             hostEvents = null;
             if (questionPanel != null)
@@ -286,6 +290,7 @@ namespace MythArmy
         {
             game?.SetPaused(paused);
             AudioListener.pause = paused;
+            Time.timeScale = paused ? 0f : 1f;
         }
 
         void OnApplicationPause(bool paused)
@@ -294,11 +299,14 @@ namespace MythArmy
             {
                 StoreGame();
                 sessionController.ActiveServices.Save.Flush();
+                sessionController.ActiveServices.FlushProgress();
             }
         }
 
         void OnDestroy()
         {
+            AudioListener.pause = false;
+            Time.timeScale = 1f;
             TeardownGame();
             if (appView != null)
             {

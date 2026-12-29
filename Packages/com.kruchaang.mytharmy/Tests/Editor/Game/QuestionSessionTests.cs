@@ -243,6 +243,41 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Sentence_HighlightingSecondPlaceholder_MovesTargetSlot()
+        {
+            content.AddSentence("s", 0, 1, 2);
+            progress.Set(false, TestContent.Entry(TestContent.Key(1), 1));
+            progress.Set(false, TestContent.Entry(TestContent.Key(2), 1));
+            progress.Set(false, TestContent.Entry(TestContent.Key(3), 1));
+            progress.Set(true, TestContent.Entry("s", 0));
+            Open(Sentence, true);
+
+            var firstPlaceholder = panel.Display.FindIndex(chip => chip.IsPlaceholder);
+            var secondPlaceholder = panel.Display.FindIndex(firstPlaceholder + 1, chip => chip.IsPlaceholder);
+            Assert.GreaterOrEqual(firstPlaceholder, 0);
+            Assert.Greater(secondPlaceholder, firstPlaceholder);
+
+            panel.Chip(firstPlaceholder, -1);
+            Assert.IsTrue(panel.Display[firstPlaceholder].IsHighlighted);
+            Assert.IsFalse(panel.Display[secondPlaceholder].IsHighlighted);
+
+            panel.Chip(secondPlaceholder, -1);
+            Assert.IsFalse(panel.Display[firstPlaceholder].IsHighlighted);
+            Assert.IsTrue(panel.Display[secondPlaceholder].IsHighlighted);
+        }
+
+        [Test]
+        public void WrongAnswer_FeedbackUsesAnswerTemplate()
+        {
+            Open(Select4);
+            var correct = panel.Options.FindIndex(option => option.Text == "t0");
+            var wrong = correct == 0 ? 1 : 0;
+            panel.Pick(wrong);
+            panel.Check();
+            StringAssert.StartsWith("Answer: ", panel.FeedbackAnswer);
+        }
+
+        [Test]
         public void NothingToAsk_ClosesAtOnce()
         {
             content.WordList.Clear();

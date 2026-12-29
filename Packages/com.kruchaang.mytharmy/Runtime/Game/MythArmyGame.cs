@@ -102,7 +102,7 @@ namespace MythArmy
             controller.PurchaseFinished += OnPurchaseFinished;
             controller.CampRequested += OpenCamp;
             services.Texts.Changed += OnLanguageChanged;
-            gameExit = new GameExit(services.Save, services.Exit);
+            gameExit = new GameExit(services.Save, services.Exit, services.FlushProgress, () => services.IsFlushingProgress);
             controller.FlushThen = gameExit.FlushThen;
             canvas = runScreen.GetComponentInParent<Canvas>();
             RefreshHosted();
@@ -316,6 +316,7 @@ namespace MythArmy
         void OnReloaded()
         {
             fellPanel.Hide();
+            paywallPanel.Hide();
             startOverConfirm.Hide();
         }
 

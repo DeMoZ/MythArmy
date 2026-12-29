@@ -218,7 +218,13 @@ namespace MythArmy
                 }
                 else
                 {
-                    display[displayIndex].Highlighted = !display[displayIndex].Highlighted;
+                    var wasHighlighted = display[displayIndex].Highlighted;
+                    for (var i = 0; i < display.Count; i++)
+                    {
+                        display[i].Highlighted = false;
+                    }
+
+                    display[displayIndex].Highlighted = !wasHighlighted;
                 }
             }
 
@@ -285,7 +291,8 @@ namespace MythArmy
                 return;
             }
 
-            panel.ShowFeedback(isCorrect, Text(isCorrect ? MythArmyTexts.QuestionRight : MythArmyTexts.QuestionWrong), answer, !isCorrect);
+            var feedbackAnswer = isCorrect ? answer : MythArmyTexts.Format(texts, MythArmyTexts.QuestionAnswer, answer);
+            panel.ShowFeedback(isCorrect, Text(isCorrect ? MythArmyTexts.QuestionRight : MythArmyTexts.QuestionWrong), feedbackAnswer, !isCorrect);
             next = Build(question.Key);
             if (isCorrect)
             {

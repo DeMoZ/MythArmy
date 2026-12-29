@@ -61,6 +61,7 @@ namespace MythArmy
         bool unlocked;
         bool paywallRaised;
         bool signInNeeded;
+        bool purchasing;
         float bannerTimer;
         int bannerWave;
         bool disposed;
@@ -260,6 +261,12 @@ namespace MythArmy
                 return;
             }
 
+            if (purchasing)
+            {
+                return;
+            }
+
+            purchasing = true;
             services.Entitlements.Purchase(ProductId, OnPurchased);
         }
 
@@ -333,6 +340,7 @@ namespace MythArmy
             }
 
             disposed = true;
+            purchasing = false;
             services.Entitlements.Changed -= OnEntitlementChanged;
             services.Save.Reloaded -= OnSaveReloaded;
             services.Questions.AvailabilityChanged -= OnAvailabilityChanged;
@@ -445,6 +453,12 @@ namespace MythArmy
 
         void OnPurchased(PurchaseOutcome result)
         {
+            purchasing = false;
+            if (disposed)
+            {
+                return;
+            }
+
             if (result == PurchaseOutcome.Success)
             {
                 RefreshEntitlement();

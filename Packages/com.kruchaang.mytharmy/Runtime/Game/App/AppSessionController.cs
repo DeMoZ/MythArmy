@@ -97,7 +97,7 @@ namespace MythArmy
                 return;
             }
 
-            if (sdkServices != null && state == AppState.Run)
+            if (sdkServices != null && state == AppState.Run && !AuthBusy)
             {
                 sdkServices.Tick(now);
                 if (session != null && session.IsHosted && hostMode == SdkHostMode.Navigate
@@ -125,7 +125,7 @@ namespace MythArmy
 
         public bool StartPreview()
         {
-            if (!PreviewAvailable)
+            if (!PreviewAvailable || AuthBusy)
             {
                 return false;
             }
@@ -236,6 +236,11 @@ namespace MythArmy
                     var startResult = link.Bridge.Protocol.Result ?? new HostStartResult(SdkHostMode.Standalone, null);
                     hostMode = startResult.Mode;
                     session = await PlayerSession.CreateAsync(link.Bridge.Protocol, startResult, sessionOptions);
+                    if (disposed)
+                    {
+                        return;
+                    }
+
                     session.Changed += OnSessionChanged;
                     session.TokenExpiring += OnTokenExpiring;
                 }
@@ -335,8 +340,11 @@ namespace MythArmy
             probe = nextProbe;
             services.ContentSource.Loaded += () =>
             {
-                nextProbe.ContentVersion = services.ContentSource.ContentVersion;
-                UiChanged?.Invoke();
+                if (!disposed && probe == nextProbe)
+                {
+                    nextProbe.ContentVersion = services.ContentSource.ContentVersion;
+                    UiChanged?.Invoke();
+                }
             };
             await nextProbe.RunAsync(session, mode, link.Bridge.Protocol);
             if (!disposed && probe == nextProbe)
@@ -367,10 +375,21 @@ namespace MythArmy
             {
                 await session.ContinueWithGoogleAsync();
             }
-            catch (Exception)
+            catch (Exception exception)
             {
                 suppressSessionChanged = false;
                 AuthBusy = false;
+                if (!disposed && (session == null || string.IsNullOrEmpty(session.PlayerId) || session.State == SessionState.NeedsSignIn))
+                {
+                    sdkServices?.Abandon();
+                    teardownGame();
+                    sdkServices = null;
+                    activeServices = null;
+                    probe = null;
+                    AuthError = exception.Message;
+                    SetState(AppState.Login);
+                }
+
                 UiChanged?.Invoke();
                 return;
             }

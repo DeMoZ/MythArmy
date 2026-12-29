@@ -187,6 +187,84 @@ namespace MythArmy.Game.Tests
             Assert.AreEqual(1, store.Revision);
         }
 
+        class GatedConflictTransport : IHttpTransport
+        {
+            readonly IHttpTransport inner;
+            public Queue<TaskCompletionSource<bool>> PutGates { get; } = new Queue<TaskCompletionSource<bool>>();
+            public bool AlwaysConflict;
+            public int PutCount { get; private set; }
+
+            public GatedConflictTransport(IHttpTransport inner)
+            {
+                this.inner = inner;
+            }
+
+            public async Task<HttpResponse> SendAsync(HttpRequest request)
+            {
+                if (request.Method == "PUT")
+                {
+                    PutCount++;
+                    if (PutGates.Count > 0)
+                    {
+                        await PutGates.Dequeue().Task;
+                    }
+
+                    if (AlwaysConflict)
+                    {
+                        var low = SaveWith(1, 0).ToJson();
+                        return new HttpResponse
+                        {
+                            Status = 409,
+                            Body = $"{{\"code\":\"revision_conflict\",\"message\":\"conflict\",\"current\":{{\"revision\":{PutCount},\"data\":{low}}}}}"
+                        };
+                    }
+                }
+
+                return await inner.SendAsync(request);
+            }
+        }
+
+        [Test]
+        public void AbandonDuringInFlightConflict_DoesNotWriteAgainOrReload()
+        {
+            var gated = new GatedConflictTransport(fakeBackend) { AlwaysConflict = true };
+            var gatedBackend = new BackendClient(ApiUrl, gated, new StaticTokenSource(), delay: new ImmediateDelay());
+            var store = new BackendSaveStore(gatedBackend, () => now);
+            store.LoadAsync().GetAwaiter().GetResult();
+
+            var gate = new TaskCompletionSource<bool>();
+            gated.PutGates.Enqueue(gate);
+            var reloaded = 0;
+            store.Reloaded += _ => reloaded++;
+
+            store.MarkChanged(SaveWith(5, 50));
+            var flushTask = store.FlushAsync();
+            Assert.AreEqual(1, gated.PutCount);
+
+            store.Abandon();
+            gate.SetResult(true);
+            flushTask.GetAwaiter().GetResult();
+
+            Assert.AreEqual(1, gated.PutCount);
+            Assert.AreEqual(0, reloaded);
+            Assert.IsFalse(store.IsDirty);
+        }
+
+        [Test]
+        public void RepeatedConflict_CapsImmediateRetriesAndKeepsDirty()
+        {
+            var gated = new GatedConflictTransport(fakeBackend) { AlwaysConflict = true };
+            var gatedBackend = new BackendClient(ApiUrl, gated, new StaticTokenSource(), delay: new ImmediateDelay());
+            var store = new BackendSaveStore(gatedBackend, () => now);
+            store.LoadAsync().GetAwaiter().GetResult();
+
+            store.MarkChanged(SaveWith(5, 50));
+            store.FlushAsync().GetAwaiter().GetResult();
+
+            Assert.AreEqual(BackendSaveStore.MaxConflictRetries, gated.PutCount);
+            Assert.IsTrue(store.IsDirty);
+        }
+
         [Test]
         public void Write_NamesBaseRevision()
         {

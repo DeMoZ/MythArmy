@@ -48,5 +48,25 @@ namespace MythArmy.Dev.Tests
             Assert.Throws<System.ArgumentException>(() => bootstrap.Restart(null, "English"));
             Assert.IsTrue(host == null);
         }
+
+        [Test]
+        public void DestroyInstance_KeepsQuestionPanelAlive()
+        {
+            var instanceGo = new GameObject("EntryInstance");
+            var panelGo = new GameObject("QuestionPanel", typeof(RectTransform));
+            var panel = panelGo.AddComponent<QuestionPanelView>();
+            panelGo.transform.SetParent(instanceGo.transform, false);
+
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(DevBootstrap).GetField("instance", flags).SetValue(bootstrap, instanceGo);
+            typeof(DevBootstrap).GetField("questionPanel", flags).SetValue(bootstrap, panel);
+            typeof(DevBootstrap).GetMethod("DestroyInstance", flags).Invoke(bootstrap, null);
+
+            Assert.IsNotNull(panel);
+            Assert.IsTrue(panel != null);
+            Assert.IsFalse(panel.gameObject.activeSelf);
+            Assert.AreSame(root.transform, panel.transform.parent);
+            Object.DestroyImmediate(panelGo);
+        }
     }
 }

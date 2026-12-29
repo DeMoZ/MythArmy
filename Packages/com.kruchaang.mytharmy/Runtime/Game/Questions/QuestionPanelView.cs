@@ -196,7 +196,11 @@ namespace MythArmy
 
         public void UpdateSentence(IReadOnlyList<PanelChip> display, IReadOnlyList<PanelChip> mix)
         {
-            visibleDisplay = Math.Min(display.Count, displayButtons.Length);
+            EnsureWired();
+            EnsureChipCapacity(display.Count, ref displayButtons, ref displayTexts, ref displayPhonetics, ref displayBackgrounds, true);
+            EnsureChipCapacity(mix.Count, ref mixButtons, ref mixTexts, ref mixPhonetics, ref mixBackgrounds, false);
+
+            visibleDisplay = display.Count;
             for (var i = 0; i < displayButtons.Length; i++)
             {
                 var active = i < visibleDisplay;
@@ -209,7 +213,7 @@ namespace MythArmy
                 ApplyChip(display[i], displayButtons[i], displayTexts[i], displayPhonetics[i], displayBackgrounds[i]);
             }
 
-            visibleMix = Math.Min(mix.Count, mixButtons.Length);
+            visibleMix = mix.Count;
             for (var i = 0; i < mixButtons.Length; i++)
             {
                 var active = i < visibleMix;
@@ -317,6 +321,50 @@ namespace MythArmy
             phonetics.gameObject.SetActive(showPhon);
             phonetics.text = showPhon ? chip.Phonetics : string.Empty;
             background.color = chip.Interactable ? CardIdleColor() : Tint(ThemeRole.Text, 0.06f);
+        }
+
+        void EnsureChipCapacity(
+            int needed,
+            ref Button[] buttons,
+            ref TMP_Text[] texts,
+            ref TMP_Text[] phonetics,
+            ref Image[] backgrounds,
+            bool isDisplay)
+        {
+            if (needed <= buttons.Length || buttons.Length == 0)
+            {
+                return;
+            }
+
+            var oldCount = buttons.Length;
+            var template = buttons[0].gameObject;
+            var parent = template.transform.parent;
+            Array.Resize(ref buttons, needed);
+            Array.Resize(ref texts, needed);
+            Array.Resize(ref phonetics, needed);
+            Array.Resize(ref backgrounds, needed);
+
+            for (var i = oldCount; i < needed; i++)
+            {
+                var clone = Instantiate(template, parent, false);
+                clone.name = isDisplay ? $"Display{i}" : $"Mix{i}";
+                var button = clone.GetComponent<Button>();
+                button.onClick.RemoveAllListeners();
+                var index = i;
+                if (isDisplay)
+                {
+                    button.onClick.AddListener(() => ChipClicked?.Invoke(index, -1));
+                }
+                else
+                {
+                    button.onClick.AddListener(() => ChipClicked?.Invoke(-1, index));
+                }
+
+                buttons[i] = button;
+                backgrounds[i] = clone.GetComponent<Image>();
+                texts[i] = clone.transform.Find("Text").GetComponent<TMP_Text>();
+                phonetics[i] = clone.transform.Find("Phonetics").GetComponent<TMP_Text>();
+            }
         }
 
         Color CardIdleColor()

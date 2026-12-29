@@ -111,6 +111,11 @@ namespace MythArmy
                 await inFlight;
             }
 
+            if (abandoned)
+            {
+                return;
+            }
+
             if (HasPending)
             {
                 var task = PostLoopAsync();
@@ -125,7 +130,7 @@ namespace MythArmy
 
         void TriggerPost()
         {
-            if ((inFlight == null || inFlight.IsCompleted) && HasPending)
+            if (!abandoned && (inFlight == null || inFlight.IsCompleted) && HasPending)
             {
                 var task = PostLoopAsync();
                 if (!task.IsCompleted)
@@ -139,7 +144,7 @@ namespace MythArmy
         {
             try
             {
-                while (HasPending)
+                while (!abandoned && HasPending)
                 {
                     var wordKeys = new List<string>(pendingWords);
                     var sentenceKeys = new List<string>(pendingSentences);
@@ -160,19 +165,27 @@ namespace MythArmy
                     try
                     {
                         var merged = await backend.PostChangedLogsAsync(language, batchWords, batchSentences);
+                        if (abandoned)
+                        {
+                            break;
+                        }
+
                         ApplyMerged(merged.Words, wordLogs, words, pendingWords);
                         ApplyMerged(merged.Sentences, sentenceLogs, sentences, pendingSentences);
                     }
                     catch (Exception)
                     {
-                        for (var i = 0; i < wordKeys.Count; i++)
+                        if (!abandoned)
                         {
-                            pendingWords.Add(wordKeys[i]);
-                        }
+                            for (var i = 0; i < wordKeys.Count; i++)
+                            {
+                                pendingWords.Add(wordKeys[i]);
+                            }
 
-                        for (var i = 0; i < sentenceKeys.Count; i++)
-                        {
-                            pendingSentences.Add(sentenceKeys[i]);
+                            for (var i = 0; i < sentenceKeys.Count; i++)
+                            {
+                                pendingSentences.Add(sentenceKeys[i]);
+                            }
                         }
 
                         break;

@@ -23,7 +23,7 @@ A custom data-oriented ECS: no Entities package. `BattleWorld` owns two struct-o
 
 Systems run every fixed step (1/32 s, at most 8 steps per frame) in this order: Spawn, Order (position-sorted index arrays), Engage, Attack (target spread, pierce, area, slow, poison, drummer aura), Effect, Damage (simultaneous, swap-remove, death events), Move, Result (Fell or Cleared). Events (projectile, death, boss killed) go to a ring buffer read by the renderer and run logic.
 
-Why not Unity Entities: no Web support for Entities Graphics, it needs a scriptable render pipeline, and Burst gives no worker threads on a single-threaded WebGL build. See `openspec/changes/myth-army-mvp/design.md` C2.
+Why not Unity Entities: no Web support for Entities Graphics, it needs a scriptable render pipeline, and Burst gives no worker threads on a single-threaded WebGL build. See `openspec/changes/archive/2026-12-19-myth-army-mvp/design.md` C2.
 
 ## Renderer
 

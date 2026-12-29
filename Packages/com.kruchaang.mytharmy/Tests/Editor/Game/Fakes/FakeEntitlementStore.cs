@@ -10,8 +10,11 @@ namespace MythArmy.Game.Tests
         public bool CanPurchase { get; set; } = true;
         public bool NeedsSignIn { get; set; }
         public bool GrantOnSuccess { get; set; } = true;
+        public bool DeferPurchase { get; set; }
         public PurchaseOutcome OutcomeToReturn { get; set; } = PurchaseOutcome.Success;
         public int PurchaseCount { get; private set; }
+        Action<PurchaseOutcome> pendingCallback;
+        string pendingProduct;
 
         public event Action<string> Changed;
 
@@ -28,7 +31,28 @@ namespace MythArmy.Game.Tests
         public void Purchase(string productId, Action<PurchaseOutcome> onDone)
         {
             PurchaseCount++;
-            if (OutcomeToReturn == PurchaseOutcome.Success && GrantOnSuccess)
+            if (DeferPurchase)
+            {
+                pendingProduct = productId;
+                pendingCallback = onDone;
+                return;
+            }
+
+            FinishPurchase(productId, onDone);
+        }
+
+        public void CompletePendingPurchase()
+        {
+            var cb = pendingCallback;
+            var product = pendingProduct;
+            pendingCallback = null;
+            pendingProduct = null;
+            FinishPurchase(product, cb);
+        }
+
+        void FinishPurchase(string productId, Action<PurchaseOutcome> onDone)
+        {
+            if (OutcomeToReturn == PurchaseOutcome.Success && GrantOnSuccess && !string.IsNullOrEmpty(productId))
             {
                 Grant(productId);
             }

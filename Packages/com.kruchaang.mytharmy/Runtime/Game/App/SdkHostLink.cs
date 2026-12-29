@@ -124,7 +124,11 @@ namespace MythArmy
                 audio.Muted = launch.Muted;
             }
 
-            setLanguage?.Invoke(launch.UiLang);
+            if (!string.IsNullOrEmpty(result.Launch.UiLanguage))
+            {
+                setLanguage?.Invoke(launch.UiLang);
+            }
+
             Started?.Invoke(launch);
         }
 
@@ -149,7 +153,7 @@ namespace MythArmy
             {
                 Env = EnvironmentTable.ToWireName(info.Environment),
                 UiLang = LanguageMap.ColumnName(info.UiLanguage),
-                LearnLang = string.IsNullOrEmpty(info.LearnLanguage) ? "Thai" : info.LearnLanguage,
+                LearnLang = "Thai",
                 Muted = info.Muted,
                 IsGuest = info.IsGuest
             };

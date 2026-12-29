@@ -8,6 +8,7 @@ namespace MythArmy
     {
         public const string DefaultGameId = "mytharmy";
         public const float DebounceSeconds = 10f;
+        public const int MaxConflictRetries = 3;
 
         readonly BackendClient backend;
         readonly Func<float> clock;
@@ -127,6 +128,11 @@ namespace MythArmy
                 }
             }
 
+            if (abandoned)
+            {
+                return;
+            }
+
             if (dirty && (writeTask == null || writeTask.IsCompleted))
             {
                 var task = WriteLoopAsync(true);
@@ -148,7 +154,8 @@ namespace MythArmy
 
             try
             {
-                while (dirty)
+                var conflicts = 0;
+                while (dirty && !abandoned)
                 {
                     var snapshot = current;
                     var json = snapshot.ToJson();
@@ -160,14 +167,24 @@ namespace MythArmy
                     }
                     catch (Exception)
                     {
-                        dirty = true;
-                        dirtySince = clock();
+                        if (!abandoned)
+                        {
+                            dirty = true;
+                            dirtySince = clock();
+                        }
+
+                        break;
+                    }
+
+                    if (abandoned)
+                    {
                         break;
                     }
 
                     if (result.Status == SaveStatus.Saved)
                     {
                         revision = result.Revision;
+                        conflicts = 0;
                         continue;
                     }
 
@@ -183,7 +200,13 @@ namespace MythArmy
                         break;
                     }
 
+                    conflicts++;
                     dirty = true;
+                    if (conflicts >= MaxConflictRetries)
+                    {
+                        dirtySince = clock();
+                        break;
+                    }
                 }
             }
             finally

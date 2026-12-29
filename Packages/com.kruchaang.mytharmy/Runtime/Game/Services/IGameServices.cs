@@ -10,6 +10,8 @@ namespace MythArmy
         IGameAudio Audio { get; }
         bool IsHosted { get; }
         bool HasStandaloneAccount { get; }
+        bool IsFlushingProgress { get; }
+        void FlushProgress();
         void Exit(string reason);
         void RequestSignIn();
         void ContinueWithGoogle();

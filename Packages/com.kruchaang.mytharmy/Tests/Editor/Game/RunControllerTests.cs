@@ -383,6 +383,35 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void RequestUnlock_WhilePending_IgnoresSecondTap()
+        {
+            Start(Levels(50, 50));
+            host.FakeEntitlements.DeferPurchase = true;
+
+            controller.RequestUnlock();
+            controller.RequestUnlock();
+            Assert.AreEqual(1, host.FakeEntitlements.PurchaseCount);
+
+            host.FakeEntitlements.CompletePendingPurchase();
+            Assert.IsTrue(controller.IsUnlocked);
+        }
+
+        [Test]
+        public void OnPurchased_AfterDispose_DoesNothing()
+        {
+            Start(Levels(50, 50));
+            host.FakeEntitlements.DeferPurchase = true;
+            var finished = 0;
+            controller.PurchaseFinished += _ => finished++;
+
+            controller.RequestUnlock();
+            controller.Dispose();
+            host.FakeEntitlements.CompletePendingPurchase();
+
+            Assert.AreEqual(0, finished);
+        }
+
+        [Test]
         public void GuestUnlock_WaitsForFlushThenRequestsSignIn()
         {
             Start(Levels(50, 50));

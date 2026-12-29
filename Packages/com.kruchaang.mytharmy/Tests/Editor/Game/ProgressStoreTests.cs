@@ -241,6 +241,27 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void AbandonDuringInFlightFailure_DoesNotRequeueOrApply()
+        {
+            var gate = new TaskCompletionSource<bool>();
+            transport.Gates.Enqueue(gate);
+            var store = CreateStore();
+            store.LoadAsync().GetAwaiter().GetResult();
+
+            fakeBackend.FailNext(400);
+
+            store.RecordWordAnswer("w1", true);
+            Assert.AreEqual(1, transport.InFlight);
+
+            store.Abandon();
+            gate.SetResult(true);
+            store.FlushAsync().GetAwaiter().GetResult();
+
+            Assert.IsFalse(store.HasPending);
+            Assert.AreEqual(1, transport.PostedBatches.Count);
+        }
+
+        [Test]
         public void Flush_SendsPending()
         {
             var store = CreateStore();

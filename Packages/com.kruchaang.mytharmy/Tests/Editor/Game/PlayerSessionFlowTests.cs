@@ -363,6 +363,326 @@ namespace MythArmy.Game.Tests
             Assert.AreEqual(4, MythArmySave.FromJson(remote.DataJson).Run.Wave);
         }
 
+        class GatedGoogleSource : IGoogleIdTokenSource
+        {
+            public TaskCompletionSource<GoogleIdTokenResult> Gate { get; } = new TaskCompletionSource<GoogleIdTokenResult>();
+            public Task<GoogleIdTokenResult> RequestIdTokenAsync(string clientId) => Gate.Task;
+        }
+
+        class FailingAfterSignOutAuth : IStandaloneAuth
+        {
+            readonly FakeStandaloneAuth inner;
+            public bool FailSignInWithGoogle;
+
+            public FailingAfterSignOutAuth(FakeStandaloneAuth inner)
+            {
+                this.inner = inner;
+            }
+
+            public bool SessionTokenExists => inner.SessionTokenExists;
+            public bool IsSignedIn => inner.IsSignedIn;
+            public string AccessToken => inner.AccessToken;
+            public string PlayerId => inner.PlayerId;
+            public bool IsGuest => inner.IsGuest;
+
+            public Task InitializeAsync(string environmentName) => inner.InitializeAsync(environmentName);
+            public Task SignInAnonymouslyAsync() => inner.SignInAnonymouslyAsync();
+            public Task<bool> TryLinkWithGoogleAsync(string idToken) => inner.TryLinkWithGoogleAsync(idToken);
+            public void SignOut(bool clearCredentials) => inner.SignOut(clearCredentials);
+
+            public Task SignInWithGoogleAsync(string idToken)
+            {
+                if (FailSignInWithGoogle)
+                {
+                    throw new InvalidOperationException("Google sign-in failed after sign-out.");
+                }
+
+                return inner.SignInWithGoogleAsync(idToken);
+            }
+        }
+
+        class PathRecordingHttp : IHttpTransport
+        {
+            readonly IHttpTransport inner;
+            public List<string> Paths { get; } = new List<string>();
+            public int PutCount { get; private set; }
+            public Queue<TaskCompletionSource<bool>> PostGates { get; } = new Queue<TaskCompletionSource<bool>>();
+
+            public PathRecordingHttp(IHttpTransport inner)
+            {
+                this.inner = inner;
+            }
+
+            public async Task<HttpResponse> SendAsync(HttpRequest request)
+            {
+                Paths.Add(new Uri(request.Url).AbsolutePath);
+                if (request.Method == "PUT")
+                {
+                    PutCount++;
+                }
+
+                if (request.Method == "POST" && PostGates.Count > 0)
+                {
+                    await PostGates.Dequeue().Task;
+                }
+
+                return await inner.SendAsync(request);
+            }
+        }
+
+        [Test]
+        public void ContinueWithGoogle_WhileBusy_DoesNotTickOldSaveStore()
+        {
+            var fakeBackend = new FakeBackend();
+            fakeBackend.RegisterToken("guest-tok", playerId: "guest-player", env: "production", signInProvider: "anonymous");
+            var http = new PathRecordingHttp(fakeBackend);
+            var auth = new FakeStandaloneAuth { NextAccessToken = "guest-tok" };
+            var gatedGoogle = new GatedGoogleSource();
+            var fakeHost = new FakeHost { Hostname = "mytharmy.kruchaang.win" };
+
+            activeLink = new SdkHostLink("https://mytharmy.kruchaang.win/", now, audio, transport: fakeHost);
+            var options = new PlayerSessionOptions
+            {
+                GameId = BackendSaveStore.DefaultGameId,
+                GoogleWebClientId = GoogleClientId,
+                EditorEnvironment = GameEnvironment.Production,
+                HttpTransport = http,
+                StandaloneAuth = auth,
+                GoogleIdTokenSource = gatedGoogle,
+                Delay = new ImmediateDelay(),
+                UtcNowUnixSeconds = () => unixNow
+            };
+            var texts = new LocalTexts();
+            activeController = new AppSessionController(
+                activeLink,
+                false,
+                options,
+                (session, mode) => new SdkGameServices(session, mode, new FakeQuestionPanel(), texts, audio, () => now),
+                () => new LocalGameServices(),
+                () => now,
+                services => { lastLaunched = services; currentRunSave = services.Save.Load(); },
+                () => teardownCount++,
+                () => { });
+            activeController.Start(now);
+            activeController.PendingWork.GetAwaiter().GetResult();
+            activeController.SignInAsGuestAsync().GetAwaiter().GetResult();
+            var putsBefore = http.PutCount;
+
+            var continueTask = activeController.ContinueWithGoogleFromCampAsync();
+            Assert.IsTrue(activeController.AuthBusy);
+
+            lastLaunched.Save.MarkChanged(currentRunSave);
+            now = 25f;
+            activeController.Tick(now);
+            Assert.AreEqual(putsBefore, http.PutCount);
+
+            gatedGoogle.Gate.SetResult(new GoogleIdTokenResult(GoogleSignInStatus.Cancelled, null));
+            continueTask.GetAwaiter().GetResult();
+        }
+
+        [Test]
+        public void MonotonicClockOffset_DebouncesSaveForFull10s()
+        {
+            now = 100f;
+            var fakeBackend = new FakeBackend();
+            fakeBackend.RegisterToken("guest-tok", playerId: "guest-player", env: "production", signInProvider: "anonymous");
+            var http = new PathRecordingHttp(fakeBackend);
+            var auth = new FakeStandaloneAuth { NextAccessToken = "guest-tok" };
+            var fakeHost = new FakeHost { Hostname = "mytharmy.kruchaang.win" };
+            var controller = CreateController("https://mytharmy.kruchaang.win/", fakeHost, http, standaloneAuth: auth);
+
+            controller.Start(now);
+            controller.PendingWork.GetAwaiter().GetResult();
+            controller.SignInAsGuestAsync().GetAwaiter().GetResult();
+
+            lastLaunched.Save.MarkChanged(currentRunSave);
+            now = 109.5f;
+            controller.Tick(now);
+            Assert.AreEqual(0, http.PutCount);
+
+            now = 110f;
+            controller.Tick(now);
+            Assert.AreEqual(1, http.PutCount);
+        }
+
+        [Test]
+        public void HostedGuest_SignInWaitsForPendingProgressFlush()
+        {
+            var token = FakeHost.CreateFakeJwt(unixNow + 3600, "guest-hosted");
+            var fakeBackend = new FakeBackend(token, playerId: "guest-hosted", env: "production", signInProvider: "anonymous");
+            var http = new PathRecordingHttp(fakeBackend);
+            var fakeHost = new FakeHost
+            {
+                Origin = "https://kruchaang.win",
+                Hostname = "mytharmy.kruchaang.win",
+                Launch = FakeHost.BuildLaunchInfo(token, GameEnvironment.Production, isGuest: true, uiLang: "en", learnLang: "Thai"),
+                Backend = fakeBackend
+            };
+            var controller = CreateController("https://mytharmy.kruchaang.win/#host=chang&v=1", fakeHost, http);
+            controller.Start(now);
+            fakeHost.Flush();
+            controller.Tick(0.1f);
+            controller.PendingWork.GetAwaiter().GetResult();
+
+            var gate = new TaskCompletionSource<bool>();
+            http.PostGates.Enqueue(gate);
+            controller.ActiveSdkServices.Progress.RecordWordAnswer("w1", true);
+
+            var exit = new GameExit(
+                controller.ActiveSdkServices.Save,
+                controller.ActiveSdkServices.Exit,
+                controller.ActiveSdkServices.FlushProgress,
+                () => controller.ActiveSdkServices.IsFlushingProgress);
+
+            exit.FlushThen(controller.ActiveSdkServices.RequestSignIn);
+            Assert.AreEqual(0, fakeHost.SignInRequests);
+
+            exit.Tick(0.5f);
+            Assert.AreEqual(0, fakeHost.SignInRequests);
+
+            gate.SetResult(true);
+            exit.Tick(0.1f);
+            Assert.AreEqual(1, fakeHost.SignInRequests);
+        }
+
+        [Test]
+        public void Hosted_NonThaiOrCodeLearnLang_UsesThaiProgress()
+        {
+            var token = FakeHost.CreateFakeJwt(unixNow + 3600, "hosted-player");
+            var fakeBackend = new FakeBackend(token, playerId: "hosted-player", env: "production");
+            var http = new PathRecordingHttp(fakeBackend);
+            var fakeHost = new FakeHost
+            {
+                Origin = "https://kruchaang.win",
+                Hostname = "mytharmy.kruchaang.win",
+                Launch = FakeHost.BuildLaunchInfo(token, GameEnvironment.Production, false, "en", "th"),
+                Backend = fakeBackend
+            };
+            var controller = CreateController("https://mytharmy.kruchaang.win/#host=chang&v=1", fakeHost, http);
+            controller.Start(now);
+            fakeHost.Flush();
+            controller.Tick(0.1f);
+            controller.PendingWork.GetAwaiter().GetResult();
+
+            Assert.AreEqual("Thai", lastLaunched.Player.LearnLanguage);
+            Assert.IsTrue(http.Paths.Contains("/v1/me/progress/Thai"));
+            Assert.IsFalse(http.Paths.Contains("/v1/me/progress/th"));
+        }
+
+        [Test]
+        public void Standalone_QuestionUiLanguage_UsesDefaultLanguage()
+        {
+            var fakeBackend = new FakeBackend();
+            fakeBackend.RegisterToken("guest-tok", playerId: "guest-player", env: "production", signInProvider: "anonymous");
+            var auth = new FakeStandaloneAuth { NextAccessToken = "guest-tok" };
+            var fakeHost = new FakeHost { Hostname = "mytharmy.kruchaang.win" };
+            activeLink = new SdkHostLink("https://mytharmy.kruchaang.win/", now, audio, transport: fakeHost);
+            var session = PlayerSession.CreateAsync(activeLink.Bridge.Protocol, activeLink.Bridge.Protocol.Result, new PlayerSessionOptions
+            {
+                GameId = BackendSaveStore.DefaultGameId,
+                HttpTransport = fakeBackend,
+                StandaloneAuth = auth,
+                Delay = new ImmediateDelay()
+            }).GetAwaiter().GetResult();
+            session.SignInAsGuestAsync().GetAwaiter().GetResult();
+
+            var services = new SdkGameServices(
+                session,
+                SdkHostMode.Standalone,
+                new FakeQuestionPanel(),
+                new LocalTexts(),
+                audio,
+                () => now,
+                defaultUiLanguage: "Russian");
+
+            Assert.AreEqual("Russian", services.Player.UiLanguage);
+        }
+
+        [Test]
+        public void StartPreview_WhileAuthBusy_ReturnsFalse()
+        {
+            var fakeBackend = new FakeBackend();
+            var gatedGoogle = new GatedGoogleSource();
+            var fakeHost = new FakeHost { Hostname = "dev-mytharmy.kruchaang.win" };
+            activeLink = new SdkHostLink("https://dev-mytharmy.kruchaang.win/", now, audio, transport: fakeHost);
+            var options = new PlayerSessionOptions
+            {
+                GameId = BackendSaveStore.DefaultGameId,
+                GoogleWebClientId = GoogleClientId,
+                EditorEnvironment = GameEnvironment.Dev,
+                HttpTransport = fakeBackend,
+                StandaloneAuth = new FakeStandaloneAuth(),
+                GoogleIdTokenSource = gatedGoogle,
+                Delay = new ImmediateDelay()
+            };
+            activeController = new AppSessionController(
+                activeLink,
+                true,
+                options,
+                (session, mode) => new SdkGameServices(session, mode, new FakeQuestionPanel(), new LocalTexts(), audio, () => now),
+                () => new LocalGameServices(),
+                () => now,
+                _ => launchCount++,
+                () => teardownCount++,
+                () => { });
+
+            activeController.Start(now);
+            activeController.PendingWork.GetAwaiter().GetResult();
+            Assert.IsTrue(activeController.PreviewAvailable);
+
+            var signInTask = activeController.SignInWithGoogleAsync();
+            Assert.IsTrue(activeController.AuthBusy);
+            Assert.IsFalse(activeController.StartPreview());
+            Assert.AreEqual(0, launchCount);
+
+            gatedGoogle.Gate.SetResult(new GoogleIdTokenResult(GoogleSignInStatus.Cancelled, null));
+            signInTask.GetAwaiter().GetResult();
+        }
+
+        [Test]
+        public void ContinueWithGoogle_FailsAfterSignOut_TransitionsToLogin()
+        {
+            var fakeBackend = new FakeBackend();
+            fakeBackend.RegisterToken("guest-tok", playerId: "guest-player", env: "production", signInProvider: "anonymous");
+            var innerAuth = new FakeStandaloneAuth { LinkReturnsAlreadyLinked = true, NextAccessToken = "guest-tok" };
+            var failingAuth = new FailingAfterSignOutAuth(innerAuth) { FailSignInWithGoogle = true };
+            var google = new FakeGoogleIdTokenSource();
+            var fakeHost = new FakeHost { Hostname = "mytharmy.kruchaang.win" };
+
+            activeLink = new SdkHostLink("https://mytharmy.kruchaang.win/", now, audio, transport: fakeHost);
+            var options = new PlayerSessionOptions
+            {
+                GameId = BackendSaveStore.DefaultGameId,
+                GoogleWebClientId = GoogleClientId,
+                EditorEnvironment = GameEnvironment.Production,
+                HttpTransport = fakeBackend,
+                StandaloneAuth = failingAuth,
+                GoogleIdTokenSource = google,
+                Delay = new ImmediateDelay()
+            };
+            activeController = new AppSessionController(
+                activeLink,
+                false,
+                options,
+                (session, mode) => new SdkGameServices(session, mode, new FakeQuestionPanel(), new LocalTexts(), audio, () => now),
+                () => new LocalGameServices(),
+                () => now,
+                services => { launchCount++; lastLaunched = services; currentRunSave = services.Save.Load(); },
+                () => teardownCount++,
+                () => { });
+
+            activeController.Start(now);
+            activeController.PendingWork.GetAwaiter().GetResult();
+            activeController.SignInAsGuestAsync().GetAwaiter().GetResult();
+            Assert.AreEqual(AppState.Run, activeController.State);
+
+            activeController.ContinueWithGoogleFromCampAsync().GetAwaiter().GetResult();
+
+            Assert.AreEqual(AppState.Login, activeController.State);
+            Assert.AreEqual(1, teardownCount);
+            Assert.IsNotEmpty(activeController.AuthError);
+        }
+
         class StaticToken : IAccessTokenSource
         {
             readonly string token;

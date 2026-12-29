@@ -23,6 +23,8 @@ namespace MythArmy.Game.Tests
 
         public bool IsHosted { get; set; }
         public bool HasStandaloneAccount { get; set; }
+        public bool IsFlushingProgress { get; set; }
+        public int ProgressFlushCount { get; private set; }
         public int ExitCount { get; private set; }
 
         public IPlayerInfo Player => FakePlayer;
@@ -46,6 +48,11 @@ namespace MythArmy.Game.Tests
         public void RequestSignIn()
         {
             SignInRequested?.Invoke();
+        }
+
+        public void FlushProgress()
+        {
+            ProgressFlushCount++;
         }
 
         public void ContinueWithGoogle()

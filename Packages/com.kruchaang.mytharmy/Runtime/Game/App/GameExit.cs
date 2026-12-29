@@ -8,17 +8,23 @@ namespace MythArmy
 
         readonly ISaveStore save;
         readonly Action<string> exit;
+        readonly Action flushProgress;
+        readonly Func<bool> isFlushingProgress;
         Action pending;
         float waited;
         bool exited;
 
-        public GameExit(ISaveStore save, Action<string> exit)
+        public GameExit(ISaveStore save, Action<string> exit, Action flushProgress = null, Func<bool> isFlushingProgress = null)
         {
             this.save = save;
             this.exit = exit;
+            this.flushProgress = flushProgress;
+            this.isFlushingProgress = isFlushingProgress;
         }
 
         public bool Pending => pending != null;
+
+        bool IsStillFlushing => save.IsFlushing || (isFlushingProgress != null && isFlushingProgress());
 
         public void Request(string reason)
         {
@@ -52,7 +58,8 @@ namespace MythArmy
             }
 
             save.Flush();
-            if (!save.IsFlushing)
+            flushProgress?.Invoke();
+            if (!IsStillFlushing)
             {
                 then();
                 return;
@@ -70,7 +77,7 @@ namespace MythArmy
             }
 
             waited += deltaTime;
-            if (!save.IsFlushing || waited >= WaitSeconds)
+            if (!IsStillFlushing || waited >= WaitSeconds)
             {
                 var then = pending;
                 pending = null;

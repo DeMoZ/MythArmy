@@ -181,6 +181,60 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Exit_WaitsForPendingProgressFlushBeforeExit()
+        {
+            var progressFlushing = true;
+            var progressFlushes = 0;
+            var exit = new GameExit(save, reason => exits.Add(reason), () => progressFlushes++, () => progressFlushing);
+
+            exit.Request("player");
+            Assert.AreEqual(1, save.FlushCount);
+            Assert.AreEqual(1, progressFlushes);
+            Assert.IsTrue(exit.Pending);
+            Assert.AreEqual(0, exits.Count);
+
+            exit.Tick(0.5f);
+            Assert.AreEqual(0, exits.Count);
+
+            progressFlushing = false;
+            exit.Tick(0.1f);
+            Assert.AreEqual(new[] { "player" }, exits.ToArray());
+        }
+
+        [Test]
+        public void Pause_Resume_And_Teardown_ResetTimeScaleAndAudio()
+        {
+            var originalScale = Time.timeScale;
+            var originalPause = AudioListener.pause;
+            var go = new GameObject("BootstrapTest");
+            try
+            {
+                var bootstrap = go.AddComponent<AppBootstrap>();
+                var onPaused = typeof(AppBootstrap).GetMethod("OnPaused", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var teardown = typeof(AppBootstrap).GetMethod("TeardownGame", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+                onPaused.Invoke(bootstrap, new object[] { true });
+                Assert.AreEqual(0f, Time.timeScale);
+                Assert.IsTrue(AudioListener.pause);
+
+                onPaused.Invoke(bootstrap, new object[] { false });
+                Assert.AreEqual(1f, Time.timeScale);
+                Assert.IsFalse(AudioListener.pause);
+
+                onPaused.Invoke(bootstrap, new object[] { true });
+                teardown.Invoke(bootstrap, null);
+                Assert.AreEqual(1f, Time.timeScale);
+                Assert.IsFalse(AudioListener.pause);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                Time.timeScale = originalScale;
+                AudioListener.pause = originalPause;
+            }
+        }
+
+        [Test]
         public void Resume_NoFastForward()
         {
             var config = ScriptableObject.CreateInstance<MythArmyConfig>();

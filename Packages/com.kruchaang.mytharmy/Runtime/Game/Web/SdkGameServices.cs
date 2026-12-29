@@ -22,9 +22,7 @@ namespace MythArmy
             ? defaultUiLanguage
             : LanguageMap.ColumnName(session.UiLanguage);
 
-        public string LearnLanguage => string.IsNullOrEmpty(session.LearnLanguage)
-            ? "Thai"
-            : session.LearnLanguage;
+        public string LearnLanguage => "Thai";
     }
 
     public class SdkGameServices : IGameServices
@@ -48,13 +46,14 @@ namespace MythArmy
             string gameId = BackendSaveStore.DefaultGameId,
             Func<DateTimeOffset> utcNow = null,
             Action onContinueWithGoogle = null,
-            Action onSignOut = null)
+            Action onSignOut = null,
+            string defaultUiLanguage = "English")
         {
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onExit = onExit;
             this.onContinueWithGoogle = onContinueWithGoogle;
             this.onSignOut = onSignOut;
-            Player = new SdkPlayerInfo(session);
+            Player = new SdkPlayerInfo(session, defaultUiLanguage);
             Texts = texts ?? throw new ArgumentNullException(nameof(texts));
             Audio = audio ?? throw new ArgumentNullException(nameof(audio));
             Progress = new ProgressStore(session.Backend, Player.LearnLanguage, utcNow);
@@ -72,6 +71,7 @@ namespace MythArmy
         public IGameAudio Audio { get; }
         public bool IsHosted => session.IsHosted;
         public bool HasStandaloneAccount => !session.IsHosted;
+        public bool IsFlushingProgress => !abandoned && Progress.IsPosting;
         public ContentQuestionSource ContentSource { get; }
         public ProgressStore Progress { get; }
         public BackendSaveStore SaveStore { get; }
@@ -97,6 +97,14 @@ namespace MythArmy
             if (!abandoned)
             {
                 SaveStore.Tick(now);
+            }
+        }
+
+        public void FlushProgress()
+        {
+            if (!abandoned)
+            {
+                Progress.Flush();
             }
         }
 

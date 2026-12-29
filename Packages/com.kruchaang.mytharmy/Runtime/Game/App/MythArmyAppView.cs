@@ -113,6 +113,8 @@ namespace MythArmy
             if (loginGoogleButton != null) loginGoogleButton.interactable = !busy;
             if (noHostGuestButton != null) noHostGuestButton.interactable = !busy;
             if (loginGuestButton != null) loginGuestButton.interactable = !busy;
+            if (noHostPreviewButton != null) noHostPreviewButton.interactable = !busy;
+            if (loginPreviewButton != null) loginPreviewButton.interactable = !busy;
             var hasError = !string.IsNullOrEmpty(error);
             if (noHostAuthError != null)
             {

@@ -195,6 +195,20 @@ namespace MythArmy.Game.Tests
         }
 
         [Test]
+        public void Navigate_WithoutUiLang_DoesNotOverwriteLanguage()
+        {
+            var transport = new FakeTransport();
+            var languageCalls = 0;
+            var link = Create(
+                transport,
+                url: $"{DevPage}#host=chang&v=1&token=fake-token&env=dev",
+                setLanguage: _ => languageCalls++);
+
+            Assert.AreEqual(HostMode.Navigate, link.Mode);
+            Assert.AreEqual(0, languageCalls);
+        }
+
+        [Test]
         public void Exit_SendsExit()
         {
             var transport = new FakeTransport();

@@ -86,5 +86,56 @@ namespace MythArmy.Game.Tests
             PressFellUnlock();
             StringAssert.DoesNotContain("Purchase", ToastText(game));
         }
+
+        [Test]
+        public void SaveReloaded_HidesPaywallPanel()
+        {
+            game.PaywallPanel.Show();
+            Assert.IsTrue(game.PaywallPanel.IsShown);
+            var loaded = new MythArmySave();
+            loaded.Run.Wave = 3;
+            services.FakeSave.RaiseReloaded(loaded);
+            Assert.IsFalse(game.PaywallPanel.IsShown);
+        }
+
+        [Test]
+        public void QuestionPanel_MoreThanSixDisplayWords_ShowsAllDisplaySlots()
+        {
+            const string panelPath = "Packages/com.kruchaang.mytharmy/Content/QuestionPanel.prefab";
+            var panelObject = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(panelPath));
+            try
+            {
+                var panel = panelObject.GetComponent<QuestionPanelView>();
+                panel.Place((RectTransform)root.transform);
+                var display = new System.Collections.Generic.List<PanelChip>();
+                for (var i = 0; i < 8; i++)
+                {
+                    display.Add(new PanelChip { Text = $"w{i}", Interactable = true });
+                }
+
+                var mix = new System.Collections.Generic.List<PanelChip>
+                {
+                    new PanelChip { Text = "m0", Interactable = true }
+                };
+                var clickedDisplay = -1;
+                var clickedMix = -1;
+                panel.ChipClicked += (d, m) =>
+                {
+                    clickedDisplay = d;
+                    clickedMix = m;
+                };
+                panel.ShowSentence("Place words", "Translation", false, display, mix);
+
+                Assert.AreEqual(8, panel.VisibleDisplayCount);
+                var slot7 = panel.GetComponentsInChildren<Button>(true).First(b => b.name == "Display7");
+                slot7.onClick.Invoke();
+                Assert.AreEqual(7, clickedDisplay);
+                Assert.AreEqual(-1, clickedMix);
+            }
+            finally
+            {
+                Object.DestroyImmediate(panelObject);
+            }
+        }
     }
 }

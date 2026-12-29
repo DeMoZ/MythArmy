@@ -9,14 +9,17 @@ namespace MythArmy
         readonly Action store;
         readonly Action<bool> setPaused;
         readonly Action<string> requestExit;
+        readonly Action flushProgress;
 
-        public GameHostEvents(IHostLink link, ISaveStore save, Action store, Action<bool> setPaused, Action<string> requestExit)
+        public GameHostEvents(IHostLink link, ISaveStore save, Action store, Action<bool> setPaused, Action<string> requestExit,
+            Action flushProgress = null)
         {
             this.link = link;
             this.save = save;
             this.store = store;
             this.setPaused = setPaused;
             this.requestExit = requestExit;
+            this.flushProgress = flushProgress;
             link.Paused += OnPaused;
             link.Resumed += OnResumed;
             link.BackRequested += OnBack;
@@ -34,6 +37,7 @@ namespace MythArmy
             setPaused(true);
             store();
             save.Flush();
+            flushProgress?.Invoke();
         }
 
         void OnResumed()
